@@ -2,11 +2,19 @@
 
 シロとの受け渡しは `handoff/`（別物）。こちらは Claude Code 自身の会話の引き継ぎ。
 
-最終更新: 2026-11-30（Claude Code。compact 前）。区切りごとに上書きする。
+最終更新: 2026-11-30 夜（Claude Code。compact 前）。区切りごとに上書きする。
 
 - **dev のサイトの URL（オーナー 2026-11-17）: https://mogumo-go-dev.vercel.app**（Cloudflare Turnstile のドメインには `mogumo-go-dev.vercel.app` と `localhost`。本番は `mogumo-go.vercel.app`）
 
 ## いまの状態
+
+- **【2026-11-30 夜 compact 前（最新）】**
+  - **オーナーへの書き方**: 英語・専門の言葉を使わず、ふつうの日本語で（今日何度も指摘された。メモリ reply-in-japanese）。トークンの節約（docs/token-analysis-2026-11-30.md）: 区切りで compact／リーダーは画像を直接見ない（見比べはサブ、言葉で受け取る）／作る前に 1 行で確かめる。
+  - **くま（14）: 完成（オーナー合格）**。元の立ち絵（ref/stand-*）から顔・口元・鼻先を消して形を作り直し（kumat_t456）、腕は動かさない（arms_rigid）、毛のでこぼこは残す、顔は元の絵から切り抜き、リュック・耳は元の絵から写す、クッキーは作り直した円盤（replace_disc.py）。この手順を残りのキャラ（しば・ねこ・うさぎ・キリン）に当てる。1 体 10〜15 万の見込み、新しいサブ 1 つずつ。どちらを先にするか（キャラ／お店）はオーナーの返事待ち。
+  - **図鑑 v3**: 一覧は dev（カードだけがスクロール・ページ送りなし・タブ／カード／札は見本の色で CSS・金銀銅の色かけは取りやめ）。部品はすべて Claude が作る（Muse には頼まない）。
+  - **お店の絵（図鑑）**: オーナーの意図 =「雰囲気（色・材料・種類らしさ）は地図の店のまま、形は変えてよく、右側のラーメン屋の絵（art/reference/zukan-v3/shop-ramen-ref.png の右）と同じくらい豪華な絵」。種類ごとに全部別々（土台・小物もかぶらない）。一覧の絵と、詳細の回せる 3D の 2 つが要る。手持ちの道具だけでは地味な絵にしかならなかったので、オーナーの許可で「見本の描き方をまねさせる追加の部品」（ComfyUI の IPAdapter_plus と、モデル 2 つ）を入れた（モデルのダウンロード中）。**次: ComfyUI の再起動をオーナーに頼む → 寿司屋 1 枚だけ試す（run_sdxl.py の style 設定、init は地図の寿司屋の絵 model-sushi.png）。見本くらいにならなければやめて報告**。詳細の 3D は、寿司屋のジオラマ（art/zukan-v3/diorama/、src/assets/zukan-v3/diorama/sushi.glb）がきれいな模型止まり。詳細を「回せる 3D」か「豪華な絵を傾けて見せる」かはオーナーの判断待ち。
+  - **甘いお店**: 月 1 回、手で日本全体の菓子店を取り直す形（B-35「毎月でいい」）。実装は残件。
+  - 道具の場所: ComfyUI の台本 D:\mogumo-3d\tools\run_sdxl.py（init・denoise・control・mask・style）、作業 D:\mogumo-3d\tmp\sdxl\、地図の店の撮影 .superpowers/preview/shoprender/。
 
 - **【2026-11-30 compact 前（最新）】**
   - **甘味・洋菓子のお店が出ない件（ギルベルトの依頼 `handoff/to-claude/2026-11-28-sweets-shops-missing.md`、状態: 対応中）**: 原因は地図のタイル（OpenMapTiles）に `shop=pastry`・`shop=tea` が無いこと（OSM の浅草九重・経堂の亀屋は shop=pastry。経堂のタイル poi 1,682 件に pastry 0）。設計 `docs/superpowers/specs/2026-11-28-sweets-shops-design.md`（案 B: 月 1 回、日本全体の菓子店 約 1,800 件を表 `extra_shops` に入れ、アプリ・checkin・towns・daily-hints・shops-osm の 5 か所で足す）。**判断ボード B-31〜B-34 の答え待ち**（B-31 案 B／B-32 tea 入れない／B-33 chocolate 足す／B-34 クリア済みの町はそのまま、がおすすめ）。答えが来たら実装（SQL 0020・台本 `scripts/extra-shops/build.ts`・5 か所の足し込み・テスト）。未確認: 浅草・京都で restaurant が数件タイルに無い理由。
