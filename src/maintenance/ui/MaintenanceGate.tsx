@@ -1,10 +1,10 @@
 // メンテナンス（A8）: 起動時・アプリに戻ってきたとき・開いている間 1 分ごとに確かめ、メンテ中ならメンテの画面だけを出す。
-// メンテ中はアプリの画面を外す（地図などが裏で書き込みを続けないように）。?debug で開いたときは通す（オーナーの確認用）。
+// メンテ中はアプリの画面を外す（地図などが裏で書き込みを続けないように）。?debug で開いたときは通す（オーナーの確認用。開発中と dev のサイトだけ、B-29）。
 // 読めないときは止めない。
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import './maintenance.css'
-import { CHECK_EVERY_MS, endsLabel } from '../domain/maintenance.ts'
+import { CHECK_EVERY_MS, canPassMaintenance, endsLabel } from '../domain/maintenance.ts'
 import type { MaintenanceStatus } from '../domain/maintenance.ts'
 import { loadMaintenance } from '../infra/maintenanceApi.ts'
 import { debugOn } from '../../map/ui/debugOverlay.ts'
@@ -33,7 +33,7 @@ export function MaintenanceGate({ children, load = loadMaintenance }: Props) {
     }
   }, [check])
 
-  if (!status?.on || debugOn(window.location.search)) return <>{children}</>
+  if (!status?.on || canPassMaintenance(debugOn(window.location.search), import.meta.env.DEV, window.location.hostname)) return <>{children}</>
   const ends = endsLabel(status.endsAt, new Date())
   return (
     <main className="maint" aria-label="メンテナンス中">

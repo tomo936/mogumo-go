@@ -30,3 +30,9 @@ export function endsLabel(endsAt: string | null, now: Date): string | null {
   const sameDay = end.getUTCFullYear() === today.getUTCFullYear() && end.getUTCMonth() === today.getUTCMonth() && end.getUTCDate() === today.getUTCDate()
   return sameDay ? `${hm}ごろ終わる予定` : `${end.getUTCMonth() + 1}月${end.getUTCDate()}日 ${hm}ごろ終わる予定`
 }
+
+// ?debug でメンテを通れるのは開発中と dev のサイトだけ。本番では止めたいときに確実に止める（B-29、2026-11-25 オーナー）
+export const DEV_SITE = 'mogumo-go-dev.vercel.app'
+export function canPassMaintenance(debug: boolean, dev: boolean, hostname: string): boolean {
+  return debug && (dev || hostname === DEV_SITE)
+}
