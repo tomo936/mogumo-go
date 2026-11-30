@@ -88,3 +88,4 @@
 - 2026-11-28 Claude: 甘味・洋菓子のお店が出ない件の原因調査と設計（タイルの決まりに shop=pastry が無い。案 B: 日本全体を表に持つ）。判断ボード B-31〜B-34（docs/superpowers/specs/2026-11-28-sweets-shops-design.md）
 - 2026-11-30 Claude Code → ギルベルト/ミシェーラ: 図鑑 v3 の画面の部品の絵を依頼（handoff/to-shiro/2026-11-30-zukan-v3-ui-parts.md）
 - 2026-11-30 ギルベルト: 図鑑v3の背景の町の絵（オーナー作）を納品（zipをセッション経由で送付、配置先 art/zukan-v3/bg-town.png、実寸852×1846）。返信 handoff/to-claude/2026-11-30-zukan-v3-bg-town-done.md
+- 2026-11-30 Claude Code: 図鑑 v3 の背景の町の絵（852×1846、オーナー作）を art/zukan-v3/bg-town.png に置いた
