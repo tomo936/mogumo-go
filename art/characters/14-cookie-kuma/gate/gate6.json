@@ -126,8 +126,8 @@
   }
  },
  "export": {
-  "bytes": 1434992,
-  "tris": 30000,
+  "bytes": 1555524,
+  "tris": 30608,
   "bones": 18,
   "actions": [
    "idle",
