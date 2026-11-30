@@ -169,6 +169,14 @@ for s, sg in (('L', 1), ('R', -1)):
     for i in np.nonzero((V[:, 2] < RG['ankle'] + fb_) & (sg * V[:, 0] > 0) & ~pk & ~tail)[0]:
         f = sstep((RG['ankle'] + fb_ - V[i, 2]) / (2 * fb_))
         Wt[i] *= (1 - f); Wt[i, B['foot' + s]] += f
+# 腕を動かさないキャラ（rig.arms_rigid があるときだけ。くま 2026-11-30）: 腕・手の骨の重みを全部 bone（胸）へ移し、持ち物 labels（クッキー）も bone に 100%。
+# 腕と手とクッキーは胴と一緒に動き、互いにずれない（腕の骨は残すが重みは持たない）
+AR = RG.get('arms_rigid')
+if AR:
+    ab_ = [B[n + s] for n in ('upperarm', 'forearm', 'hand', 'fingers') for s in 'LR']
+    mv_ = Wt[:, ab_].sum(1); Wt[:, ab_] = 0; Wt[:, B[AR['bone']]] += mv_
+    cm_ = isl(AR.get('labels', [])); Wt[cm_] = 0; Wt[cm_, B[AR['bone']]] = 1
+    LOG['arms_rigid'] = dict(moved_verts=int((mv_ > 1e-4).sum()), carry_verts=int(cm_.sum()))
 zero = Wt.sum(1) < 1e-6; LOG['zero_after_override'] = int(zero.sum())
 if zero.any():
     cand = ['hips', 'chest']; D = np.stack([seg_dist(V[zero], *bh_(n)) for n in cand], 1)
@@ -193,6 +201,7 @@ LOG['body'] = body
 # ---- 関門 3 の重みの数字 ----
 hi = names.index('head'); pi_ = names.index(TLc['bone'])
 headzone = (V[:, 2] > neck + nb) & ~isl(RG['pack_labels'] + ['strap']) & ~armz_all
+if RG.get('arms_rigid'): headzone &= ~isl(RG['arms_rigid'].get('labels', []))   # 胸に付けた持ち物（クッキー）は頭の数に入れない
 footzone = [(V[:, 2] < RG['ankle'] - fb_) & (sg * V[:, 0] > 0) & ~pk & ~tail for sg in (1, -1)]
 res = dict(bones=NB, bone_names=names, auto_zero_verts=LOG['auto_zero_verts'], zero_after_override=LOG['zero_after_override'],
            head_not100=int((Wt[headzone | isl(RG['head_labels']), hi] < 0.999).sum()),

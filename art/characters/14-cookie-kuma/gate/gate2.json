@@ -1,75 +1,75 @@
 {
  "gate2": {
   "tris": 30000,
-  "verts": 14980,
+  "verts": 14972,
   "islands": 1,
   "small_islands_left": 0,
   "foot_min_z": 0.0,
   "height": 1.0,
   "arm_gap": {
-   "L": 0.0314,
-   "R": 0.0284
+   "L": 0.0084,
+   "R": 0.0086
   },
-  "glb_mb": 0.898,
+  "glb_mb": 0.942,
   "tex": [
    2048,
    2048
   ],
   "labels": {
-   "fur": 11559,
+   "fur": 11898,
    "cheeks": 0,
    "eyes": 0,
    "nose": 0,
-   "pack": 1863,
-   "strap": 480,
-   "cookie": 232,
-   "deco": 344,
-   "tail": 502
+   "pack": 1861,
+   "strap": 372,
+   "cookie": 416,
+   "deco": 216,
+   "tail": 209
   },
   "details": {
    "eyes": 0,
    "shine": 0,
    "nose/nose_mouth": 0,
-   "choco": 23092,
-   "deco": 2
+   "choco": 3915,
+   "deco": 4552
   },
   "painted_median": {
    "fur": [
-    206,
-    162,
-    138
+    222,
+    179,
+    153
    ],
    "pack": [
-    238,
-    168,
-    184
+    244,
+    174,
+    193
    ],
    "strap": [
-    162,
-    116,
-    160
+    209,
+    145,
+    170
    ],
    "cookie": [
-    188,
-    126,
-    82
+    193,
+    132,
+    81
    ],
    "deco": [
-    244,
-    217,
-    167
+    232,
+    206,
+    159
    ],
    "tail": [
-    211,
-    167,
-    143
+    222,
+    180,
+    157
    ]
   },
   "ao": [
-   0.271,
-   0.603,
-   0.985,
-   1.0
+   0.25,
+   0.66,
+   0.975,
+   0.999
   ],
   "check": {
    "tris": true,
@@ -84,20 +84,20 @@
  },
  "log": {
   "norm": {
-   "src": "kumaf_f456_textured_00001_.glb",
-   "merged_verts": 4758,
-   "verts": 14980,
+   "src": "kumat_t456_textured_00001_.glb",
+   "merged_verts": 4886,
+   "verts": 14972,
    "tris": 30000,
    "flipped": false,
-   "scale": 0.50693,
+   "scale": 0.50709,
    "bbox": [
     [
-     -0.347,
-     0.347
+     -0.2974,
+     0.2974
     ],
     [
-     -0.2505,
-     0.2787
+     -0.2353,
+     0.2767
     ],
     [
      0.0,
@@ -112,27 +112,27 @@
   "rules": [
    [
     "tail",
-    502
+    211
    ],
    [
     "strap",
-    2464
+    2287
    ],
    [
     "pack",
-    1834
+    1829
    ],
    [
     "fur",
-    66
+    57
    ],
    [
     "cookie",
-    217
+    416
    ],
    [
     "deco",
-    346
+    258
    ],
    [
     "eyes",
@@ -144,40 +144,61 @@
    ]
   ],
   "labels_raw": {
-   "fur": 11517,
+   "fur": 11866,
    "cheeks": 0,
    "eyes": 0,
    "nose": 0,
-   "pack": 1834,
-   "strap": 564,
-   "cookie": 217,
-   "deco": 346,
-   "tail": 502
+   "pack": 1829,
+   "strap": 392,
+   "cookie": 416,
+   "deco": 258,
+   "tail": 211
   },
   "labels": {
-   "fur": 11559,
+   "fur": 11898,
    "cheeks": 0,
    "eyes": 0,
    "nose": 0,
-   "pack": 1863,
-   "strap": 480,
-   "cookie": 232,
-   "deco": 344,
-   "tail": 502
+   "pack": 1861,
+   "strap": 372,
+   "cookie": 416,
+   "deco": 216,
+   "tail": 209
   },
   "small_islands_left": 0,
+  "inflate": {
+   "label": "cookie",
+   "d": 0.006,
+   "verts": 569,
+   "extent_axis_before": 0.1111,
+   "extent_axis_after": 0.1161
+  },
   "ao_pct_1_10_50_90": [
-   0.271,
-   0.603,
-   0.985,
-   1.0
+   0.25,
+   0.66,
+   0.975,
+   0.999
   ],
   "details": {
    "eyes": 0,
    "shine": 0,
    "nose/nose_mouth": 0,
-   "choco": 23092,
-   "deco": 2
-  }
+   "choco": 3915,
+   "deco": 4552
+  },
+  "project": [
+   {
+    "name": "ear_inner",
+    "px": 96859,
+    "got": 52562,
+    "hp_sd": null
+   },
+   {
+    "name": "pack",
+    "px": 381470,
+    "got": 297968,
+    "hp_sd": null
+   }
+  ]
  }
 }

@@ -54,8 +54,25 @@ if FC.get('head_fit'):
             acc = np.zeros(len(rn_)); np.add.at(acc, Eh[:, 0], rn_[Eh[:, 1]]); np.add.at(acc, Eh[:, 1], rn_[Eh[:, 0]])
             rn_ = np.where(act_, 0.5 * rn_ + 0.5 * acc / np.maximum(dgh, 1), rn_)
         dlt = (rn_ - rh) / np.maximum(wh, 1e-6)
+    # bumps（くま 2026-11-30 夜）: 頭の面より外へ出た小さいこぶ（max m 以下。2 倍で 0）を面まで戻す。顔の範囲の外も（こめかみ）。
+    # 耳（|x| > ear_x かつ z > ear_z）・口元のだ円 muzzle [cx, cz, rx, rz]（前 y < 0 だけ）・首（z0 から z1 へ 0→1）は動かさない。動かす量は smooth 回となりへなじませる（広いすそ）
+    BU = HF.get('bumps'); dB = np.zeros(len(rh))
+    if BU:
+        out_ = np.clip(resh, 0, None); cap_ = BU['max']
+        mk_ = (1 - sstep((out_ - cap_) / cap_)) * sstep((Vh[:, 2] - BU['z'][0]) / (BU['z'][1] - BU['z'][0])) * Hm
+        mk_ *= 1 - ((np.abs(Vh[:, 0]) > BU['ear_x']) & (Vh[:, 2] > BU['ear_z']))
+        mx_, mz_, mrx_, mrz_ = BU['muzzle']; mk_ *= 1 - ((((Vh[:, 0] - mx_) / mrx_) ** 2 + ((Vh[:, 2] - mz_) / mrz_) ** 2 < 1) & (Vh[:, 1] < 0))
+        hz_ = mk_ > 0; LOG['bumps_before_mm'] = dict(p50=round(float(np.median(out_[hz_])) * 1000, 2), p90=round(float(np.percentile(out_[hz_], 90)) * 1000, 2),
+                                                     p99=round(float(np.percentile(out_[hz_], 99)) * 1000, 2), max=round(float(out_[hz_].max()) * 1000, 2), n_over3mm=int((out_[hz_] > 0.003).sum()))
+        dB = -out_ * mk_
+        Eb = np.array([e.vertices[:] for e in me.edges]); dgb = np.maximum(np.bincount(Eb.ravel(), minlength=len(dB)), 1)
+        for _ in range(int(BU.get('smooth', 6))):
+            acc = np.zeros(len(dB)); np.add.at(acc, Eb[:, 0], dB[Eb[:, 1]]); np.add.at(acc, Eb[:, 1], dB[Eb[:, 0]]); dB = 0.5 * dB + 0.5 * acc / dgb
+        dB = np.minimum(dB + BU.get('thr', 0.0), 0) * (mk_ > 0.01) * BU.get('k', 1.0)   # thr: なじませた後の こぶの量から thr m を引く（毛の細かい凹凸は残し、まとまったこぶだけ戻す）
+        rn_ = rn_ + dB
+        LOG['bumps_moved'] = dict(n=int((dB < -1e-4).sum()), max_mm=round(float(-dB.min()) * 1000, 2))
     newp = Cc + Dh * rn_[:, None]
-    mv_ = np.nonzero(wh > 1e-4)[0]
+    mv_ = np.nonzero((wh > 1e-4) | (dB < -1e-6))[0]
     for i in mv_: me.vertices[int(i)].co = newp[i].tolist()
     me.update()
     LOG['head_fit'] = dict(center=[round(float(v), 4) for v in Cc], R=round(float(Rr), 4), sd_mm=round(float(sdh) * 1000, 2), kept=int(kp.sum()), head=int(Hm.sum()),

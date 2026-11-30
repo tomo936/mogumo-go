@@ -27,6 +27,8 @@ def cond(c, H, S, Vv, X, Y, Z, lab=None):
     """決まり 1 つの条件（h・s・v は in_class と同じ。x は |x| の範囲、y・z は範囲。from は今の区分けの名前の一覧）"""
     m = in_class(H, S, Vv, c)
     if 'x' in c: m &= (np.abs(X) >= c['x'][0]) & (np.abs(X) <= c['x'][1])
+    if 'sx' in c: m &= (X >= c['sx'][0]) & (X <= c['sx'][1])   # 符号つきの x（左右の片方だけ。くまのクッキーは右手 = x<0）
+    if 'ell' in c: m &= ((X - c['ell'][0]) / c['ell'][2]) ** 2 + ((Z - c['ell'][1]) / c['ell'][3]) ** 2 <= 1   # 前から見ただ円 [x, z, 半径 x, 半径 z]（符号つきの x）
     if 'y' in c: m &= (Y >= c['y'][0]) & (Y <= c['y'][1])
     if 'z' in c: m &= (Z >= c['z'][0]) & (Z <= c['z'][1])
     if 'from' in c and lab is not None: m &= np.isin(lab, [NI[n] for n in c['from']])
@@ -91,6 +93,83 @@ for _ in range(RC['smooth_iter']):
     Pn = np.zeros_like(Pv)
     for i in range(nv): Pn[i] = Pv[nbr[i]].mean(0) if nbr[i] else Pv[i]
     Pv = 0.5 * Pv + 0.5 * Pn
+
+# ---------------------------------------------------------------- 毛のでこぼこを全体で軽くならす（repaint.surface_smooth があるときだけ。無いキャラは形を動かさない）
+# Taubin（lam で縮め mu で戻す = 縮まないならし）を iters 回。点ごとの強さ w: 区分けごと（weights、既定 1）と場所の決まり（zones: cond と同じ条件＋"w"）の小さい方。
+# 強さの境は となりの平均で blur 回なじませる。足の裏は高さ 0 に戻す。前と横の輪郭（高さごとの左右・前後のはし）の変わりを数える
+SM = RC.get('surface_smooth')
+if SM:
+    V0s = V.copy(); wv = np.ones(nv)
+    for n_, k_ in SM.get('weights', {}).items(): wv[lab == NI[n_]] = np.minimum(wv[lab == NI[n_]], k_)
+    for zc in SM.get('zones', []): mz = cond(zc, h_, s_, v_, x, y, z, lab); wv[mz] = np.minimum(wv[mz], zc['w'])
+    dg = np.zeros(nv); np.add.at(dg, E[:, 0], 1); np.add.at(dg, E[:, 1], 1); dg = np.maximum(dg, 1)
+    def nmean(A):
+        S_ = np.zeros_like(A); np.add.at(S_, E[:, 0], A[E[:, 1]]); np.add.at(S_, E[:, 1], A[E[:, 0]])
+        return S_ / (dg[:, None] if A.ndim == 2 else dg)
+    for _ in range(SM.get('blur', 3)): wv = 0.5 * wv + 0.5 * nmean(wv)
+    rough0 = float(np.linalg.norm(nmean(V) - V, axis=1).mean())
+    for _ in range(SM['iters']):
+        for f_ in (SM.get('lam', 0.5), SM.get('mu', -0.53)): V = V + f_ * wv[:, None] * (nmean(V) - V)
+    V[:, 2] -= V[:, 2].min()
+    me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.update()
+    V, NV, TRI = mesh_arrays(me)
+    dm = np.linalg.norm(V - V0s, axis=1)
+    bv0 = BVHTree.FromPolygons([Vector(p_) for p_ in V0s.tolist()], TRI.tolist())
+    dsurf = np.array([bv0.find_nearest(Vector(p_))[3] for p_ in V.tolist()])   # 元の面からの距離（形の変わり。面に沿った点の移りは数えない）
+    bv1 = BVHTree.FromPolygons([Vector(p_) for p_ in V.tolist()], TRI.tolist())
+    drev = np.array([bv1.find_nearest(Vector(p_))[3] for p_ in V0s.tolist()])   # 元の点から新しい面へ（へこんだ・縮んだ量）
+    LOG['smooth_rev'] = dict(max=round(float(drev.max()), 4), p99=round(float(np.percentile(drev, 99)), 4), at=np.round(V0s[drev.argmax()], 3).tolist(),
+                             fwd_at=np.round(V0s[dsurf.argmax()], 3).tolist())
+    print('SMOOTHREV', LOG['smooth_rev'])
+    def sil_rows(P_, ax_, res_=0.001):
+        """前（ax_=0）・横（ax_=1）から見た影の、高さ res_ ごとの はしの位置（左・右）"""
+        A_ = P_[:, [ax_, 2]] / res_; nz_ = int(np.ceil(P_[:, 2].max() / res_)) + 2
+        lo_ = np.full(nz_, np.inf); hi_ = np.full(nz_, -np.inf)
+        for t_ in TRI:
+            T_ = A_[t_]; z0_, z1_ = int(np.floor(T_[:, 1].min())), int(np.ceil(T_[:, 1].max()))
+            for zr_ in range(z0_, z1_ + 1):
+                xs_ = []
+                for a_, b_ in ((0, 1), (1, 2), (2, 0)):
+                    za, zb_ = T_[a_, 1], T_[b_, 1]
+                    if (za - zr_) * (zb_ - zr_) <= 0 and za != zb_: xs_.append(T_[a_, 0] + (zr_ - za) / (zb_ - za) * (T_[b_, 0] - T_[a_, 0]))
+                if xs_ and 0 <= zr_ < nz_: lo_[zr_] = min(lo_[zr_], min(xs_)); hi_[zr_] = max(hi_[zr_], max(xs_))
+        return lo_ * res_, hi_ * res_
+    from mathutils.kdtree import KDTree
+    sd_ = []
+    for ax_ in (0, 1):   # 影のふちの点どうしの近さ（ふちに垂直な向きの距離。片方の点から相手のふちへ、両方向）
+        ed_ = []
+        for P_ in (V0s, V):
+            lo_, hi_ = sil_rows(P_, ax_); zz_ = np.arange(len(lo_)) * 0.001; ok_ = np.isfinite(lo_)
+            ed_.append(np.concatenate([np.stack([lo_[ok_], zz_[ok_]], 1), np.stack([hi_[ok_], zz_[ok_]], 1)]))
+        dd_ = []
+        for A_, Bp_ in ((ed_[0], ed_[1]), (ed_[1], ed_[0])):
+            kd_ = KDTree(len(Bp_))
+            for i_, p_ in enumerate(Bp_): kd_.insert((p_[0], p_[1], 0.0), i_)
+            kd_.balance(); dd_ += [kd_.find((p_[0], p_[1], 0.0))[2] for p_ in A_]
+        sd_.append(np.array(dd_))
+    sil = max(float(d_.max()) for d_ in sd_)
+    LOG['smooth_silhouette'] = dict(front_max=round(float(sd_[0].max()), 4), front_p99=round(float(np.percentile(sd_[0], 99)), 4),
+                                    side_max=round(float(sd_[1].max()), 4), side_p99=round(float(np.percentile(sd_[1], 99)), 4))
+    print('SMOOTHSIL', LOG['smooth_silhouette'])
+    LOG['surface_smooth'] = dict(iters=SM['iters'], move_max=round(float(dm.max()), 4), surf_dev_max=round(float(dsurf.max()), 4), surf_dev_p99=round(float(np.percentile(dsurf, 99)), 4),
+                                 surf_dev_mean=round(float(dsurf.mean()), 5), silhouette_max=round(float(sil), 4),
+                                 rough_before=round(rough0, 5), rough_after=round(float(np.linalg.norm(nmean(V) - V, axis=1).mean()), 5))
+    print('SMOOTH', LOG['surface_smooth'])
+
+# ---------------------------------------------------------------- 薄い持ち物に厚みをつける（repaint.inflate があるときだけ。くまのクッキー 2026-11-30）
+# 区分け label の点を、点の法線の向きへ d m 出す（板の表と裏が反対へ出るので厚みが 2d 増える）。強さは区分けの印を blur 回なじませた値（手とのつなぎ目はゆるく）
+IF_ = RC.get('inflate')
+if IF_:
+    V, NV, TRI = mesh_arrays(me)
+    wc_ = (lab == NI[IF_['label']]).astype(float); dgi_ = np.maximum(np.bincount(E.ravel(), minlength=nv), 1)
+    for _ in range(IF_.get('blur', 2)):
+        acc_ = np.zeros(nv); np.add.at(acc_, E[:, 0], wc_[E[:, 1]]); np.add.at(acc_, E[:, 1], wc_[E[:, 0]]); wc_ = 0.5 * wc_ + 0.5 * acc_ / dgi_
+    th0_ = np.ptp(((V[lab == NI[IF_['label']]]) - V[lab == NI[IF_['label']]].mean(0)) @ np.array(IF_.get('axis', [0, 1, 0])))
+    V = V + IF_['d'] * wc_[:, None] * NV
+    me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.update(); V, NV, TRI = mesh_arrays(me)
+    LOG['inflate'] = dict(label=IF_['label'], d=IF_['d'], verts=int((wc_ > 0.01).sum()),
+                          extent_axis_before=round(float(th0_), 4), extent_axis_after=round(float(np.ptp((V[lab == NI[IF_['label']]] - V[lab == NI[IF_['label']]].mean(0)) @ np.array(IF_.get('axis', [0, 1, 0])))), 4))
+    print('INFLATE', LOG['inflate'])
 
 # ---------------------------------------------------------------- 形から計算した陰（AO）
 bvh = BVHTree.FromPolygons([Vector(p_) for p_ in V.tolist()], TRI.tolist())
@@ -179,6 +258,61 @@ for d in SG.get('details', []):
     c = np.array(RC['colors'][d['to']], np.float32) / 255.0
     img_out = img_out * (1 - a[:, :, None]) + (c[None, None] * shade(AO2)[:, :, None]) * a[:, :, None]
     LOG['details'][d['to'] + ('/' + d['name'] if 'name' in d else '')] = int(m.sum())
+# ---------------------------------------------------------------- 元の絵を写す（repaint.project があるときだけ。くま 2026-11-30 夜）
+# views = 元の絵ごとの平らな写し方: col = c[0] + sign × (点の axis の座標 − c[1]) × s、row = bottom − 高さ × s（絵の上からの行）。
+# 向きの重み: front = 前向き（−y）、back = 後ろ向き（+y）、side = 横向き（|x|。左右とも同じ横の絵）の p 乗。背景（白）は使わない。
+# color: 区分け labels の所（＋場所の決まり zone）を、絵の色そのもので塗る（リュックの模様・耳の内側）。
+# detail: 毛の所の明るさの細かい凹凸だけ（絵の明るさ − ぼかした明るさ、絵の毛の色に近い画素だけ）を k 倍で掛ける（形は動かさない）
+PJ = RC.get('project')
+if PJ:
+    N3 = np.zeros((H, W, 3), np.float32); N3[cov] = (NV[VI] * Bc[:, :, None]).sum(1); N3 /= np.maximum(np.linalg.norm(N3, axis=-1, keepdims=True), 1e-6)
+    RF = {}
+    for vn_, vw_ in PJ['views'].items():
+        Pi_ = load_png(vw_['img'])[::-1, :, :3].copy(); hh_, ss_, vv_ = hsv(Pi_); RF[vn_] = (Pi_, ~((ss_ < 0.06) & (vv_ > 0.93)))
+    def boxblur(A_, r_):
+        for ax_ in (0, 1):
+            c_ = np.cumsum(np.pad(A_, [(r_ + 1, r_) if a == ax_ else (0, 0) for a in range(A_.ndim)], mode='edge'), axis=ax_)
+            A_ = (np.take(c_, np.arange(2 * r_ + 1, c_.shape[ax_]), axis=ax_) - np.take(c_, np.arange(0, c_.shape[ax_] - 2 * r_ - 1), axis=ax_)) / (2 * r_ + 1)
+        return A_
+    def sample(vn_, pts_, arr_):
+        vw_ = PJ['views'][vn_]; s_ = vw_['s']
+        col_ = np.round(vw_['c'][0] + vw_['sign'] * (pts_[:, vw_['axis']] - vw_['c'][1]) * s_).astype(int); row_ = np.round(vw_['bottom'] - pts_[:, 2] * s_).astype(int)
+        ok_ = (col_ >= 0) & (col_ < arr_.shape[1]) & (row_ >= 0) & (row_ < arr_.shape[0]); col_ = np.clip(col_, 0, arr_.shape[1] - 1); row_ = np.clip(row_, 0, arr_.shape[0] - 1)
+        return arr_[row_, col_], ok_ & RF[vn_][1][row_, col_]
+    def vweight(vn_, n_, p_):
+        return np.clip({'front': -n_[:, 1], 'back': n_[:, 1], 'side': np.abs(n_[:, 0])}[vn_], 0, None) ** p_
+    qf = np.zeros((H, W, K), np.float32); qf[cov] = q
+    LOG['project'] = []
+    for job in PJ['jobs']:
+        a_ = qf[:, :, [NI[n] for n in job['labels']]].sum(-1) if 'labels' in job else cov.astype(np.float32)
+        if 'zone' in job: a_ = a_ * cond(job['zone'], np.zeros((H, W)), np.zeros((H, W)), np.ones((H, W)), X3[:, :, 0], X3[:, :, 1], X3[:, :, 2]) * cov
+        a_ = soften(a_, job.get('soft', 1)) * cov; sel_ = a_ > 0.01; pts_ = X3[sel_]; nn_ = N3[sel_]
+        acc_ = np.zeros((len(pts_), 3), np.float32); wsum_ = np.zeros(len(pts_), np.float32)
+        for vn_ in job['views']:
+            if job['mode'] == 'color':
+                c_, ok_ = sample(vn_, pts_, RF[vn_][0])
+                if job.get('skip_fur'):   # 絵の毛の画素（色相 skip_fur = [h0, h1, s の上限]、陰でも色相は同じ）と白いふちは写さない（リュックの所に絵の背中・背景が当たったとき）
+                    hc_, sc_, vc_ = hsv(c_); sf_ = job['skip_fur']
+                    ok_ &= ~(((hc_ >= sf_[0]) & (hc_ <= sf_[1]) & (sc_ < sf_[2])) | ((sc_ < 0.1) & (vc_ > 0.88)))
+            else:
+                if 'hp_' + vn_ not in RF:
+                    Pi_, fg_ = RF[vn_]; fc_ = np.array(RC['colors'][job.get('fur', 'fur')], np.float32) / 255
+                    fm_ = (np.linalg.norm(Pi_ - fc_, axis=-1) < job.get('fur_dist', 0.15)) & fg_
+                    L_ = Pi_.mean(-1); m_ = fm_.astype(np.float32); r_ = job.get('radius', 6)
+                    bl_ = boxblur(boxblur(L_ * m_, r_), r_) / np.maximum(boxblur(boxblur(m_, r_), r_), 1e-3)
+                    RF['hp_' + vn_] = np.where(boxblur(m_, 2) > 0.99, (L_ - bl_) / np.maximum(bl_, 1e-3), 0)[:, :, None].repeat(3, -1)
+                c_, ok_ = sample(vn_, pts_, RF['hp_' + vn_])
+            w_ = vweight(vn_, nn_, job.get('p', 2)) * ok_; acc_ += c_ * w_[:, None]; wsum_ += w_
+        got_ = wsum_ > job.get('min_w', 0.05); res_ = acc_ / np.maximum(wsum_, 1e-6)[:, None]
+        al_ = a_[sel_] * got_ * job.get('alpha', 1.0)
+        cur_ = img_out[sel_]
+        if job['mode'] == 'color':
+            new_ = res_ * (shade(AO2[sel_]) ** job.get('ao', 0.5))[:, None]
+        else:
+            new_ = cur_ * (1 + np.clip(job['k'] * res_, -job.get('clip', 0.3), job.get('clip', 0.3)))
+        img_out[sel_] = cur_ * (1 - al_[:, None]) + new_ * al_[:, None]
+        LOG['project'].append(dict(name=job['name'], px=int(sel_.sum()), got=int(got_.sum()), hp_sd=round(float(res_[got_].std()), 4) if job['mode'] != 'color' else None))
+    print('PROJECT', LOG['project'])
 Pb = np.ones((H, W, 4), np.float32); Pb[:, :, :3] = np.clip(img_out, 0, 1)
 img.pixels.foreach_set(Pb.ravel()); img.update()
 img.filepath_raw = wpath('body-s2.png'); img.file_format = 'PNG'; img.save(); img.pack()
