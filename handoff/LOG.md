@@ -90,3 +90,4 @@
 - 2026-11-30 ギルベルト: 図鑑v3の背景の町の絵（オーナー作）を納品（zipをセッション経由で送付、配置先 art/zukan-v3/bg-town.png、実寸852×1846）。返信 handoff/to-claude/2026-11-30-zukan-v3-bg-town-done.md
 - 2026-11-30 Claude Code: 図鑑 v3 の背景の町の絵（852×1846、オーナー作）を art/zukan-v3/bg-town.png に置いた
 - 2026-11-30 ギルベルト: 図鑑v3 UI部品の一覧の分16ファイルを納品（zipをセッション経由で送付、配置先 art/zukan-v3/ui/）。訪問の印はオーナー決定で小旗1種に変更。詳細は handoff/to-claude/2026-11-30-zukan-v3-ui-parts-done.md
+- 2026-11-30 Claude Code: 図鑑 v3 の一覧の部品 16 点を art/zukan-v3/ui/ に置いた（訪問の印は小旗 1 種類）
