@@ -7,7 +7,7 @@ import './zukan.css'
 import type { Shop, ShopKind } from '../../shops/domain/shop.ts'
 import { frameTier } from '../../checkin/domain/visits.ts'
 import type { FrameTier } from '../../checkin/domain/visits.ts'
-import { KIND_ORDER, PAGE_SIZE, buildZukan, cardNo, filledCount, pageCount, type ZukanShop } from '../domain/zukan.ts'
+import { KIND_ORDER, buildZukan, cardNo, filledCount, type ZukanShop } from '../domain/zukan.ts'
 import { loadZukan } from '../infra/zukanApi.ts'
 import { ZukanDetail } from './ZukanDetail.tsx'
 import { kindIcon, listArt } from './cardArt.ts'
@@ -71,7 +71,6 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
   const [kind, setKind] = useState<ShopKind | 'all'>('all') // 開いたら「すべて」（2026-11-24 オーナー「必ずラーメン始まりになっている」）
   // 行った / まだ の絞り込み（2026-11-24 図鑑の充実）
   const [filter, setFilter] = useState<'all' | 'done' | 'yet'>('all')
-  const [page, setPage] = useState(0)
   const [hint, setHint] = useState<{ id: string; at: { lat: number; lng: number } } | null>(null) // 押した「？」のカード（文は今の位置から毎回測る）
   const [opened] = useState({ mapShops, cleared }) // 開いたときの地図のお店と晴れたマス（開いている間は読み直さない）
   const auth = useContext(AuthContext)
@@ -79,6 +78,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
   const [stars, setStars] = useState<Map<string, number>>(new Map()) // お店 → わたしのいちばん新しい感想の星
   const [fresh, setFresh] = useState<Set<string>>(new Set()) // NEW の帯を出すお店（初めて埋まった。次に開くと消える）
   const tabsRef = useRef<HTMLElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null) // カードだけがスクロールする箱。タブ・絞り込みを替えたら先頭へ
   const [tabsEnd, setTabsEnd] = useState(false) // 種類のタブを右の端までずらした（「›」を隠す）
   const [intro, setIntro] = useState(true) // 開いたときだけカードが下から順に出る
 
@@ -129,7 +129,6 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
       const i = list.findIndex((s) => s.id === initialShopId || s.mapId === initialShopId)
       if (i < 0) continue
       setKind(k)
-      setPage(Math.floor(i / PAGE_SIZE))
       setDetail({ shop: list[i], no: cardNo([...byKind.values()].flat().findIndex((x) => x.id === list[i].id)) }) // 図鑑全体の通し番号
       return
     }
@@ -145,9 +144,8 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
   }, [all])
   const kindList = kind === 'all' ? all : byKind?.get(kind) ?? []
   const list = filter === 'all' ? kindList : kindList.filter((s) => (filter === 'done') === (s.visits !== null))
-  const pages = pageCount(list.length)
-  const current = Math.min(page, Math.max(0, pages - 1))
-  const shown = list.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
+  // 2026-11-30 オーナー「カードの部分だけスクロールか、ページ遷移があるなら最初から出すべき」→ ページ送りをやめ、上（題・タブ・札・絞り込み）は止めてカードだけを 1 本のスクロールで全部出す
+  const shown = list
   const total = all.length
   const filledAll = filledCount(all)
   const percent = total === 0 ? 0 : Math.round((filledAll / total) * 100)
@@ -196,7 +194,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
               aria-pressed={kind === 'all'}
               onClick={() => {
                 setKind('all')
-                setPage(0)
+                scrollRef.current?.scrollTo?.({ top: 0 })
                 setHint(null)
               }}
             >
@@ -210,7 +208,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                 aria-pressed={k === kind}
                 onClick={() => {
                   setKind(k)
-                  setPage(0)
+                  scrollRef.current?.scrollTo?.({ top: 0 })
                   setHint(null)
                 }}
               >
@@ -264,7 +262,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                 className={filter === f ? 'is-on' : ''}
                 onClick={() => {
                   setFilter(f)
-                  setPage(0)
+                  scrollRef.current?.scrollTo?.({ top: 0 })
                   setHint(null)
                 }}
               >
@@ -275,6 +273,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
             ))}
           </div>
 
+          <div className="zukan__scroll" ref={scrollRef}>
           {list.length === 0 ? (
             <p className="zukan__note">
               {kindList.length > 0 && filter === 'done' ? '訪問済みのお店はまだありません' : kindList.length > 0 && filter === 'yet' ? '未訪問のお店はありません。ぜんぶ訪問しました！' : 'まだ見つけたお店がありません。街を歩いて探してみてね'}
@@ -283,7 +282,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
             <>
               <ul className={`zukan__grid${intro ? ' zukan__grid--intro' : ''}`}>
                 {shown.map((s, i) => {
-                  const no = noOf.get(s.id) ?? cardNo(current * PAGE_SIZE + i)
+                  const no = noOf.get(s.id) ?? cardNo(i)
                   const order = { '--i': i } as CSSProperties
                   const noRow = (stars: number | null) => (
                     <span className="zukan__no-row">
@@ -375,19 +374,9 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                   )
                 })}
               </ul>
-              {pages > 1 && (
-                <div className="zukan__pager">
-                  <button type="button" disabled={current === 0} onClick={() => { setPage(current - 1); setHint(null) }} aria-label="前のページ">
-                    <img src={nextIcon} alt="" className="zukan__prev" />
-                  </button>
-                  <span>{`${current + 1} / ${pages}`}</span>
-                  <button type="button" disabled={current >= pages - 1} onClick={() => { setPage(current + 1); setHint(null) }} aria-label="次のページ">
-                    <img src={nextIcon} alt="" />
-                  </button>
-                </div>
-              )}
             </>
           )}
+          </div>
         </>
       )}
       {hint && origin && (

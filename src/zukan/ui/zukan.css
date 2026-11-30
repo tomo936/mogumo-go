@@ -28,9 +28,11 @@
   position: fixed;
   inset: 0;
   z-index: 30;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom));
+  /* 上（題・タブ・集めた数・絞り込み）は止め、カードの所（.zukan__scroll）だけがスクロールする（2026-11-30 オーナー） */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) 0 0;
   color: var(--ink);
   /* 町の絵はスクロールしても動かない（スクロールする箱そのものの背景は内容と一緒に動かない） */
   background: #f6e7cf url('../../assets/zukan-v3/bg-town.webp') center top / cover no-repeat;
@@ -1005,4 +1007,23 @@ button.zukan__card:active {
 .zukan__pill--locked::before {
   border-image: none;
   background: linear-gradient(rgb(244, 238, 253), rgb(228, 218, 248));
+}
+
+/* カードだけがスクロールする箱（2026-11-30） */
+.zukan > * { flex: none; }
+.zukan > .zukan__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0 calc(18px + env(safe-area-inset-bottom));
+  /* 上のふちで、カードがふっと消えるように（どこまでが止まっている所か分かる） */
+  -webkit-mask: linear-gradient(transparent 0, #000 10px);
+  mask: linear-gradient(transparent 0, #000 10px);
+}
+/* 枚数が多いときも軽く: 画面の外のカードは描かない */
+.zukan__grid > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 270px;
 }

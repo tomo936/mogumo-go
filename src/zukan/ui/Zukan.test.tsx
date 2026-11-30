@@ -20,7 +20,7 @@ vi.mock('../../reviews/infra/reviewsApi.ts', () => ({
 import { Zukan } from './Zukan.tsx'
 import { AuthContext } from '../../auth/AuthContext.ts'
 import type { AuthState } from '../../auth/AuthContext.ts'
-import { PAGE_SIZE, cardNo } from '../domain/zukan.ts'
+import { cardNo } from '../domain/zukan.ts'
 
 const base = { kind: 'ramen', photoUrl: null, genreName: 'ラーメン', budgetName: null, lat: 35, lng: 139, mapId: null, cleared: true } as const
 const visited: ZukanShop = { ...base, id: 'hp:A', name: '麺屋A', catch: 'こだわり', visits: { count: 2, firstDay: '2026-11-03', lastDay: '2026-11-08' } }
@@ -117,13 +117,18 @@ test('どこから測るか分からなければ、行っていないカード�
   expect(screen.queryByRole('button', { name: 'まだ行っていないお店のヒント' })).not.toBeInTheDocument()
 })
 
-test('1 ページは 9 枚', async () => {
+test('ページ送りは無く、カードは全部を 1 本のスクロールで出す（2026-11-30 オーナー）', async () => {
   load.mockResolvedValueOnce(Array.from({ length: 12 }, (_, i) => ({ ...unknown, id: `hp:U${String(i).padStart(2, '0')}` })))
-  render(<Zukan onLocate={() => {}} onClose={() => {}} />)
+  const { container } = render(<Zukan onLocate={() => {}} onClose={() => {}} />)
   await screen.findAllByText('？？？')
-  expect(PAGE_SIZE).toBe(9)
-  expect(screen.getAllByText('？？？')).toHaveLength(9)
-  expect(screen.getByText('1 / 2')).toBeInTheDocument()
+  expect(screen.getAllByText('？？？')).toHaveLength(12)
+  expect(screen.queryByText('1 / 2')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: '次のページ' })).not.toBeInTheDocument()
+  // カードはスクロールする箱の中、タブ・絞り込みはその外（止まっている）
+  const scroll = container.querySelector('.zukan__scroll')
+  expect(scroll?.querySelector('.zukan__grid')).not.toBeNull()
+  expect(scroll?.querySelector('.zukan__tab')).toBeNull()
+  expect(scroll?.querySelector('.zukan__filter')).toBeNull()
 })
 
 test('cardNo は 3 桁', () => {
