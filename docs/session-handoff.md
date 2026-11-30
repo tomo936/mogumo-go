@@ -2,11 +2,17 @@
 
 シロとの受け渡しは `handoff/`（別物）。こちらは Claude Code 自身の会話の引き継ぎ。
 
-最終更新: 2026-11-26 夜（Claude Code）。区切りごとに上書きする。
+最終更新: 2026-11-30（Claude Code。compact 前）。区切りごとに上書きする。
 
 - **dev のサイトの URL（オーナー 2026-11-17）: https://mogumo-go-dev.vercel.app**（Cloudflare Turnstile のドメインには `mogumo-go-dev.vercel.app` と `localhost`。本番は `mogumo-go.vercel.app`）
 
 ## いまの状態
+
+- **【2026-11-30 compact 前（最新）】**
+  - **甘味・洋菓子のお店が出ない件（ギルベルトの依頼 `handoff/to-claude/2026-11-28-sweets-shops-missing.md`、状態: 対応中）**: 原因は地図のタイル（OpenMapTiles）に `shop=pastry`・`shop=tea` が無いこと（OSM の浅草九重・経堂の亀屋は shop=pastry。経堂のタイル poi 1,682 件に pastry 0）。設計 `docs/superpowers/specs/2026-11-28-sweets-shops-design.md`（案 B: 月 1 回、日本全体の菓子店 約 1,800 件を表 `extra_shops` に入れ、アプリ・checkin・towns・daily-hints・shops-osm の 5 か所で足す）。**判断ボード B-31〜B-34 の答え待ち**（B-31 案 B／B-32 tea 入れない／B-33 chocolate 足す／B-34 クリア済みの町はそのまま、がおすすめ）。答えが来たら実装（SQL 0020・台本 `scripts/extra-shops/build.ts`・5 か所の足し込み・テスト）。未確認: 浅草・京都で restaurant が数件タイルに無い理由。
+  - **ガチャ 5 体の 3D**: 詳しいメモ `docs/superpowers/specs/2026-11-26-gacha-3d-status.md`（コマンド・キャラごとの状態・オーナーの指摘・つまずき・トークン）。次: くまの目のえぐれの直し → しばにも当てる → ねこ（種 456）の段 2（背中・リュックは無地で塗り直し・いちご柄を貼る・しっぽ 2 本の骨）→ うさぎ（串の向きを先にオーナーに確認）→ キリン。
+  - ほかの答え待ち: 判断ボード B-29・B-30（リリース前）、B-22（描く細かさ）、iPhone の `?debug=lite` の数字、図鑑 v3 のラーメンの絵（ギルベルト）。
+  - 決まり（11-26〜）: 地図・3D の変更は前後で重さを測る／不具合は再現と原因の実測が先（メモリ measure-before-fix）／サブには道具の回数の上限／撮影は `avatar.glb` を写してから／顔はキャラごとの元の絵を拡大して見てから描く。
 
 - **【2026-11-26 夜（最新）】オーナー「トークンが無いので来週月曜（11-30）まで停止」。再開したら、まず `docs/superpowers/specs/2026-11-26-gacha-3d-status.md`（ガチャ 3D の詳しいメモ）を読む。**
   - ガチャ 5 体の 3D（計画 `docs/superpowers/specs/2026-11-25-gacha-3d-five.md`、作り方 `2026-11-26-3d-pipeline-cost-design.md`）。共通の台本 `art/characters/_animal2/scripts/`（流す順: refcolors → stage2 → stage3 → pose3 → range5 → stage4 → stage5 → `cp work/avatar.glb avatar.glb`（撮影は avatar.glb を使う。写し忘れると古い模型を撮る）→ `python3 gate6.py <フォルダ>`（Blender ではない）→ cap.sh what=grid4/video4/shots → ffmpeg で mp4）。ComfyUI は WSL から `powershell.exe -NoProfile -Command "cd D:\mogumo-3d; venv\Scripts\python.exe tools\run_char_mv.py <名前> <種> <ラベル>"`（オーナーは起動だけ）。
