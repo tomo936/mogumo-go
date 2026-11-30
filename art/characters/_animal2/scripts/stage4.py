@@ -408,7 +408,8 @@ inside = np.clip((1 - e) * mh / 2, 0, 1) * (yy + 0.5 >= mtop)
 tongue = np.array(FC['tongue'], np.float32) / 255
 et = ((xx + 0.5 - mcx) / (mw * 0.3)) ** 2 + ((yy + 0.5 - (mtop + mh)) / (mh * 0.55)) ** 2
 mcol = np.where((et < 1)[:, :, None], tongue, mouth_c)
-happy = happy * (1 - inside[:, :, None]) + mcol * inside[:, :, None]
+# happy_open = false（くま 2026-11-30 オーナー「口の開け方がきもい」）: うれしい顔でも口を開けず、ふつうの顔と同じ口（元の絵の ω）のまま
+if FC.get('happy_open', True): happy = happy * (1 - inside[:, :, None]) + mcol * inside[:, :, None]
 OPEN = [int(mtop) - 1, int(mcx - mw / 2) - 1, int(mtop + mh) + 2, int(mcx + mw / 2) + 2]; LOG['mouth_open'] = OPEN
 # 目・口の箱の外が こま 0 と同じか（1 画素も違わない）
 keep = np.ones((CH_, CW), bool)
