@@ -1,15 +1,15 @@
 {
  "summary": {
-  "median_edge": 0.01165,
-  "arm_down_deg": -10.7,
-  "arm_open_deg": 33.3,
-  "tail_join_edges": 108,
-  "worst_stretch": 11.123,
-  "worst_shrink": 0.077,
-  "folds_total": 812,
+  "median_edge": 0.01173,
+  "arm_down_deg": 0.0,
+  "arm_open_deg": 9.0,
+  "tail_join_edges": 103,
+  "worst_stretch": 12.282,
+  "worst_shrink": 0.087,
+  "folds_total": 914,
   "tail_join_worst": [
-   0.897,
-   1.324
+   0.898,
+   1.32
   ],
   "check": {
    "stretch": false,
@@ -28,29 +28,97 @@
    "stretch_top": [
     [
      1.0,
-     "upperarmL-chest",
+     "chest-upperarmR",
      [
-      0.198,
-      -0.043,
-      0.341
+      -0.208,
+      -0.021,
+      0.293
      ]
     ],
     [
      1.0,
-     "upperarmL-chest",
+     "chest-upperarmR",
      [
-      0.186,
-      0.043,
-      0.317
+      -0.178,
+      -0.072,
+      0.291
      ]
     ],
     [
      1.0,
-     "upperarmL-chest",
+     "chest-upperarmR",
      [
-      0.195,
-      0.031,
-      0.317
+      -0.162,
+      -0.094,
+      0.286
+     ]
+    ]
+   ],
+   "shrink_top": [
+    [
+     1.0,
+     "upperarmR-chest"
+    ],
+    [
+     1.0,
+     "chest-upperarmR"
+    ]
+   ],
+   "folds": 0,
+   "fold_bones": [],
+   "fold_at": [],
+   "tail_join_stretch": [
+    1.0,
+    1.0
+   ],
+   "overlap_pairs": {
+    "arm_tip/torso": 0,
+    "shinL/thighL": 0,
+    "shinR/thighR": 0,
+    "legL/legR": 0,
+    "legL/torso": 0,
+    "legR/torso": 0
+   },
+   "overlap_new": {
+    "arm_tip/torso": 0,
+    "shinL/thighL": 0,
+    "shinR/thighR": 0,
+    "legL/legR": 0,
+    "legL/torso": 0,
+    "legR/torso": 0
+   }
+  },
+  {
+   "pose": "立ち（腕を下ろす）",
+   "stretch_max": 1.0,
+   "stretch_p999": 1.0,
+   "shrink_min": 1.0,
+   "stretch_top": [
+    [
+     1.0,
+     "upperarmR-chest",
+     [
+      -0.284,
+      0.019,
+      0.39
+     ]
+    ],
+    [
+     1.0,
+     "chest-upperarmR",
+     [
+      -0.276,
+      0.011,
+      0.403
+     ]
+    ],
+    [
+     1.0,
+     "chest-upperarmR",
+     [
+      -0.28,
+      0.022,
+      0.404
      ]
     ]
    ],
@@ -89,166 +157,50 @@
    }
   },
   {
-   "pose": "立ち（腕を下ろす）",
-   "stretch_max": 1.958,
-   "stretch_p999": 1.384,
-   "shrink_min": 0.293,
-   "stretch_top": [
-    [
-     1.958,
-     "chest-upperarmL",
-     [
-      0.218,
-      0.012,
-      0.283
-     ]
-    ],
-    [
-     1.857,
-     "upperarmL-chest",
-     [
-      0.237,
-      0.005,
-      0.287
-     ]
-    ],
-    [
-     1.838,
-     "upperarmR-chest",
-     [
-      -0.232,
-      0.005,
-      0.287
-     ]
-    ]
-   ],
-   "shrink_top": [
-    [
-     0.293,
-     "upperarmL-chest"
-    ],
-    [
-     0.337,
-     "upperarmR-chest"
-    ]
-   ],
-   "folds": 30,
-   "fold_bones": [
-    "chest/chest",
-    "chest/pack",
-    "chest/upperarmL",
-    "upperarmL/upperarmL",
-    "upperarmR/chest",
-    "upperarmR/upperarmR"
-   ],
-   "fold_at": [
-    [
-     -0.25,
-     0.0,
-     0.4
-    ],
-    [
-     -0.25,
-     0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.25,
-     0.05,
-     0.4
-    ],
-    [
-     -0.2,
-     -0.0,
-     0.30000000000000004
-    ],
-    [
-     0.2,
-     -0.05,
-     0.30000000000000004
-    ],
-    [
-     0.2,
-     0.05,
-     0.30000000000000004
-    ],
-    [
-     0.2,
-     0.1,
-     0.30000000000000004
-    ],
-    [
-     0.25,
-     0.0,
-     0.4
-    ]
-   ],
-   "tail_join_stretch": [
-    1.0,
-    1.0
-   ],
-   "overlap_pairs": {
-    "arm_tip/torso": 0,
-    "shinL/thighL": 0,
-    "shinR/thighR": 0,
-    "legL/legR": 0,
-    "legL/torso": 0,
-    "legR/torso": 0
-   },
-   "overlap_new": {
-    "arm_tip/torso": 0,
-    "shinL/thighL": 0,
-    "shinR/thighR": 0,
-    "legL/legR": 0,
-    "legL/torso": 0,
-    "legR/torso": 0
-   }
-  },
-  {
    "pose": "左腕 前60・右腕 後40",
-   "stretch_max": 7.739,
-   "stretch_p999": 5.211,
-   "shrink_min": 0.16,
+   "stretch_max": 8.931,
+   "stretch_p999": 5.473,
+   "shrink_min": 0.175,
    "stretch_top": [
     [
-     7.739,
-     "chest-upperarmR",
+     8.931,
+     "upperarmL-pack",
      [
-      -0.24,
-      0.049,
-      0.407
+      0.175,
+      0.032,
+      0.243
      ]
     ],
     [
-     7.017,
-     "chest-upperarmR",
+     8.859,
+     "upperarmL-pack",
      [
-      -0.231,
-      0.058,
-      0.369
+      0.164,
+      0.051,
+      0.243
      ]
     ],
     [
-     6.949,
-     "upperarmR-chest",
+     8.856,
+     "upperarmL-pack",
      [
-      -0.234,
-      -0.051,
-      0.45
+      0.169,
+      0.043,
+      0.243
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.16,
-     "upperarmR-upperarmR"
+     0.175,
+     "chest-chest"
     ],
     [
-     0.274,
-     "upperarmR-upperarmR"
+     0.181,
+     "chest-chest"
     ]
    ],
-   "folds": 164,
+   "folds": 196,
    "fold_bones": [
     "chest/chest",
     "chest/pack",
@@ -259,18 +211,33 @@
    ],
    "fold_at": [
     [
+     -0.30000000000000004,
+     -0.0,
+     0.35000000000000003
+    ],
+    [
+     -0.30000000000000004,
+     0.0,
+     0.4
+    ],
+    [
+     -0.30000000000000004,
+     0.05,
+     0.35000000000000003
+    ],
+    [
+     -0.30000000000000004,
+     0.05,
+     0.4
+    ],
+    [
      -0.25,
      -0.05,
      0.4
     ],
     [
      -0.25,
-     0.0,
-     0.30000000000000004
-    ],
-    [
-     -0.25,
-     0.0,
+     -0.0,
      0.4
     ],
     [
@@ -282,21 +249,6 @@
      -0.25,
      0.05,
      0.35000000000000003
-    ],
-    [
-     -0.25,
-     0.05,
-     0.4
-    ],
-    [
-     -0.2,
-     -0.1,
-     0.35000000000000003
-    ],
-    [
-     -0.2,
-     -0.05,
-     0.30000000000000004
     ]
    ],
    "tail_join_stretch": [
@@ -304,7 +256,7 @@
     1.0
    ],
    "overlap_pairs": {
-    "arm_tip/torso": 0,
+    "arm_tip/torso": 151,
     "shinL/thighL": 0,
     "shinR/thighR": 0,
     "legL/legR": 0,
@@ -312,7 +264,7 @@
     "legR/torso": 0
    },
    "overlap_new": {
-    "arm_tip/torso": 0,
+    "arm_tip/torso": 151,
     "shinL/thighL": 0,
     "shinR/thighR": 0,
     "legL/legR": 0,
@@ -322,62 +274,67 @@
   },
   {
    "pose": "左腕 後40・右腕 前60・ひじ90",
-   "stretch_max": 11.123,
-   "stretch_p999": 6.171,
-   "shrink_min": 0.171,
+   "stretch_max": 12.282,
+   "stretch_p999": 6.824,
+   "shrink_min": 0.087,
    "stretch_top": [
     [
-     11.123,
+     12.282,
      "upperarmR-chest",
      [
-      -0.238,
-      0.005,
+      -0.256,
+      -0.021,
+      0.241
+     ]
+    ],
+    [
+     11.152,
+     "chest-upperarmR",
+     [
+      -0.244,
+      0.059,
+      0.343
+     ]
+    ],
+    [
+     11.066,
+     "upperarmR-chest",
+     [
+      -0.214,
+      -0.109,
       0.254
-     ]
-    ],
-    [
-     10.179,
-     "chest-upperarmR",
-     [
-      -0.24,
-      0.049,
-      0.407
-     ]
-    ],
-    [
-     9.803,
-     "chest-upperarmR",
-     [
-      -0.248,
-      0.019,
-      0.422
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.171,
-     "forearmL-forearmL"
+     0.087,
+     "chest-upperarmR"
     ],
     [
-     0.241,
-     "upperarmL-forearmL"
+     0.119,
+     "chest-upperarmR"
     ]
    ],
-   "folds": 156,
+   "folds": 198,
    "fold_bones": [
     "chest/chest",
+    "chest/forearmL",
     "chest/upperarmL",
     "chest/upperarmR",
     "forearmL/forearmL",
-    "pack/chest",
-    "pack/pack"
+    "forearmR/forearmR"
    ],
    "fold_at": [
     [
+     -0.30000000000000004,
+     0.0,
+     0.4
+    ],
+    [
      -0.25,
-     -0.0,
-     0.25
+     -0.1,
+     0.30000000000000004
     ],
     [
      -0.25,
@@ -407,11 +364,6 @@
     [
      -0.2,
      0.0,
-     0.30000000000000004
-    ],
-    [
-     -0.2,
-     0.05,
      0.30000000000000004
     ]
    ],
@@ -438,49 +390,49 @@
   },
   {
    "pose": "腕 横90",
-   "stretch_max": 7.472,
-   "stretch_p999": 4.258,
-   "shrink_min": 0.1,
+   "stretch_max": 11.473,
+   "stretch_p999": 6.875,
+   "shrink_min": 0.101,
    "stretch_top": [
     [
-     7.472,
+     11.473,
      "upperarmR-chest",
      [
-      -0.166,
+      -0.159,
       0.013,
-      0.434
+      0.445
      ]
     ],
     [
-     7.208,
+     11.102,
      "chest-upperarmR",
      [
-      -0.244,
-      0.011,
-      0.422
-     ]
-    ],
-    [
-     7.201,
-     "chest-upperarmR",
-     [
-      -0.248,
+      -0.282,
       0.019,
-      0.422
+      0.4
+     ]
+    ],
+    [
+     10.923,
+     "upperarmR-chest",
+     [
+      -0.165,
+      0.019,
+      0.449
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.1,
-     "chest-chest"
+     0.101,
+     "upperarmL-chest"
     ],
     [
-     0.146,
-     "upperarmL-upperarmL"
+     0.166,
+     "upperarmR-upperarmR"
     ]
    ],
-   "folds": 157,
+   "folds": 287,
    "fold_bones": [
     "chest/chest",
     "chest/pack",
@@ -491,21 +443,36 @@
    ],
    "fold_at": [
     [
-     -0.25,
-     -0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.25,
-     -0.05,
-     0.4
-    ],
-    [
-     -0.25,
+     -0.30000000000000004,
      0.0,
      0.4
     ],
     [
+     -0.30000000000000004,
+     0.05,
+     0.4
+    ],
+    [
+     -0.25,
+     -0.05,
+     0.35000000000000003
+    ],
+    [
+     -0.25,
+     -0.05,
+     0.4
+    ],
+    [
+     -0.25,
+     -0.0,
+     0.4
+    ],
+    [
+     -0.25,
+     0.05,
+     0.30000000000000004
+    ],
+    [
      -0.25,
      0.05,
      0.35000000000000003
@@ -514,21 +481,6 @@
      -0.25,
      0.05,
      0.4
-    ],
-    [
-     -0.2,
-     -0.05,
-     0.30000000000000004
-    ],
-    [
-     -0.2,
-     -0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.2,
-     -0.0,
-     0.30000000000000004
     ]
    ],
    "tail_join_stretch": [
@@ -554,58 +506,63 @@
   },
   {
    "pose": "ひじ90（下ろした腕）",
-   "stretch_max": 2.773,
-   "stretch_p999": 1.677,
-   "shrink_min": 0.171,
+   "stretch_max": 3.789,
+   "stretch_p999": 2.158,
+   "shrink_min": 0.25,
    "stretch_top": [
     [
-     2.773,
+     3.789,
      "upperarmR-chest",
      [
-      -0.233,
-      0.004,
-      0.264
+      -0.214,
+      0.0,
+      0.245
      ]
     ],
     [
-     2.713,
+     3.697,
      "upperarmR-chest",
      [
-      -0.232,
-      -0.005,
-      0.265
+      -0.212,
+      -0.008,
+      0.246
      ]
     ],
     [
-     2.508,
+     3.301,
      "upperarmR-chest",
      [
-      -0.237,
-      -0.019,
-      0.261
+      -0.216,
+      -0.022,
+      0.241
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.171,
-     "forearmL-forearmL"
+     0.25,
+     "upperarmL-chest"
     ],
     [
-     0.192,
-     "upperarmR-chest"
+     0.292,
+     "upperarmL-chest"
     ]
    ],
-   "folds": 38,
+   "folds": 55,
    "fold_bones": [
     "chest/chest",
-    "chest/pack",
+    "chest/forearmL",
     "chest/upperarmL",
-    "chest/upperarmR",
     "forearmL/forearmL",
+    "forearmR/forearmR",
     "pack/pack"
    ],
    "fold_at": [
+    [
+     -0.25,
+     -0.1,
+     0.30000000000000004
+    ],
     [
      -0.2,
      -0.05,
@@ -629,21 +586,16 @@
     [
      0.2,
      -0.05,
-     0.30000000000000004
+     0.25
     ],
     [
      0.2,
-     0.05,
-     0.30000000000000004
+     -0.0,
+     0.25
     ],
     [
      0.2,
-     0.1,
-     0.30000000000000004
-    ],
-    [
-     0.25,
-     -0.05,
+     -0.0,
      0.30000000000000004
     ]
    ],
@@ -670,41 +622,41 @@
   },
   {
    "pose": "左股 前60＋ひざ110・右股 後30",
-   "stretch_max": 2.517,
-   "stretch_p999": 1.918,
-   "shrink_min": 0.077,
+   "stretch_max": 2.519,
+   "stretch_p999": 1.883,
+   "shrink_min": 0.087,
    "stretch_top": [
     [
-     2.517,
+     2.519,
      "hips-hips",
      [
       0.112,
-      0.094,
-      0.106
+      0.095,
+      0.107
      ]
     ],
     [
-     2.474,
+     2.446,
      "hips-hips",
      [
       0.122,
-      0.094,
-      0.106
+      0.095,
+      0.107
      ]
     ],
     [
-     2.422,
+     2.4,
      "hips-hips",
      [
       0.122,
-      0.094,
-      0.106
+      0.095,
+      0.107
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.077,
+     0.087,
      "thighL-thighL"
     ],
     [
@@ -712,36 +664,12 @@
      "shinL-shinL"
     ]
    ],
-   "folds": 42,
+   "folds": 12,
    "fold_bones": [
-    "chest/chest",
-    "chest/pack",
-    "chest/upperarmL",
     "shinL/shinL",
-    "thighL/thighL",
-    "upperarmL/upperarmL"
+    "thighL/thighL"
    ],
    "fold_at": [
-    [
-     -0.25,
-     0.0,
-     0.4
-    ],
-    [
-     -0.25,
-     0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.25,
-     0.05,
-     0.4
-    ],
-    [
-     -0.2,
-     -0.0,
-     0.30000000000000004
-    ],
     [
      0.05,
      0.05,
@@ -758,37 +686,52 @@
      0.1
     ],
     [
-     0.1,
+     0.15000000000000002,
      -0.1,
      0.15000000000000002
+    ],
+    [
+     0.15000000000000002,
+     -0.05,
+     0.1
+    ],
+    [
+     0.15000000000000002,
+     -0.05,
+     0.15000000000000002
+    ],
+    [
+     0.15000000000000002,
+     0.05,
+     0.1
     ]
    ],
    "tail_join_stretch": [
-    0.897,
-    1.274
+    0.898,
+    1.266
    ],
    "overlap_pairs": {
     "arm_tip/torso": 0,
-    "shinL/thighL": 24,
+    "shinL/thighL": 26,
     "shinR/thighR": 0,
     "legL/legR": 0,
-    "legL/torso": 55,
+    "legL/torso": 49,
     "legR/torso": 0
    },
    "overlap_new": {
     "arm_tip/torso": 0,
-    "shinL/thighL": 24,
+    "shinL/thighL": 26,
     "shinR/thighR": 0,
     "legL/legR": 0,
-    "legL/torso": 55,
+    "legL/torso": 49,
     "legR/torso": 0
    }
   },
   {
    "pose": "左股 後30＋ひざ110・右股 前60",
    "stretch_max": 3.899,
-   "stretch_p999": 2.367,
-   "shrink_min": 0.182,
+   "stretch_p999": 2.412,
+   "shrink_min": 0.188,
    "stretch_top": [
     [
      3.899,
@@ -800,123 +743,111 @@
      ]
     ],
     [
-     3.738,
-     "hips-thighL",
+     3.819,
+     "thighL-thighL",
      [
-      0.053,
-      -0.091,
-      0.115
+      0.023,
+      -0.068,
+      0.111
      ]
     ],
     [
-     3.639,
+     3.811,
      "thighL-thighL",
      [
       0.118,
-      -0.069,
-      0.097
+      -0.07,
+      0.099
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.182,
+     0.188,
      "shinL-thighL"
     ],
     [
-     0.218,
+     0.219,
      "shinL-hips"
     ]
    ],
-   "folds": 52,
+   "folds": 20,
    "fold_bones": [
-    "chest/chest",
-    "chest/pack",
-    "chest/upperarmL",
     "hips/hips",
-    "shinL/hips",
-    "thighL/thighL"
+    "thighL/thighL",
+    "thighR/thighR"
    ],
    "fold_at": [
     [
-     -0.25,
+     -0.2,
+     -0.05,
+     0.1
+    ],
+    [
+     -0.15000000000000002,
+     -0.1,
+     0.1
+    ],
+    [
+     -0.15000000000000002,
+     -0.05,
+     0.1
+    ],
+    [
+     -0.1,
+     -0.1,
+     0.1
+    ],
+    [
+     -0.05,
+     -0.05,
+     0.1
+    ],
+    [
      0.0,
-     0.4
-    ],
-    [
-     -0.25,
-     0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.25,
-     0.05,
-     0.4
-    ],
-    [
-     -0.2,
      -0.05,
      0.1
     ],
     [
-     -0.2,
      -0.0,
-     0.30000000000000004
-    ],
-    [
-     -0.15000000000000002,
-     -0.1,
+     -0.0,
      0.1
     ],
     [
-     -0.15000000000000002,
-     -0.05,
-     0.1
-    ],
-    [
-     -0.1,
-     -0.1,
+     0.05,
+     0.0,
      0.1
     ]
    ],
    "tail_join_stretch": [
-    0.913,
-    1.324
+    0.915,
+    1.32
    ],
    "overlap_pairs": {
     "arm_tip/torso": 0,
-    "shinL/thighL": 11,
+    "shinL/thighL": 12,
     "shinR/thighR": 0,
     "legL/legR": 0,
-    "legL/torso": 93,
-    "legR/torso": 54
+    "legL/torso": 92,
+    "legR/torso": 52
    },
    "overlap_new": {
     "arm_tip/torso": 0,
-    "shinL/thighL": 11,
+    "shinL/thighL": 12,
     "shinR/thighR": 0,
     "legL/legR": 0,
-    "legL/torso": 93,
-    "legR/torso": 54
+    "legL/torso": 92,
+    "legR/torso": 52
    }
   },
   {
    "pose": "胸 ひねり5・前傾5",
-   "stretch_max": 1.969,
-   "stretch_p999": 1.602,
-   "shrink_min": 0.318,
+   "stretch_max": 1.933,
+   "stretch_p999": 1.452,
+   "shrink_min": 0.501,
    "stretch_top": [
     [
-     1.969,
-     "pack-hips",
-     [
-      -0.094,
-      0.145,
-      0.257
-     ]
-    ],
-    [
-     1.94,
+     1.933,
      "pack-hips",
      [
       -0.067,
@@ -925,7 +856,16 @@
      ]
     ],
     [
-     1.935,
+     1.931,
+     "pack-hips",
+     [
+      -0.094,
+      0.145,
+      0.257
+     ]
+    ],
+    [
+     1.927,
      "hips-pack",
      [
       -0.07,
@@ -936,44 +876,22 @@
    ],
    "shrink_top": [
     [
-     0.318,
-     "upperarmL-chest"
+     0.501,
+     "upperarmR-pack"
     ],
     [
-     0.328,
-     "upperarmR-chest"
+     0.536,
+     "upperarmR-pack"
     ]
    ],
-   "folds": 51,
+   "folds": 10,
    "fold_bones": [
-    "chest/chest",
-    "chest/pack",
-    "chest/upperarmL",
-    "chest/upperarmR",
     "hips/hips",
-    "pack/chest"
+    "pack/chest",
+    "pack/pack",
+    "upperarmR/pack"
    ],
    "fold_at": [
-    [
-     -0.25,
-     0.0,
-     0.4
-    ],
-    [
-     -0.25,
-     0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.25,
-     0.05,
-     0.4
-    ],
-    [
-     -0.2,
-     -0.0,
-     0.30000000000000004
-    ],
     [
      -0.2,
      0.05,
@@ -991,13 +909,13 @@
     ],
     [
      -0.1,
-     -0.15000000000000002,
-     0.30000000000000004
+     0.15000000000000002,
+     0.25
     ]
    ],
    "tail_join_stretch": [
-    0.978,
-    1.035
+    0.981,
+    1.047
    ],
    "overlap_pairs": {
     "arm_tip/torso": 0,
@@ -1018,21 +936,12 @@
   },
   {
    "pose": "胸 ひねり15・前傾10",
-   "stretch_max": 3.593,
-   "stretch_p999": 2.635,
-   "shrink_min": 0.199,
+   "stretch_max": 3.516,
+   "stretch_p999": 2.404,
+   "shrink_min": 0.247,
    "stretch_top": [
     [
-     3.593,
-     "pack-hips",
-     [
-      -0.109,
-      0.125,
-      0.267
-     ]
-    ],
-    [
-     3.537,
+     3.516,
      "hips-pack",
      [
       -0.074,
@@ -1041,65 +950,44 @@
      ]
     ],
     [
-     3.522,
+     3.491,
      "pack-hips",
      [
-      -0.12,
-      0.117,
-      0.269
+      -0.109,
+      0.125,
+      0.267
+     ]
+    ],
+    [
+     3.482,
+     "pack-hips",
+     [
+      -0.085,
+      0.138,
+      0.268
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.199,
+     0.247,
      "upperarmR-pack"
     ],
     [
-     0.215,
-     "chest-upperarmR"
+     0.29,
+     "upperarmR-pack"
     ]
    ],
-   "folds": 98,
+   "folds": 48,
    "fold_bones": [
     "chest/chest",
-    "chest/upperarmR",
     "hips/chest",
     "hips/hips",
     "hips/pack",
-    "pack/chest"
+    "pack/chest",
+    "pack/hips"
    ],
    "fold_at": [
-    [
-     -0.25,
-     -0.0,
-     0.25
-    ],
-    [
-     -0.25,
-     0.0,
-     0.4
-    ],
-    [
-     -0.25,
-     0.05,
-     0.35000000000000003
-    ],
-    [
-     -0.25,
-     0.05,
-     0.4
-    ],
-    [
-     -0.2,
-     -0.05,
-     0.30000000000000004
-    ],
-    [
-     -0.2,
-     -0.0,
-     0.30000000000000004
-    ],
     [
      -0.2,
      0.05,
@@ -1109,11 +997,36 @@
      -0.2,
      0.1,
      0.30000000000000004
+    ],
+    [
+     -0.15000000000000002,
+     0.15000000000000002,
+     0.25
+    ],
+    [
+     -0.15000000000000002,
+     0.15000000000000002,
+     0.30000000000000004
+    ],
+    [
+     -0.1,
+     0.15000000000000002,
+     0.25
+    ],
+    [
+     0.0,
+     0.15000000000000002,
+     0.25
+    ],
+    [
+     0.15000000000000002,
+     0.15000000000000002,
+     0.30000000000000004
     ]
    ],
    "tail_join_stretch": [
-    0.959,
-    1.077
+    0.948,
+    1.111
    ],
    "overlap_pairs": {
     "arm_tip/torso": 0,
@@ -1134,81 +1047,96 @@
   },
   {
    "pose": "立ち 腕の開き25（5 体の決まりの角度）",
-   "stretch_max": 2.067,
-   "stretch_p999": 1.427,
-   "shrink_min": 0.697,
+   "stretch_max": 2.613,
+   "stretch_p999": 1.738,
+   "shrink_min": 0.154,
    "stretch_top": [
     [
-     2.067,
-     "chest-upperarmR",
-     [
-      -0.244,
-      0.011,
-      0.422
-     ]
-    ],
-    [
-     2.053,
+     2.613,
      "upperarmR-chest",
      [
-      -0.259,
-      0.019,
-      0.405
+      -0.255,
+      -0.005,
+      0.421
      ]
     ],
     [
-     2.038,
-     "chest-upperarmR",
+     2.605,
+     "upperarmR-chest",
      [
-      -0.246,
-      0.022,
-      0.424
+      -0.263,
+      0.013,
+      0.418
+     ]
+    ],
+    [
+     2.387,
+     "chest-upperarmL",
+     [
+      0.212,
+      0.012,
+      0.28
      ]
     ]
    ],
    "shrink_top": [
     [
-     0.697,
-     "chest-upperarmL"
+     0.154,
+     "upperarmL-chest"
     ],
     [
-     0.724,
-     "upperarmL-chest"
+     0.16,
+     "chest-upperarmR"
     ]
    ],
-   "folds": 24,
+   "folds": 88,
    "fold_bones": [
     "chest/chest",
+    "chest/pack",
     "chest/upperarmL",
     "chest/upperarmR",
-    "upperarmL/upperarmL",
-    "upperarmR/chest",
-    "upperarmR/upperarmR"
+    "pack/pack",
+    "upperarmL/chest"
    ],
    "fold_at": [
     [
-     -0.2,
-     -0.05,
-     0.30000000000000004
-    ],
-    [
-     -0.2,
+     -0.30000000000000004,
      0.0,
-     0.30000000000000004
+     0.4
     ],
     [
-     0.2,
+     -0.30000000000000004,
+     0.05,
+     0.35000000000000003
+    ],
+    [
+     -0.30000000000000004,
+     0.05,
+     0.4
+    ],
+    [
+     -0.25,
+     -0.0,
+     0.4
+    ],
+    [
+     -0.25,
+     0.05,
+     0.35000000000000003
+    ],
+    [
+     -0.25,
+     0.05,
+     0.4
+    ],
+    [
+     -0.2,
      -0.05,
      0.30000000000000004
     ],
     [
-     0.2,
+     -0.2,
      -0.0,
-     0.30000000000000004
-    ],
-    [
-     0.2,
-     0.05,
      0.30000000000000004
     ]
    ],

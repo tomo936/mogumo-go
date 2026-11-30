@@ -17,11 +17,18 @@ V = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', V)
 lab = lab_of(me); nbr, E = vneighbors(me)
 isl = lambda names: np.isin(lab, [NI[n] for n in names])
 neck, ap, crotch = RG['neck'], RG['armpit'], RG['crotch']
+# 腕を下ろした休みの形（rig.repose があるときだけ。repose.py）。腕の島などの区分けは元の形 V0 で決め、骨と重みは下ろした形 V で作る
+V0 = V.copy()
+if RG.get('repose'):
+    from repose import repose
+    V, _, _ = repose(V0, lab, NI, E, RG, AZ, RG['repose'])
+    me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.update()
+    LOG['repose'] = dict(deg=RG['repose']['deg'], moved_verts=int((np.linalg.norm(V - V0, axis=1) > 1e-5).sum()), max_move=round(float(np.linalg.norm(V - V0, axis=1).max()), 4))
 
 
 def arm_zone(s, dx=0.0):
     sg = 1 if s == 'L' else -1
-    return (sg * V[:, 0] > AZ['x0'] + dx) & (V[:, 2] > AZ['z'][0]) & (V[:, 2] < AZ['z'][1]) & (V[:, 1] > AZ['y'][0]) & (V[:, 1] < AZ['y'][1])
+    return (sg * V0[:, 0] > AZ['x0'] + dx) & (V0[:, 2] > AZ['z'][0]) & (V0[:, 2] < AZ['z'][1]) & (V0[:, 1] > AZ['y'][0]) & (V0[:, 1] < AZ['y'][1])
 
 
 arm_v = {s: arm_zone(s, RG['arm_island_dx']) for s in 'LR'}
@@ -135,8 +142,8 @@ for s, sg in (('L', 1), ('R', -1)):
     f_ = sstep(((V - hj) @ ax_ + band) / (2 * band)) if RG.get('shoulder_mode', 'plane') == 'plane' else np.ones(len(V))
     f_[arm_v[s]] = 1.0; f_[rigid_no_arm] = 0.0; f_[sg * V[:, 0] < 0] = 0.0
     # わきより下の胴（腕の島より内）: 腕の重みを armpit_band でなめらかに 0 へ（キリンは帯なし＝わきで切れる）
-    tb = (sg * V[:, 0] < AZ['x0']) & ~arm_v[s]
-    f_[tb] *= sstep((V[tb, 2] - (ap - RG.get('armpit_band', 0.0))) / max(RG.get('armpit_band', 0.0), 1e-6)) if RG.get('armpit_band') else (V[tb, 2] >= ap)
+    tb = (sg * V0[:, 0] < AZ['x0']) & ~arm_v[s]
+    f_[tb] *= sstep((V0[tb, 2] - (ap - RG.get('armpit_band', 0.0))) / max(RG.get('armpit_band', 0.0), 1e-6)) if RG.get('armpit_band') else (V0[tb, 2] >= ap)
     moved = Wt[:, armb[s] + hb[s]].sum(1) * (1 - f_)
     Wt[:, armb[s] + hb[s]] *= f_[:, None]; Wt[:, B['chest']] += moved
 # 足の骨は腰より下（leg_top から leg_band でなめらかに 0）。持ち物・しっぽには付けない
@@ -194,7 +201,7 @@ res = dict(bones=NB, bone_names=names, auto_zero_verts=LOG['auto_zero_verts'], z
            foot_not100=int(sum((Wt[footzone[j], names.index('foot' + s)] < 0.999).sum() for j, s in enumerate('LR'))),
            strap_not100=int((Wt[st_, names.index('chest')] < 0.999).sum()),
            max_influences=int((Wt > 1e-4).sum(1).max()), sum_not1=int((np.abs(Wt.sum(1) - 1) > 1e-3).sum()),
-           arm_on_torso_below_band=int(sum((Wt[np.ix_(np.nonzero((V[:, 2] < ap - RG.get('armpit_band', 0.0)) & (sg * V[:, 0] < AZ['x0']) & (sg * V[:, 0] > -0.05))[0], armb[s] + hb[s])] > 1e-4).any(1).sum() for s, sg in (('L', 1), ('R', -1)))))
+           arm_on_torso_below_band=int(sum((Wt[np.ix_(np.nonzero((V0[:, 2] < ap - RG.get('armpit_band', 0.0)) & (sg * V0[:, 0] < AZ['x0']) & (sg * V0[:, 0] > -0.05) & ~arm_v[s])[0], armb[s] + hb[s])] > 1e-4).any(1).sum() for s, sg in (('L', 1), ('R', -1)))))
 chk = {k: res[k] == 0 for k in ('head_not100', 'pack_not100', 'tail_not100', 'foot_not100', 'strap_not100', 'sum_not1', 'zero_after_override', 'arm_on_torso_below_band')}
 chk['max_influences'] = res['max_influences'] <= 4; chk['bones'] = NB == 18
 res['check'] = chk; res['pass'] = all(chk.values())

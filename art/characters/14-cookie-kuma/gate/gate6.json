@@ -1,12 +1,12 @@
 {
  "summary": {
   "idle": {
-   "stretch_max": 1.193,
-   "shrink_min": 0.707,
+   "stretch_max": 1.188,
+   "shrink_min": 0.723,
    "folds_max": 0,
    "overlap_frames": 0,
    "tail_join": [
-    0.992,
+    0.995,
     1.034
    ],
    "sole_mm": [
@@ -28,13 +28,13 @@
    "knee_max": 14.3
   },
   "walk": {
-   "stretch_max": 1.353,
-   "shrink_min": 0.652,
+   "stretch_max": 1.354,
+   "shrink_min": 0.671,
    "folds_max": 0,
    "overlap_frames": 0,
    "tail_join": [
     0.978,
-    1.044
+    1.043
    ],
    "sole_mm": [
     0.0,
@@ -56,12 +56,12 @@
   },
   "run": {
    "stretch_max": 1.349,
-   "shrink_min": 0.594,
+   "shrink_min": 0.615,
    "folds_max": 0,
    "overlap_frames": 0,
    "tail_join": [
-    0.973,
-    1.055
+    0.974,
+    1.054
    ],
    "sole_mm": [
     -0.0,
@@ -82,13 +82,13 @@
    "knee_max": 17.8
   },
   "joy": {
-   "stretch_max": 1.296,
-   "shrink_min": 0.564,
+   "stretch_max": 1.29,
+   "shrink_min": 0.587,
    "folds_max": 0,
    "overlap_frames": 0,
    "tail_join": [
-    0.988,
-    1.053
+    0.993,
+    1.052
    ],
    "sole_mm": [
     0.0,
@@ -126,7 +126,7 @@
   }
  },
  "export": {
-  "bytes": 1382200,
+  "bytes": 1382168,
   "tris": 30000,
   "bones": 18,
   "actions": [

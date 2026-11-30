@@ -1,18 +1,13 @@
 {
  "stand": {
-  "arm_open_deg": 44,
-  "arm_down_deg": -10.7,
+  "arm_open_deg": 9.03,
+  "arm_down_deg": 0.0,
   "vs_apose": {
-   "stretch_max": 1.958,
-   "shrink_min": 0.293,
-   "stretch_at": "chest-upperarmL",
-   "folds": 30,
-   "fold_bones": [
-    "chest/chest",
-    "chest/pack",
-    "chest/upperarmL",
-    "upperarmL/upperarmL"
-   ],
+   "stretch_max": 1.0,
+   "shrink_min": 1.0,
+   "stretch_at": "upperarmR-chest",
+   "folds": 0,
+   "fold_bones": [],
    "tail_join": [
     1.0,
     1.0
@@ -31,14 +26,11 @@
   "armFwd": [
    {
     "deg": 2.5,
-    "stretch_max": 1.424,
-    "shrink_min": 0.646,
-    "stretch_at": "chest-upperarmR",
-    "folds": 3,
-    "fold_bones": [
-     "pack/pack",
-     "upperarmL/upperarmL"
-    ],
+    "stretch_max": 1.408,
+    "shrink_min": 0.709,
+    "stretch_at": "upperarmR-chest",
+    "folds": 0,
+    "fold_bones": [],
     "tail_join": [
      1.0,
      1.0
@@ -51,14 +43,14 @@
      "legL/torso": 0,
      "legR/torso": 0
     },
-    "ok": false
+    "ok": true
    },
    {
     "deg": 5,
-    "stretch_max": 1.852,
-    "shrink_min": 0.504,
-    "stretch_at": "chest-upperarmR",
-    "folds": 11,
+    "stretch_max": 1.822,
+    "shrink_min": 0.447,
+    "stretch_at": "upperarmR-chest",
+    "folds": 13,
     "fold_bones": [
      "chest/chest",
      "pack/pack",
@@ -81,40 +73,14 @@
    },
    {
     "deg": 7.5,
-    "stretch_max": 2.28,
-    "shrink_min": 0.415,
-    "stretch_at": "chest-upperarmR",
-    "folds": 15,
+    "stretch_max": 2.239,
+    "shrink_min": 0.332,
+    "stretch_at": "upperarmR-chest",
+    "folds": 27,
     "fold_bones": [
      "chest/chest",
      "pack/pack",
-     "upperarmL/chest",
-     "upperarmL/upperarmL"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 10,
-    "stretch_max": 2.708,
-    "shrink_min": 0.384,
-    "stretch_at": "chest-upperarmR",
-    "folds": 23,
-    "fold_bones": [
-     "chest/chest",
-     "chest/upperarmR",
-     "pack/pack",
+     "pack/upperarmR",
      "upperarmL/chest"
     ],
     "tail_join": [
@@ -132,16 +98,42 @@
     "ok": false
    },
    {
+    "deg": 10,
+    "stretch_max": 2.655,
+    "shrink_min": 0.242,
+    "stretch_at": "upperarmR-chest",
+    "folds": 37,
+    "fold_bones": [
+     "chest/chest",
+     "pack/chest",
+     "pack/pack",
+     "pack/upperarmR"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 0,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
     "deg": 20,
-    "stretch_max": 4.41,
-    "shrink_min": 0.306,
-    "stretch_at": "chest-upperarmR",
-    "folds": 64,
+    "stretch_max": 4.313,
+    "shrink_min": 0.325,
+    "stretch_at": "upperarmR-chest",
+    "folds": 96,
     "fold_bones": [
      "chest/chest",
      "chest/upperarmL",
      "chest/upperarmR",
-     "pack/pack"
+     "pack/chest"
     ],
     "tail_join": [
      1.0,
@@ -159,15 +151,15 @@
    },
    {
     "deg": 30,
-    "stretch_max": 6.082,
-    "shrink_min": 0.446,
-    "stretch_at": "chest-upperarmR",
-    "folds": 93,
+    "stretch_max": 5.943,
+    "shrink_min": 0.396,
+    "stretch_at": "upperarmR-chest",
+    "folds": 135,
     "fold_bones": [
      "chest/chest",
      "chest/upperarmL",
      "chest/upperarmR",
-     "pack/pack"
+     "pack/chest"
     ],
     "tail_join": [
      1.0,
@@ -185,15 +177,15 @@
    },
    {
     "deg": 40,
-    "stretch_max": 7.718,
-    "shrink_min": 0.394,
+    "stretch_max": 7.529,
+    "shrink_min": 0.203,
     "stretch_at": "upperarmR-chest",
-    "folds": 98,
+    "folds": 164,
     "fold_bones": [
      "chest/chest",
      "chest/upperarmL",
      "chest/upperarmR",
-     "pack/pack"
+     "pack/chest"
     ],
     "tail_join": [
      1.0,
@@ -213,246 +205,14 @@
   "armBack": [
    {
     "deg": 2.5,
-    "stretch_max": 1.402,
-    "shrink_min": 0.602,
-    "stretch_at": "chest-upperarmR",
-    "folds": 4,
+    "stretch_max": 1.293,
+    "shrink_min": 0.614,
+    "stretch_at": "upperarmL-chest",
+    "folds": 5,
     "fold_bones": [
-     "chest/chest",
-     "upperarmR/chest"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 5,
-    "stretch_max": 1.818,
-    "shrink_min": 0.544,
-    "stretch_at": "chest-upperarmR",
-    "folds": 27,
-    "fold_bones": [
-     "chest/chest",
      "pack/pack",
      "pack/upperarmL",
-     "pack/upperarmR"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 7.5,
-    "stretch_max": 2.24,
-    "shrink_min": 0.408,
-    "stretch_at": "chest-upperarmR",
-    "folds": 36,
-    "fold_bones": [
-     "chest/chest",
-     "chest/pack",
-     "pack/pack",
-     "pack/upperarmL"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 10,
-    "stretch_max": 2.664,
-    "shrink_min": 0.314,
-    "stretch_at": "chest-upperarmR",
-    "folds": 48,
-    "fold_bones": [
-     "chest/chest",
-     "chest/pack",
-     "chest/upperarmR",
-     "pack/pack"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 20,
-    "stretch_max": 4.356,
-    "shrink_min": 0.311,
-    "stretch_at": "chest-upperarmR",
-    "folds": 64,
-    "fold_bones": [
-     "chest/chest",
-     "chest/pack",
-     "chest/upperarmL",
-     "chest/upperarmR"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 30,
-    "stretch_max": 6.031,
-    "shrink_min": 0.192,
-    "stretch_at": "chest-upperarmR",
-    "folds": 91,
-    "fold_bones": [
-     "chest/chest",
-     "chest/pack",
-     "chest/upperarmL",
-     "chest/upperarmR"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 40,
-    "stretch_max": 7.671,
-    "shrink_min": 0.065,
-    "stretch_at": "chest-upperarmR",
-    "folds": 112,
-    "fold_bones": [
-     "chest/chest",
-     "chest/pack",
-     "chest/upperarmL",
-     "chest/upperarmR"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   }
-  ],
-  "armOut": [
-   {
-    "deg": 2.5,
-    "stretch_max": 1.325,
-    "shrink_min": 0.762,
-    "stretch_at": "chest-upperarmR",
-    "folds": 4,
-    "fold_bones": [
-     "chest/chest",
-     "upperarmR/chest"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 5,
-    "stretch_max": 1.652,
-    "shrink_min": 0.528,
-    "stretch_at": "chest-upperarmR",
-    "folds": 18,
-    "fold_bones": [
-     "chest/chest",
-     "chest/upperarmL",
-     "upperarmL/upperarmL",
-     "upperarmR/chest"
-    ],
-    "tail_join": [
-     1.0,
-     1.0
-    ],
-    "overlap": {
-     "arm_tip/torso": 0,
-     "shinL/thighL": 0,
-     "shinR/thighR": 0,
-     "legL/legR": 0,
-     "legL/torso": 0,
-     "legR/torso": 0
-    },
-    "ok": false
-   },
-   {
-    "deg": 7.5,
-    "stretch_max": 1.98,
-    "shrink_min": 0.315,
-    "stretch_at": "chest-upperarmR",
-    "folds": 24,
-    "fold_bones": [
-     "chest/chest",
-     "chest/upperarmL",
-     "upperarmL/chest",
+     "upperarmL/pack",
      "upperarmL/upperarmL"
     ],
     "tail_join": [
@@ -470,16 +230,246 @@
     "ok": false
    },
    {
+    "deg": 5,
+    "stretch_max": 1.586,
+    "shrink_min": 0.382,
+    "stretch_at": "upperarmL-chest",
+    "folds": 17,
+    "fold_bones": [
+     "chest/chest",
+     "pack/pack",
+     "pack/upperarmL",
+     "upperarmL/upperarmL"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 11,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
+    "deg": 7.5,
+    "stretch_max": 1.878,
+    "shrink_min": 0.388,
+    "stretch_at": "upperarmL-chest",
+    "folds": 28,
+    "fold_bones": [
+     "chest/chest",
+     "chest/pack",
+     "chest/upperarmR",
+     "pack/chest"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 26,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
     "deg": 10,
-    "stretch_max": 2.308,
-    "shrink_min": 0.172,
+    "stretch_max": 2.17,
+    "shrink_min": 0.233,
+    "stretch_at": "upperarmL-chest",
+    "folds": 45,
+    "fold_bones": [
+     "chest/chest",
+     "chest/pack",
+     "chest/upperarmR",
+     "pack/chest"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 63,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
+    "deg": 20,
+    "stretch_max": 3.327,
+    "shrink_min": 0.24,
+    "stretch_at": "upperarmL-chest",
+    "folds": 107,
+    "fold_bones": [
+     "chest/chest",
+     "chest/forearmL",
+     "chest/pack",
+     "chest/upperarmL"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 87,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
+    "deg": 30,
+    "stretch_max": 4.85,
+    "shrink_min": 0.047,
     "stretch_at": "chest-upperarmR",
-    "folds": 35,
+    "folds": 162,
+    "fold_bones": [
+     "chest/chest",
+     "chest/forearmL",
+     "chest/pack",
+     "chest/upperarmL"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 117,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
+    "deg": 40,
+    "stretch_max": 6.372,
+    "shrink_min": 0.146,
+    "stretch_at": "chest-upperarmR",
+    "folds": 193,
+    "fold_bones": [
+     "chest/chest",
+     "chest/forearmL",
+     "chest/pack",
+     "chest/upperarmL"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 151,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   }
+  ],
+  "armOut": [
+   {
+    "deg": 2.5,
+    "stretch_max": 1.169,
+    "shrink_min": 0.641,
+    "stretch_at": "chest-upperarmL",
+    "folds": 0,
+    "fold_bones": [],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 0,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": true
+   },
+   {
+    "deg": 5,
+    "stretch_max": 1.354,
+    "shrink_min": 0.379,
+    "stretch_at": "chest-upperarmL",
+    "folds": 5,
     "fold_bones": [
      "chest/chest",
      "chest/upperarmL",
-     "chest/upperarmR",
-     "upperarmL/chest"
+     "upperarmR/upperarmR"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 0,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
+    "deg": 7.5,
+    "stretch_max": 1.547,
+    "shrink_min": 0.193,
+    "stretch_at": "chest-upperarmL",
+    "folds": 24,
+    "fold_bones": [
+     "chest/chest",
+     "chest/pack",
+     "chest/upperarmL",
+     "upperarmR/chest"
+    ],
+    "tail_join": [
+     1.0,
+     1.0
+    ],
+    "overlap": {
+     "arm_tip/torso": 0,
+     "shinL/thighL": 0,
+     "shinR/thighR": 0,
+     "legL/legR": 0,
+     "legL/torso": 0,
+     "legR/torso": 0
+    },
+    "ok": false
+   },
+   {
+    "deg": 10,
+    "stretch_max": 1.829,
+    "shrink_min": 0.231,
+    "stretch_at": "upperarmR-chest",
+    "folds": 52,
+    "fold_bones": [
+     "chest/chest",
+     "chest/pack",
+     "chest/upperarmL",
+     "chest/upperarmR"
     ],
     "tail_join": [
      1.0,
@@ -499,9 +489,9 @@
   "armIn": [
    {
     "deg": -2.5,
-    "stretch_max": 1.24,
-    "shrink_min": 0.681,
-    "stretch_at": "chest-upperarmR",
+    "stretch_max": 1.373,
+    "shrink_min": 0.863,
+    "stretch_at": "upperarmR-chest",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
@@ -509,28 +499,33 @@
      1.0
     ],
     "overlap": {
-     "arm_tip/torso": 0,
+     "arm_tip/torso": 15,
      "shinL/thighL": 0,
      "shinR/thighR": 0,
      "legL/legR": 0,
      "legL/torso": 0,
      "legR/torso": 0
     },
-    "ok": true
+    "ok": false
    },
    {
     "deg": -5,
-    "stretch_max": 1.493,
-    "shrink_min": 0.391,
-    "stretch_at": "chest-upperarmR",
-    "folds": 0,
-    "fold_bones": [],
+    "stretch_max": 1.751,
+    "shrink_min": 0.747,
+    "stretch_at": "upperarmR-chest",
+    "folds": 10,
+    "fold_bones": [
+     "chest/chest",
+     "chest/upperarmL",
+     "chest/upperarmR",
+     "upperarmL/upperarmL"
+    ],
     "tail_join": [
      1.0,
      1.0
     ],
     "overlap": {
-     "arm_tip/torso": 0,
+     "arm_tip/torso": 92,
      "shinL/thighL": 0,
      "shinR/thighR": 0,
      "legL/legR": 0,
@@ -541,17 +536,22 @@
    },
    {
     "deg": -10,
-    "stretch_max": 2.071,
-    "shrink_min": 0.336,
-    "stretch_at": "chest-upperarmR",
-    "folds": 0,
-    "fold_bones": [],
+    "stretch_max": 2.507,
+    "shrink_min": 0.549,
+    "stretch_at": "upperarmR-chest",
+    "folds": 19,
+    "fold_bones": [
+     "chest/chest",
+     "chest/upperarmL",
+     "chest/upperarmR",
+     "upperarmL/upperarmL"
+    ],
     "tail_join": [
      1.0,
      1.0
     ],
     "overlap": {
-     "arm_tip/torso": 0,
+     "arm_tip/torso": 195,
      "shinL/thighL": 0,
      "shinR/thighR": 0,
      "legL/legR": 0,
@@ -564,9 +564,9 @@
   "elbow": [
    {
     "deg": 10,
-    "stretch_max": 1.165,
-    "shrink_min": 0.821,
-    "stretch_at": "chest-upperarmR",
+    "stretch_max": 1.341,
+    "shrink_min": 0.795,
+    "stretch_at": "upperarmR-chest",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
@@ -585,13 +585,12 @@
    },
    {
     "deg": 20,
-    "stretch_max": 1.345,
-    "shrink_min": 0.648,
-    "stretch_at": "chest-upperarmR",
+    "stretch_max": 1.69,
+    "shrink_min": 0.639,
+    "stretch_at": "upperarmR-chest",
     "folds": 2,
     "fold_bones": [
-     "pack/pack",
-     "upperarmR/upperarmR"
+     "chest/chest"
     ],
     "tail_join": [
      1.0,
@@ -609,12 +608,14 @@
    },
    {
     "deg": 30,
-    "stretch_max": 1.53,
-    "shrink_min": 0.514,
-    "stretch_at": "chest-upperarmR",
-    "folds": 4,
+    "stretch_max": 2.035,
+    "shrink_min": 0.509,
+    "stretch_at": "upperarmR-chest",
+    "folds": 13,
     "fold_bones": [
-     "pack/chest",
+     "chest/chest",
+     "chest/upperarmL",
+     "chest/upperarmR",
      "pack/pack"
     ],
     "tail_join": [
@@ -633,15 +634,15 @@
    },
    {
     "deg": 40,
-    "stretch_max": 1.712,
-    "shrink_min": 0.46,
-    "stretch_at": "chest-upperarmR",
-    "folds": 6,
+    "stretch_max": 2.371,
+    "shrink_min": 0.359,
+    "stretch_at": "upperarmR-chest",
+    "folds": 22,
     "fold_bones": [
      "chest/chest",
-     "pack/chest",
-     "pack/pack",
-     "upperarmR/upperarmR"
+     "chest/upperarmL",
+     "chest/upperarmR",
+     "pack/pack"
     ],
     "tail_join": [
      1.0,
@@ -661,14 +662,14 @@
   "thighFwd": [
    {
     "deg": 5,
-    "stretch_max": 1.156,
-    "shrink_min": 0.792,
+    "stretch_max": 1.155,
+    "shrink_min": 0.79,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.995,
-     1.026
+     0.997,
+     1.025
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -682,14 +683,14 @@
    },
    {
     "deg": 10,
-    "stretch_max": 1.317,
-    "shrink_min": 0.593,
+    "stretch_max": 1.316,
+    "shrink_min": 0.585,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.989,
-     1.052
+     0.994,
+     1.051
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -703,14 +704,14 @@
    },
    {
     "deg": 15,
-    "stretch_max": 1.483,
-    "shrink_min": 0.421,
+    "stretch_max": 1.481,
+    "shrink_min": 0.396,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.985,
-     1.08
+     0.991,
+     1.078
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -724,14 +725,16 @@
    },
    {
     "deg": 20,
-    "stretch_max": 1.65,
-    "shrink_min": 0.288,
+    "stretch_max": 1.648,
+    "shrink_min": 0.262,
     "stretch_at": "hips-hips",
-    "folds": 0,
-    "fold_bones": [],
+    "folds": 1,
+    "fold_bones": [
+     "thighL/thighL"
+    ],
     "tail_join": [
-     0.98,
-     1.109
+     0.989,
+     1.106
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -745,24 +748,24 @@
    },
    {
     "deg": 30,
-    "stretch_max": 1.983,
-    "shrink_min": 0.135,
+    "stretch_max": 1.98,
+    "shrink_min": 0.145,
     "stretch_at": "hips-hips",
-    "folds": 6,
+    "folds": 13,
     "fold_bones": [
      "thighL/thighL",
      "thighR/thighR"
     ],
     "tail_join": [
-     0.973,
-     1.166
+     0.985,
+     1.163
     ],
     "overlap": {
      "arm_tip/torso": 0,
      "shinL/thighL": 0,
      "shinR/thighR": 0,
      "legL/legR": 0,
-     "legL/torso": 0,
+     "legL/torso": 4,
      "legR/torso": 0
     },
     "ok": false
@@ -771,14 +774,14 @@
   "thighBack": [
    {
     "deg": 5,
-    "stretch_max": 1.212,
-    "shrink_min": 0.849,
-    "stretch_at": "hips-thighL",
+    "stretch_max": 1.211,
+    "shrink_min": 0.853,
+    "stretch_at": "thighL-thighL",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
      0.976,
-     1.006
+     1.003
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -792,14 +795,14 @@
    },
    {
     "deg": 10,
-    "stretch_max": 1.424,
-    "shrink_min": 0.708,
-    "stretch_at": "hips-thighL",
+    "stretch_max": 1.422,
+    "shrink_min": 0.715,
+    "stretch_at": "thighL-thighL",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.954,
-     1.012
+     0.955,
+     1.007
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -813,14 +816,14 @@
    },
    {
     "deg": 15,
-    "stretch_max": 1.636,
-    "shrink_min": 0.585,
-    "stretch_at": "hips-thighL",
+    "stretch_max": 1.63,
+    "shrink_min": 0.594,
+    "stretch_at": "thighL-thighL",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.934,
-     1.018
+     0.935,
+     1.011
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -834,14 +837,14 @@
    },
    {
     "deg": 20,
-    "stretch_max": 1.846,
-    "shrink_min": 0.495,
-    "stretch_at": "hips-thighL",
+    "stretch_max": 1.837,
+    "shrink_min": 0.504,
+    "stretch_at": "thighL-thighL",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.916,
-     1.024
+     0.918,
+     1.015
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -857,9 +860,9 @@
   "knee": [
    {
     "deg": 10,
-    "stretch_max": 1.157,
+    "stretch_max": 1.185,
     "shrink_min": 0.832,
-    "stretch_at": "thighL-thighL",
+    "stretch_at": "thighR-thighR",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
@@ -878,9 +881,9 @@
    },
    {
     "deg": 20,
-    "stretch_max": 1.332,
+    "stretch_max": 1.389,
     "shrink_min": 0.657,
-    "stretch_at": "thighL-thighL",
+    "stretch_at": "thighR-thighR",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
@@ -899,7 +902,7 @@
    },
    {
     "deg": 30,
-    "stretch_max": 1.52,
+    "stretch_max": 1.601,
     "shrink_min": 0.478,
     "stretch_at": "thighR-thighR",
     "folds": 0,
@@ -920,7 +923,7 @@
    },
    {
     "deg": 40,
-    "stretch_max": 1.715,
+    "stretch_max": 1.812,
     "shrink_min": 0.297,
     "stretch_at": "thighR-thighR",
     "folds": 0,
@@ -941,15 +944,15 @@
    },
    {
     "deg": 60,
-    "stretch_max": 2.092,
-    "shrink_min": 0.102,
+    "stretch_max": 2.212,
+    "shrink_min": 0.103,
     "stretch_at": "thighR-thighR",
-    "folds": 14,
+    "folds": 15,
     "fold_bones": [
      "shinL/shinL",
      "shinL/thighL",
      "shinR/shinR",
-     "thighR/shinR"
+     "thighL/shinL"
     ],
     "tail_join": [
      0.98,
@@ -969,13 +972,13 @@
   "crouch": [
    {
     "deg": 10,
-    "stretch_max": 1.119,
-    "shrink_min": 0.812,
+    "stretch_max": 1.116,
+    "shrink_min": 0.823,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.995,
+     0.997,
      1.021
     ],
     "overlap": {
@@ -990,14 +993,14 @@
    },
    {
     "deg": 20,
-    "stretch_max": 1.242,
-    "shrink_min": 0.631,
+    "stretch_max": 1.237,
+    "shrink_min": 0.651,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.989,
-     1.044
+     0.994,
+     1.043
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1011,14 +1014,14 @@
    },
    {
     "deg": 30,
-    "stretch_max": 1.369,
-    "shrink_min": 0.468,
+    "stretch_max": 1.361,
+    "shrink_min": 0.494,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.985,
-     1.067
+     0.991,
+     1.066
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1032,14 +1035,14 @@
    },
    {
     "deg": 40,
-    "stretch_max": 1.498,
-    "shrink_min": 0.356,
+    "stretch_max": 1.487,
+    "shrink_min": 0.379,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.98,
-     1.091
+     0.989,
+     1.09
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1053,19 +1056,18 @@
    },
    {
     "deg": 60,
-    "stretch_max": 1.762,
-    "shrink_min": 0.103,
-    "stretch_at": "hips-hips",
-    "folds": 4,
+    "stretch_max": 1.751,
+    "shrink_min": 0.104,
+    "stretch_at": "shinL-footL",
+    "folds": 3,
     "fold_bones": [
      "thighL/shinL",
-     "thighL/thighL",
      "thighR/shinR",
      "thighR/thighR"
     ],
     "tail_join": [
-     0.973,
-     1.142
+     0.985,
+     1.14
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1081,8 +1083,8 @@
   "hipRoll": [
    {
     "deg": 2,
-    "stretch_max": 1.063,
-    "shrink_min": 0.922,
+    "stretch_max": 1.057,
+    "shrink_min": 0.929,
     "stretch_at": "thighR-hips",
     "folds": 0,
     "fold_bones": [],
@@ -1102,8 +1104,8 @@
    },
    {
     "deg": 4,
-    "stretch_max": 1.127,
-    "shrink_min": 0.845,
+    "stretch_max": 1.115,
+    "shrink_min": 0.858,
     "stretch_at": "thighR-hips",
     "folds": 0,
     "fold_bones": [],
@@ -1123,14 +1125,14 @@
    },
    {
     "deg": 6,
-    "stretch_max": 1.191,
-    "shrink_min": 0.769,
+    "stretch_max": 1.173,
+    "shrink_min": 0.786,
     "stretch_at": "thighR-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
      0.985,
-     1.014
+     1.013
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1146,13 +1148,13 @@
   "hipLean": [
    {
     "deg": 3,
-    "stretch_max": 1.093,
+    "stretch_max": 1.092,
     "shrink_min": 0.874,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.997,
+     0.998,
      1.015
     ],
     "overlap": {
@@ -1168,13 +1170,13 @@
    {
     "deg": 6,
     "stretch_max": 1.187,
-    "shrink_min": 0.751,
+    "shrink_min": 0.749,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.993,
-     1.031
+     0.996,
+     1.03
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1188,14 +1190,14 @@
    },
    {
     "deg": 10,
-    "stretch_max": 1.317,
-    "shrink_min": 0.593,
+    "stretch_max": 1.316,
+    "shrink_min": 0.585,
     "stretch_at": "hips-hips",
     "folds": 0,
     "fold_bones": [],
     "tail_join": [
-     0.989,
-     1.052
+     0.994,
+     1.051
     ],
     "overlap": {
      "arm_tip/torso": 0,
@@ -1210,10 +1212,10 @@
   ]
  },
  "limits": {
-  "armFwd": 0,
+  "armFwd": 2.5,
   "armBack": 0,
-  "armOut": 0,
-  "armIn": -2.5,
+  "armOut": 2.5,
+  "armIn": 0,
   "elbow": 10,
   "thighFwd": 10,
   "thighBack": 10,
