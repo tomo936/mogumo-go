@@ -19,388 +19,635 @@
   font-family: inherit;
 }
 
+/* ---------- 一覧（v3。ギルベルトの絵の部品を 9 分割で伸ばす。見本 art/reference/zukan-v3/list-2col-1130.png。2026-11-30） ---------- */
 .zukan {
+  --ink: #5a3a1e;
+  --ink-soft: #8a6a4a;
+  --orange: #e8742a;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: fixed;
   inset: 0;
   z-index: 30;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom));
-  color: #5a3a1e;
-  background: #fff6e4 repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255, 200, 140, 0.12) 14px 28px);
+  color: var(--ink);
+  /* 町の絵はスクロールしても動かない（スクロールする箱そのものの背景は内容と一緒に動かない） */
+  background: #f6e7cf url('../../assets/zukan-v3/bg-town.webp') center top / cover no-repeat;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
 }
+.zukan button {
+  -webkit-tap-highlight-color: transparent;
+  border-width: 0;
+  border-style: solid;
+  border-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.zukan img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* 上の段: Lv の吹き出し・リボンの題・閉じる */
 .zukan__banner {
   position: relative;
-  padding: 14px 16px 10px;
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px 4px;
+}
+.zukan__title {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 60px;
+  margin: 0;
+  padding: 0 0 6px 52px; /* 本の絵の右に字 */
+  background: url('../../assets/zukan-v3/ribbon.webp') center / contain no-repeat;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 #b5531a, 0 0 6px rgba(160, 70, 10, 0.35);
 }
 .zukan__close {
   position: absolute;
-  right: 14px;
+  right: 12px;
   top: 14px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: #8a5a32;
-  color: #fff;
-  -webkit-appearance: none;
-  appearance: none;
+  background: none;
+  transition: transform 160ms var(--ease);
 }
-.zukan__title {
-  margin: 2px 0 10px;
-  text-align: center;
+.zukan .zukan__close { --hit: 0; }
+.zukan__close img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 3px rgba(90, 50, 20, 0.25));
 }
-.zukan__title span {
-  display: inline-block;
-  padding: 7px 30px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #fff;
-  background: #e8782f;
-  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
-  text-shadow: 0 2px 0 #b5531a;
-}
-.zukan__progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 18px;
-  background: #fff;
-  border: 2.5px solid #4a2f18;
-  box-shadow: 3px 3px 0 #4a2f18;
-}
-.zukan__ring {
-  --p: 0;
-  position: relative;
-  flex: none;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: conic-gradient(#e8782f calc(var(--p) * 1%), #f6e3cc 0);
-}
-.zukan__ring::before {
-  content: '';
-  position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  background: #fff;
-}
-.zukan__ring b {
-  position: relative;
-  font-size: 18px;
-  font-weight: 800;
-  color: #e8782f;
-}
-.zukan__ring small {
-  font-size: 11px;
-}
-.zukan__pt {
-  flex: 1;
-  min-width: 0;
-}
-.zukan__l1 {
-  font-weight: 800;
-  font-size: 15px;
-}
-.zukan__l1 span {
-  margin-left: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.8;
-}
-.zukan__bar {
-  height: 10px;
-  margin: 6px 0 4px;
-  border-radius: 99px;
-  overflow: hidden;
-  background: #f6e3cc;
-}
-.zukan__bar i {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: repeating-linear-gradient(-45deg, #ffb04f 0 8px, #ff9a2e 8px 16px);
-}
-.zukan__next {
-  font-size: 11px;
-  font-weight: 500;
-  opacity: 0.75;
+.zukan__close:active {
+  transform: scale(0.92);
+  transition-duration: 60ms;
 }
 .zukan__note {
-  margin: 24px 16px;
+  margin: 16px 16px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 250, 240, 0.92);
   text-align: center;
-  font-weight: 500;
+  font-weight: 700;
+  text-wrap: pretty;
+}
+
+/* 種類のタブ（横にすべる） */
+.zukan__tabs-wrap {
+  position: relative;
 }
 .zukan__tabs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  padding: 4px 16px 10px;
+  padding: 4px 58px 6px 16px;
   scrollbar-width: none;
+  scroll-padding: 16px;
 }
 .zukan__tabs::-webkit-scrollbar {
   display: none;
+}
+.zukan__tabs-wrap--more .zukan__tabs {
+  /* 「›」の下に次のタブの字がのぞかないよう、右の端をうすく消す */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 66px), transparent calc(100% - 44px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 66px), transparent calc(100% - 44px));
+}
+.zukan__tabs-next {
+  position: absolute;
+  right: 10px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  transition: transform 160ms var(--ease);
+}
+.zukan__tabs-next img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 3px rgba(90, 50, 20, 0.25));
+}
+.zukan__tabs-next:active {
+  transform: scale(0.92);
+  transition-duration: 60ms;
 }
 .zukan__tab {
   display: flex;
   align-items: center;
   gap: 4px;
   flex: none;
-  height: 36px;
-  padding: 0 14px 0 8px;
-  border-radius: 99px;
-  border: 2px solid #d9b48f;
-  background: #fff;
-  color: #8a5a32;
-  font-size: 13px;
+  height: 44px;
+  padding: 0 14px 3px 8px;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('../../assets/zukan-v3/tab.webp') 45 130 50 fill / 15px 43px 17px stretch; /* 角の丸みは絵の 130px（横）・45/50px（上下）まで。幅はその 1/3 */
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
   font-weight: 800;
+  white-space: nowrap;
+  min-width: 112px; /* 左右の角（43px ずつ）＋真ん中を縮めすぎない幅（縮めすぎると継ぎ目が見える） */
+  justify-content: center;
+  transition: transform 160ms var(--ease);
+}
+.zukan .zukan__tab { --hit: 0; }
+.zukan__tab:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
 }
 .zukan__tab img {
   width: 28px;
   height: 28px;
   object-fit: contain;
 }
-.zukan__tab--on {
-  /* 選んだジャンルは橙の塗りで強く（2026-11-24 mock-c。前はこげ茶）。白い字との明るさの差 4.79（明るい橙 #e8782f だと 2.93 で本番より読みにくい） */
-  background: #b8561c;
-  border-color: #9a4615;
-  color: #fff;
+.zukan__tab--all {
+  padding: 0 18px 3px;
 }
+.zukan__tab--on {
+  border-image-source: url('../../assets/zukan-v3/tab-on.webp');
+  color: #fff;
+  text-shadow: 0 1px 0 #9a4110;
+}
+
+/* 集めた数の札（左の本の絵は札の絵に入っている） */
 .zukan__summary {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  margin: 0 14px 8px;
-  padding: 8px 14px 10px;
-  border: 2px solid #ead7b8;
-  border-radius: 14px;
-  background: #fffdf7;
+  gap: 3px;
+  height: 66px;
+  margin: 4px 16px 6px;
+  padding: 0 6px 2px 58px;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('../../assets/zukan-v3/panel-count.webp') 75 70 75 210 fill / 25px 23px 25px 70px stretch;
+}
+.zukan__all {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.zukan__lv {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 84px;
+  height: 52px;
+  margin-top: -6px;
+  padding: 0 4px 10px 9px;
+  background: url('../../assets/zukan-v3/bubble-complete.webp') center / 100% 100% no-repeat;
+  line-height: 1.15;
+  transform: rotate(-5deg);
+}
+.zukan__lv b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--orange);
+}
+.zukan__lv span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.zukan__count {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.zukan__count-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zukan__count b {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.zukan__num {
+  font-size: 28px;
+  color: var(--orange);
+}
+.zukan__count small {
+  font-size: 18px;
   font-weight: 800;
 }
-.zukan__summary img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
+.zukan__ring {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
 }
-.zukan__summary b {
-  margin-left: auto;
-  color: #c2652a; /* 明るさの差 3.9（大きい字の基準 3 以上。#e8782f は 2.88） */
+.zukan__ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
 }
-/* 進み具合の棒（記録の「次の枠まで」の棒と同じ色） */
-.zukan__summary-bar {
-  display: block;
-  flex-basis: 100%;
-  height: 6px;
-  border-radius: 99px;
-  background: #f1e4cc;
-  overflow: hidden;
+.zukan__ring circle {
+  fill: none;
+  stroke-width: 5;
 }
-.zukan__summary-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: #e8782f;
+.zukan__ring-bg {
+  stroke: #f3dcc0;
 }
-.zukan__summary b {
-  font-size: 20px; /* 色は上の .zukan__summary b（#c2652a）。ここで上書きしない（レビュー 2026-11-24） */
+.zukan__ring-fg {
+  stroke: var(--orange);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--p));
 }
-.zukan__summary small {
+.zukan__ring b {
+  position: relative;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.zukan__ring small {
+  font-size: 11px;
+}
+
+/* 行った / まだ の絞り込み（タブの絵で 3 つ並べる） */
+.zukan__filter {
+  display: flex;
+  gap: 6px;
+  margin: 0 16px 8px;
+}
+.zukan__filter button {
+  flex: 1;
+  height: 44px;
+  padding: 0 4px 3px;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('../../assets/zukan-v3/tab.webp') 45 130 50 fill / 15px 43px 17px stretch; /* 角の丸みは絵の 130px（横）・45/50px（上下）まで。幅はその 1/3 */
+  background: none;
+  color: var(--ink);
   font-size: 13px;
-  opacity: 0.7;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease);
 }
+.zukan__filter button:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+.zukan__filter button.is-on {
+  border-image-source: url('../../assets/zukan-v3/tab-on.webp');
+  color: #fff;
+  text-shadow: 0 1px 0 #9a4110;
+}
+.zukan__filter small {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+/* カード（2 列） */
 .zukan__grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin: 0;
-  padding: 4px 14px 8px;
+  padding: 2px 16px 8px;
   list-style: none;
 }
 .zukan__grid > li {
-  display: flex;
   min-width: 0;
+  display: flex;
 }
 .zukan__card {
   position: relative;
+  isolation: isolate;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  -webkit-appearance: none;
-  appearance: none;
-  font: inherit;
-  border: 2.5px solid #4a2f18;
-  border-radius: 12px;
-  padding: 4px 4px 6px;
+  align-items: center;
+  padding: 10px 10px 12px;
+  background: none;
+  color: var(--ink);
   text-align: center;
-  color: #4a2f18;
-  box-shadow: 3px 3px 0 #4a2f18;
+  font: inherit;
+  transition: transform 180ms var(--ease);
 }
-.zukan__card--visited {
-  /* 金属はグラデーションでなく、平らな地＋くっきりした光の帯 2 本＋右下の濃い縁（アニメ塗り。2026-11-12 オーナー「AI っぽい」→ 案1 改） */
-  --m: #d98a4e;
-  --hi: #f3b685;
-  --lo: #a65a28;
-  background: linear-gradient(118deg, var(--m) 0 58%, var(--hi) 58% 66%, var(--m) 66% 71%, var(--hi) 71% 74%, var(--m) 74%);
-  box-shadow: inset -4px -4px 0 var(--lo), 3px 3px 0 #4a2f18;
+/* 紙の絵（9 分割）。少し透けて町が見える。段の色はこの紙だけにかける */
+.zukan__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('../../assets/zukan-v3/card.webp') 140 fill / 47px stretch;
+  opacity: 0.94;
 }
-.zukan__card--silver {
-  --m: #c3cdd8;
-  --hi: #eef3f8;
-  --lo: #8d9cad;
+.zukan__card--unknown::before {
+  border-image: url('../../assets/zukan-v3/card-locked.webp') 70 fill / 23px stretch;
 }
-.zukan__card--gold {
-  --m: #f5c330;
-  --hi: #ffe68a;
-  --lo: #c98a00;
+/* 回数の段: 1〜2 回 銅・3〜9 回 銀・10 回〜 金。紙の色を少し変え、ふちに金属の輪、札も同じ色に */
+.zukan__card--bronze::before {
+  filter: sepia(0.6) saturate(2) hue-rotate(-38deg) brightness(0.98);
 }
-.zukan__card--unknown {
-  background: #b9a6e8;
+.zukan__card--silver::before {
+  filter: grayscale(0.55) brightness(1.04);
 }
-.zukan__no {
-  display: block;
-  padding-left: 2px;
-  text-align: left;
-  font-size: 11px; /* 9px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #4a2f18;
+.zukan__card--gold::before {
+  filter: sepia(0.35) saturate(1.7) hue-rotate(-8deg);
+}
+.zukan__card--visited::after {
+  content: '';
+  position: absolute;
+  inset: 4px 5px 7px 5px;
+  z-index: -1;
+  border: 4px solid transparent;
+  border-radius: 20px;
+  background: var(--metal) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+.zukan__card--bronze { --metal: linear-gradient(135deg, #e09a62, #9a5222 35%, #d9915a 55%, #7a3d16); }
+.zukan__card--silver { --metal: linear-gradient(135deg, #ffffff, #a7b0bb 35%, #eef2f6 55%, #87919d); }
+.zukan__card--gold { --metal: linear-gradient(135deg, #fff2a8, #dca21d 35%, #fff3b0 55%, #c08410); }
+.zukan__card--bronze .zukan__pill::after {
+  /* 銅: 札の絵の形のまま銅の色を重ねる（filter だけでは明るいクリームが銅に見えないため） */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#f2b583, #c97a43);
+  mix-blend-mode: multiply;
+  -webkit-mask-box-image: url('../../assets/zukan-v3/pill.webp') 40 60 fill / 13px 20px stretch;
+}
+.zukan__card--bronze .zukan__pill { color: #5a2c10; }
+.zukan__card--silver .zukan__pill::before { filter: grayscale(0.9) brightness(1.02); }
+.zukan__card--gold .zukan__pill::before { filter: sepia(0.7) saturate(3) hue-rotate(-6deg) brightness(1.02); }
+button.zukan__card:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+.zukan__card--hinted::before {
+  filter: drop-shadow(0 0 4px #ffd95a) drop-shadow(0 0 2px #ffcc33);
 }
 .zukan__art {
   position: relative;
-  display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  margin-top: 3px;
-  border-radius: 8px;
-  background: #fffaf0;
-  border: 2px solid #4a2f18;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.3;
+  margin-bottom: 4px;
 }
 .zukan__art img {
+  position: absolute; /* 絵の大きさで箱が伸びないように（どのカードも絵の高さをそろえる） */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.zukan__art img.zukan__model {
+  transform: scale(1.08) translateY(2%); /* 家の絵は余白が多いので少し大きく（はみ出さない範囲） */
+}
+.zukan__art img.zukan__photo {
+  border-radius: 12px;
+  object-fit: cover;
+  outline: 1px solid rgba(0, 0, 0, 0.1);
+  outline-offset: -1px;
+}
+/* 「？」のお店の影絵（絵の形をむらさきで塗る） */
+.zukan__shadow {
+  position: absolute;
+  inset: -8% -8% -2%;
+  background: #6c5a9c;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+  opacity: 0.85;
+}
+.zukan__q {
+  position: relative;
+  margin-top: 12px;
+  font-size: 40px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(80, 60, 140, 0.5);
+}
+.zukan__mark {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 1px 1px rgba(90, 50, 20, 0.25));
+}
+.zukan__mark--lock {
+  width: 28px;
+  height: 33px;
+}
+.zukan__new {
+  position: absolute;
+  left: -6px;
+  top: 2px;
+  width: 78px;
+  height: 52px;
+  transform: rotate(-14deg);
+  overflow: hidden;
+  -webkit-mask: url('../../assets/zukan-v3/badge-new.webp') center / contain no-repeat;
+  mask: url('../../assets/zukan-v3/badge-new.webp') center / contain no-repeat;
+}
+.zukan__new img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.zukan__art img.zukan__model {
-  object-fit: contain;
-}
-.zukan__card--unknown .zukan__art {
-  background: #a08bd8;
-}
-.zukan__card--unknown .zukan__art img {
-  filter: brightness(0) opacity(0.22);
-}
-.zukan__q {
+/* NEW の帯の光が横に流れる */
+.zukan__new::after {
+  content: '';
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 2px 0 #6f5aa8;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: zukan-shine 2.6s var(--ease) 0.6s infinite;
 }
-.zukan__name {
+.zukan__no-row {
+  position: relative; /* 絵より前に */
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  margin-top: 5px;
-  padding: 0 4px;
-  border: 2px solid #4a2f18;
-  border-radius: 6px;
-  overflow: hidden;
-  font-size: 11px;
+  gap: 3px;
+  width: 100%;
+  font-size: 12px;
   font-weight: 800;
-  line-height: 13px;
-  background: #fff;
-  color: #4a2f18;
 }
-/* 2 行まで。3 行目は高さで切り、「…」を付ける（iPhone で 3 行目が少し見えたので高さも決める） */
+.zukan__crown {
+  width: 18px;
+  height: 15px;
+}
+.zukan__stars {
+  display: inline-flex;
+  margin-left: 3px;
+}
+.zukan__stars svg {
+  display: block;
+}
+.zukan__name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 1px 0 3px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
 .zukan__name-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  max-height: 26px;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
+  word-break: break-word;
 }
-/* 長い名前は行の間を詰める（字の大きさは 11px の下限にそろえたので、通常と同じ。2026-11-24） */
 .zukan__name--long {
-  font-size: 11px; /* 9.5px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
-  line-height: 12px;
-}
-.zukan__name--long .zukan__name-text {
-  max-height: 24px;
+  font-size: 13px;
 }
 .zukan__card--unknown .zukan__name {
-  border-color: transparent;
-  background: none;
-  color: #fff;
+  color: #6c5a9c;
+  letter-spacing: 0.12em;
 }
 .zukan__foot {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  height: 18px;
-  margin-top: 4px;
-  font-size: 11px; /* 9.5px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
-  font-weight: 800;
-  color: #4a2f18;
+  gap: 5px;
+  width: 100%;
+  margin-top: auto;
 }
 .zukan__feat {
-  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.zukan__feat img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.zukan__feat span {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  text-align: left;
 }
 .zukan__card--unknown .zukan__feat {
-  text-align: center;
-  color: #fff;
+  color: #6c5a9c;
 }
-.zukan__cnt {
+.zukan__pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  height: 36px; /* 絵の高さ 110px の 1/3（縦に伸ばさない） */
+  padding: 0 10px 2px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.zukan__pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('../../assets/zukan-v3/pill.webp') 40 60 fill / 13px 20px stretch;
+}
+.zukan__pill img {
   flex: none;
-  padding: 1px 5px;
-  border-radius: 99px;
-  background: #4a2f18;
-  color: #fff;
+  width: 20px;
+  height: 20px;
 }
+.zukan__pill span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zukan__pill--locked {
+  color: #5d4a8c;
+}
+.zukan__pill--locked::before {
+  border-image-source: url('../../assets/zukan-v3/pill-locked.webp');
+}
+
+/* ページ送り */
 .zukan__pager {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 18px;
-  padding: 8px 0 24px;
+  gap: 16px;
+  padding: 4px 0 20px;
+  font-size: 15px;
   font-weight: 800;
+}
+.zukan__pager span {
+  min-width: 56px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.9);
+  text-align: center;
 }
 .zukan__pager button {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: #8a5a32;
-  color: #fff;
-  font-size: 22px;
-  font-weight: 800;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  transition: transform 160ms var(--ease);
+}
+.zukan .zukan__pager button { --hit: 0; }
+.zukan__pager button:active:not(:disabled) {
+  transform: scale(0.92);
+  transition-duration: 60ms;
+}
+.zukan__pager img {
+  width: 44px;
+  height: 44px;
+}
+.zukan__pager img.zukan__prev {
+  transform: scaleX(-1);
 }
 .zukan__pager button:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
 }
 
 /* 「？」のカードを押したときのヒント（方角と距離。2026-11-13） */
-.zukan__card--hinted {
-  outline: 3px solid #ffd95a;
-  outline-offset: 2px;
-}
 .zukan__hintbar {
   position: fixed;
   left: 16px;
@@ -409,27 +656,106 @@
   z-index: 32;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 12px 12px 16px;
-  border: 2.5px solid #4a2f18;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 3px 3px 0 #4a2f18;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 6px 2px 12px;
+  border-style: solid;
+  border-width: 0;
+  border-image: url('../../assets/zukan-v3/pill-locked.webp') 40 60 fill / 13px 20px stretch;
   font-size: 14px;
   font-weight: 800;
-  color: #4a2f18;
+  color: #4a3a78;
+  animation: zukan-pop 220ms var(--ease) both;
+}
+.zukan__hintbar img {
+  width: 24px;
+  height: 24px;
 }
 .zukan__hintbar span {
   flex: 1;
+  text-wrap: pretty;
 }
 .zukan__hintbar button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #8a5a32;
-  color: #fff;
+  background: none;
+  color: #5d4a8c;
+  transition: transform 160ms var(--ease);
+}
+.zukan .zukan__hintbar button { --hit: 0; }
+.zukan__hintbar button:active {
+  transform: scale(0.9);
+  transition-duration: 60ms;
+}
+
+/* ---------- 動き（transform と opacity だけ。開いたときの 1 画面分だけ順に出す） ---------- */
+@property --zn {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+.zukan__num {
+  --zn: var(--n);
+  counter-reset: zn var(--zn);
+  animation: zukan-count 700ms var(--ease) both;
+}
+/* 数え上がる数字は counter で描き、本当の数字は読み上げ・検索用に残して見えなくする */
+.zukan__num::after {
+  content: counter(zn);
+}
+.zukan__num-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.zukan__ring-fg {
+  animation: zukan-ring 800ms var(--ease) both;
+}
+.zukan__grid--intro > li:nth-child(-n + 6) {
+  animation: zukan-rise 260ms var(--ease) both;
+  animation-delay: calc(var(--i) * 55ms);
+}
+.zukan__mark--lock {
+  transform-origin: 50% 10%;
+  animation: zukan-wiggle 5s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.7s + 1.5s);
+}
+.zukan__grid > li:nth-child(odd) .zukan__mark--lock { animation-delay: 2.2s; }
+.zukan__grid > li:nth-child(3n) .zukan__mark--lock { animation-delay: 3.4s; }
+
+@keyframes zukan-rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+}
+@keyframes zukan-pop {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes zukan-count {
+  from { --zn: 0; }
+}
+@keyframes zukan-ring {
+  from { stroke-dashoffset: 100; }
+}
+@keyframes zukan-shine {
+  0% { transform: translateX(-100%); }
+  40%, 100% { transform: translateX(100%); }
+}
+@keyframes zukan-wiggle {
+  0%, 88%, 100% { transform: rotate(0); }
+  91% { transform: rotate(-10deg); }
+  94% { transform: rotate(8deg); }
+  97% { transform: rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zukan__grid--intro > li:nth-child(-n + 6) { animation: zukan-pop 150ms ease-out both; animation-delay: 0ms; }
+  .zukan__num { animation: none; }
+  .zukan__ring-fg { animation-duration: 1ms; }
+  .zukan__new::after, .zukan__mark--lock { animation: none; }
+  .zukan__hintbar { animation-duration: 1ms; }
 }
 
 /* ---------- 詳細 ---------- */
@@ -644,44 +970,3 @@
   color: #8a5a32;
 }
 
-/* 「すべて」のタブ（絵なし。2026-11-24） */
-.zukan__tab--all {
-  padding: 0 16px;
-}
-/* 行った / まだ の絞り込み（記録の切り替えのタブと同じ作り。2026-11-24） */
-.zukan__filter {
-  display: flex;
-  margin: 0 14px 10px;
-  padding: 3px;
-  border-radius: 999px;
-  background: #e8dcc4;
-}
-.zukan__filter button {
-  position: relative;
-  flex: 1;
-  min-height: 34px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: #7a5a3a;
-  font-size: 13px;
-  font-weight: 800;
-}
-.zukan__filter button::after {
-  content: '';
-  position: absolute;
-  inset: -5px 0; /* 押せる高さ 44px */
-}
-.zukan__filter button.is-on {
-  background: #fffdf7;
-  color: #a2561b;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-}
-
-/* 絞り込みの件数（2026-11-24） */
-.zukan__filter small {
-  margin-left: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  opacity: 0.85;
-}

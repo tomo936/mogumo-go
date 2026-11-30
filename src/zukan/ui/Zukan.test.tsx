@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import type { ZukanShop } from '../domain/zukan.ts'
 
+const mine = vi.fn(async (): Promise<unknown[]> => [])
 const load = vi.fn<(c?: unknown, o?: unknown) => Promise<ZukanShop[]>>()
 vi.mock('../infra/zukanApi.ts', () => ({ loadZukan: (c?: unknown, o?: unknown) => load(c, o) }))
 vi.mock('../../reviews/infra/reviewsApi.ts', () => ({
   loadMine: async () => ({ visits: [], mine: [] }),
   loadOthers: async () => ({ items: [], hasMore: false }),
   loadSummary: async () => null,
+  loadAllMine: async () => mine(),
   photoUrls: async () => new Map(),
   reportReview: async () => 'ok',
   saveReview: async () => { throw new Error('x') },
@@ -16,6 +18,8 @@ vi.mock('../../reviews/infra/reviewsApi.ts', () => ({
 }))
 
 import { Zukan } from './Zukan.tsx'
+import { AuthContext } from '../../auth/AuthContext.ts'
+import type { AuthState } from '../../auth/AuthContext.ts'
 import { PAGE_SIZE, cardNo } from '../domain/zukan.ts'
 
 const base = { kind: 'ramen', photoUrl: null, genreName: 'ラーメン', budgetName: null, lat: 35, lng: 139, mapId: null, cleared: true } as const
@@ -204,4 +208,60 @@ test('カードの No. は図鑑全体の通し番号（「すべて」で同じ
   await screen.findByLabelText('2/3 訪問済み')
   const nos = screen.getAllByText(/^No\.\d{3}$/).map((e) => e.textContent)
   expect(new Set(nos).size).toBe(nos.length)
+})
+
+// ---- 図鑑 v3 の一覧（2026-11-30） ----
+test('v3: 行ったカードは回数の札（1 回は「訪問済み (1回)」）と自分の感想の星（いちばん新しいもの）', async () => {
+  const one: ZukanShop = { ...visited, id: 'hp:D', name: '麺屋D', visits: { count: 1, firstDay: '2026-11-03', lastDay: '2026-11-03' } }
+  mine.mockResolvedValueOnce([{ shopId: 'hp:A', stars: 4 }, { shopId: 'hp:A', stars: 2 }])
+  load.mockResolvedValueOnce([visited, one])
+  render(<Zukan onLocate={() => {}} onClose={() => {}} />)
+  const a = await screen.findByRole('button', { name: '麺屋A 2回行った' })
+  expect(a).toHaveTextContent('2回訪問')
+  expect(await screen.findByRole('img', { name: 'わたしの感想 星4' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '麺屋D 1回行った' })).toHaveTextContent('訪問済み (1回)')
+  expect(screen.queryByRole('img', { name: /わたしの感想 星2/ })).not.toBeInTheDocument()
+})
+
+test('v3: 「？」のカードの札に方角と距離（どこから測るか分からなければ種類のヒント）', async () => {
+  load.mockResolvedValueOnce([{ ...unknown, lat: 35.65 + 350 / 111_320, lng: 139.63 }])
+  const { unmount } = render(<Zukan onLocate={() => {}} onClose={() => {}} origin={{ pos: { lat: 35.65, lng: 139.63 }, from: 'here' }} />)
+  expect(await screen.findByText('北 350m')).toBeInTheDocument()
+  unmount()
+  load.mockResolvedValueOnce([unknown])
+  render(<Zukan onLocate={() => {}} onClose={() => {}} />)
+  expect(await screen.findByText('ヒント：ラーメン…？')).toBeInTheDocument()
+})
+
+test('v3: NEW は初めて埋まったカードだけ。次に開くと消える。初めて図鑑を開いたときは出さない', async () => {
+  localStorage.clear()
+  const auth = { session: { user: { id: 'u1' } }, loading: false } as unknown as AuthState
+  const open = () => render(<AuthContext.Provider value={auth}><Zukan onLocate={() => {}} onClose={() => {}} /></AuthContext.Provider>)
+  load.mockResolvedValueOnce([visited])
+  const first = open()
+  await screen.findByRole('button', { name: '麺屋A 2回行った' })
+  expect(screen.queryByAltText('NEW!')).not.toBeInTheDocument()
+  first.unmount()
+  const cafe: ZukanShop = { ...base, kind: 'cafe', id: 'hp:C', name: 'カフェC', catch: null, visits: { count: 1, firstDay: '2026-11-03', lastDay: '2026-11-03' } }
+  load.mockResolvedValueOnce([visited, cafe])
+  const second = open()
+  const c = await screen.findByRole('button', { name: 'カフェC 1回行った' })
+  await waitFor(() => expect(c.querySelector('img[alt="NEW!"]')).not.toBeNull())
+  expect(screen.getByRole('button', { name: '麺屋A 2回行った' }).querySelector('img[alt="NEW!"]')).toBeNull()
+  second.unmount()
+  load.mockResolvedValueOnce([visited, cafe])
+  open()
+  await screen.findByRole('button', { name: 'カフェC 1回行った' })
+  expect(screen.queryByAltText('NEW!')).not.toBeInTheDocument()
+})
+
+test('v3: カードの色の段は 1〜2 回 銅・3〜9 回 銀・10 回〜 金', async () => {
+  const at = (id: string, count: number): ZukanShop => ({ ...visited, id, name: `店${count}`, visits: { count, firstDay: '2026-11-01', lastDay: '2026-11-01' } })
+  load.mockResolvedValueOnce([at('hp:1', 1), at('hp:2', 2), at('hp:3', 3), at('hp:9', 9), at('hp:10', 10)])
+  render(<Zukan onLocate={() => {}} onClose={() => {}} />)
+  expect(await screen.findByRole('button', { name: '店1 1回行った' })).toHaveClass('zukan__card--bronze')
+  expect(screen.getByRole('button', { name: '店2 2回行った' })).toHaveClass('zukan__card--bronze')
+  expect(screen.getByRole('button', { name: '店3 3回行った' })).toHaveClass('zukan__card--silver')
+  expect(screen.getByRole('button', { name: '店9 9回行った' })).toHaveClass('zukan__card--silver')
+  expect(screen.getByRole('button', { name: '店10 10回行った' })).toHaveClass('zukan__card--gold')
 })

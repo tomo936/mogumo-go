@@ -9,3 +9,8 @@ const kinds = import.meta.glob('../../assets/kinds/*.webp', { eager: true, query
 export const kindIcon = (kind: ShopKind) => kinds[`../../assets/kinds/${kind}.webp`] ?? kinds['../../assets/kinds/mystery.webp']
 
 export const starText = (n: number) => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n)
+
+// 図鑑 v3 の一覧のカードのお店の絵（種類 → 絵）。ギルベルトの種類ごとのイラストが届いたら
+// src/assets/zukan-v3/shops/<種類>.webp に置くだけで差し替わる。無い種類は今のカードの家の絵
+const listShops = import.meta.glob('../../assets/zukan-v3/shops/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+export const listArt = (kind: ShopKind) => listShops[`../../assets/zukan-v3/shops/${kind}.webp`] ?? cardUrl(kind)
