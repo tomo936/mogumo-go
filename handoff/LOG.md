@@ -93,3 +93,4 @@
 - 2026-11-30 Claude Code: 図鑑 v3 の一覧の部品 16 点を art/zukan-v3/ui/ に置いた（訪問の印は小旗 1 種類）
 - 2026-11-30 Claude Code → ギルベルト/ミシェーラ: 図鑑 v3 の銅・銀・金のカードと札の絵を依頼（CSS の色かけはオーナー不可）（handoff/to-shiro/2026-11-30-zukan-v3-tier-cards.md）
 - 2026-11-30 Claude Code → ギルベルト: 図鑑 v3 のタブ・札・カードの描き直し（形と色を見本に。オーナー「形が歪、色もキモイ」）（handoff/to-shiro/2026-11-30-zukan-v3-ui-redo.md）
+- 2026-11-30 Claude Code → ミシェーラ/ギルベルト: UI の絵の質を上げるやり方の相談（見本を編集して部品を切り出す案）（handoff/to-shiro/2026-11-30-uiux-process-consult.md）
