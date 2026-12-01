@@ -11,6 +11,7 @@ import {
 import type { FaceFrame, MotionState } from '../domain/avatar3d.ts'
 import { isNight, onPhase } from '../../daynight/infra/phase.ts'
 import { makeLights } from '../../daynight/infra/nightLook.ts'
+import { avatarLookMaterial } from './avatarLook.ts'
 import type { LatLng } from '../domain/geo.ts'
 
 // 使うキャラだけ遅れて読む（URL だけ持ち、ファイルは読み込むときに取りに行く）
@@ -38,6 +39,11 @@ export function prepareAvatarScene(scene: THREE.Object3D): THREE.Texture | null 
       }
       if (std.name === 'face') face = std.map
     }
+    // ふんわりの見た目（材質の extras に mogumoLook があるキャラだけ。avatarLook.ts）
+    const looks = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(
+      (m) => avatarLookMaterial(m as THREE.MeshStandardMaterial) ?? m,
+    )
+    mesh.material = Array.isArray(mesh.material) ? looks : looks[0]!
   })
   return face
 }
