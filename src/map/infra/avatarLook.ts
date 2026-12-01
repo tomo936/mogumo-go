@@ -70,7 +70,7 @@ function furNormal(): THREE.DataTexture {
 export function avatarLookMaterial(src: THREE.MeshStandardMaterial, rim = FLUFFY.rim): THREE.MeshToonMaterial | null {
   const look = (src.userData as { mogumoLook?: string }).mogumoLook
   if (look !== 'fur' && look !== 'face' && look !== 'parts') return null
-  const m = new THREE.MeshToonMaterial({ name: src.name, map: src.map, color: src.color, gradientMap: ramp(), side: src.side })
+  const m = new THREE.MeshToonMaterial({ name: src.name, map: src.map, color: src.color, gradientMap: ramp(), side: src.side, alphaTest: src.alphaTest }) // alphaTest: 切り抜きの絵（ねこのいちご柄・あみ）。ほかのキャラは 0 のまま
   if (look === 'fur') {
     m.normalMap = furNormal()
     m.normalScale.set(FLUFFY.furScale, FLUFFY.furScale)

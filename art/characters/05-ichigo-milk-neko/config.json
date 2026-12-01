@@ -3,19 +3,691 @@
  "name": "neko",
  "type": "animal2",
  "generate": {
-  "file": "neko_n123_textured_00001_.glb",
-  "shape": "neko_n123_shape_00001_.glb",
+  "file": "nekot_t123_textured_00001_.glb",
+  "shape": "nekot_t123_shape_00001_.glb",
   "seed": 123,
-  "gate1": "gate1/n123.json"
+  "input": "元の立ち絵 ref/stand-*（目・鼻・口・ほほ・ひげ・すず・牛乳パック・いちご柄を消し、体の外のひげ・すずは背景にし、毛をやわらかくした絵 input/nekot-*-rgba.png。台本 D:\\mogumo-3d\\tmp\\faceless-neko\\erase_neko.py（しばの erase_shiba.py と同じ流れ））",
+  "note": "2026-12-01 v1 新しい手順。種 123 と 456 を比べて 123（456 はリュックの色が赤くにごる）。gate1/t123-views.png・t456-views.png。両方とも左手の下に牛乳パックのあとの薄い板ができる → v1_cut.py で消す"
  },
  "segments": {
   "names": [
    "fur",
-   "white"
-  ]
+   "white",
+   "pack",
+   "strap"
+  ],
+  "note": "区分け: ピンクの毛・白い毛（顔・おなか・手足の先・耳の内側）・リュック（背中のクリーム）・ベルト（前と肩のクリーム、くびわ）。生成の色は赤みが強い（毛 h 0.95〜1・s 0.78、白 s 0.26、クリーム h 0.04〜0.2・s 0.8）",
+  "default": "fur",
+  "rules": [
+   {
+    "to": "white",
+    "s": [
+     0,
+     0.5
+    ],
+    "v": [
+     0.6,
+     1
+    ]
+   },
+   {
+    "to": "strap",
+    "h": [
+     0.03,
+     0.22
+    ],
+    "s": [
+     0.4,
+     1
+    ]
+   },
+   {
+    "to": "pack",
+    "from": [
+     "strap"
+    ],
+    "y": [
+     0.07,
+     1
+    ]
+   },
+   {
+    "to": "fur",
+    "from": [
+     "white",
+     "strap",
+     "pack"
+    ],
+    "y": [
+     0.31,
+     1
+    ],
+    "z": [
+     0.12,
+     0.34
+    ],
+    "x": [
+     0,
+     0.08
+    ],
+    "fixed": true
+   },
+   {
+    "to": "fur",
+    "from": [
+     "white",
+     "strap",
+     "pack"
+    ],
+    "y": [
+     0.2,
+     1
+    ],
+    "z": [
+     0.085,
+     0.2
+    ],
+    "x": [
+     0,
+     0.08
+    ],
+    "fixed": true
+   },
+   {
+    "to": "white",
+    "from": [
+     "fur"
+    ],
+    "x": [
+     0.1,
+     0.24
+    ],
+    "z": [
+     0.285,
+     0.375
+    ],
+    "y": [
+     -1,
+     -0.105
+    ],
+    "fixed": true
+   }
+  ],
+  "vote_iter": 10,
+  "min_island": 20,
+  "keep_small": [],
+  "detail_classes": [],
+  "details": [],
+  "note_tail": "しっぽ（生成の色は白っぽい）は毛にする（体の後ろ y>0.31・z 0.12〜0.34、y>0.2・z 0.085〜0.2）",
+  "note_mitten": "ミトンの前（|x| 0.1〜0.24・z 0.285〜0.375・y < −0.105）は白い毛（生成の肉球のピンクのまだらを消す。肉球はデカールで描く）"
  },
- "tail_probe_z": 0.38,
- "notes_2026_11_26": {
-  "tail": "しっぽは上の端（先）が頭の下・首の後ろ（z 0.50〜0.64・y 0.17〜0.26）に、根元がリュックの下の端（z 0.15〜0.26・y 0.15〜0.17、生成の色は黄土）にくっついている（形の上の道のりで確かめた。probe.json の tail_join）。真ん中の縦の部分はリュックから 0.10 以上離れている。種 456・789 も先が頭の下にくっつく。段 3 の前で止めた"
+ "repaint": {
+  "colors": {
+   "fur": [
+    242,
+    150,
+    152
+   ],
+   "white": [
+    251,
+    231,
+    222
+   ],
+   "pack": [
+    242,
+    209,
+    171
+   ],
+   "strap": [
+    242,
+    209,
+    171
+   ],
+   "eyes": [
+    108,
+    74,
+    68
+   ],
+   "nose": [
+    252,
+    168,
+    174
+   ],
+   "blush": [
+    246,
+    145,
+    158
+   ],
+   "shine": [
+    255,
+    255,
+    255
+   ]
+  },
+  "colors_note": "parts.md の hex（毛 #f29698・白 #fbe7de・クリーム #f2d1ab）",
+  "smooth_iter": 10,
+  "sharp": 12,
+  "ao_rays": 32,
+  "ao_dist": 0.06,
+  "ao_smooth": 3,
+  "ao_strength": 0.4,
+  "seg_preview": {
+   "fur": [
+    240,
+    120,
+    130
+   ],
+   "white": [
+    250,
+    240,
+    230
+   ],
+   "pack": [
+    60,
+    200,
+    150
+   ],
+   "strap": [
+    30,
+    120,
+    90
+   ]
+  }
+ },
+ "arm_zone": {
+  "x0": 0.19,
+  "z": [
+   0.27,
+   0.46
+  ],
+  "y": [
+   -0.2,
+   0.1
+  ],
+  "gap_z": [
+   0.3,
+   0.36
+  ],
+  "gap_margin": 0.01
+ },
+ "gate2": {
+  "tris": [
+   28000,
+   32000
+  ],
+  "arm_gap_min": 0.005,
+  "glb_mb_max": 2.0
+ },
+ "rig": {
+  "neck": 0.485,
+  "armpit": 0.36,
+  "crotch": 0.105,
+  "hipj_up": 0.03,
+  "ankle": 0.045,
+  "knee_frac": 0.55,
+  "shoulder_x": 0.17,
+  "shoulder_z": 0.43,
+  "elbow_frac": 0.45,
+  "wrist_frac": 0.7,
+  "arm_island_dx": 0.02,
+  "leg_z": [
+   0.03,
+   0.08
+  ],
+  "torso_z": [
+   0.16,
+   0.3
+  ],
+  "shoulder_band": 0.03,
+  "leg_top": 0.15,
+  "leg_band": 0.05,
+  "neck_band": 0.03,
+  "foot_band": 0.012,
+  "head_labels": [],
+  "pack_labels": [
+   "pack"
+  ],
+  "tail": {
+   "y0": 0.2,
+   "x": 0.07,
+   "z": [
+    0.08,
+    0.34
+   ],
+   "bone": "hips",
+   "note": "しっぽは腰に 100%（揺らさない）"
+  },
+  "hand": {
+   "knuckle_frac": 0.45,
+   "wrist_band": 0.02,
+   "finger_band": 0.012,
+   "pivot_palm": 0.3
+  },
+  "shoulder_mode": "plane",
+  "armpit_band": 0,
+  "arms_rigid": {
+   "bone": "chest",
+   "labels": [],
+   "note": "腕は動かさない（くま・しばと同じ）"
+  },
+  "note": "2026-12-01 v1（形 t123、work/probe.json の輪切りから）: 股 0.105（足が分かれる高さ）・首 0.485（いちばん細い z 0.47〜0.49）・肩 z 0.43（絵の肩 y900）"
+ },
+ "gate3": {
+  "stand_open_deg": 21.4,
+  "stretch_max": 1.6,
+  "shrink_min": 0.5,
+  "tail_join_max": 1.3,
+  "tail_join_min": 0.7,
+  "note": "stand_open_deg: 試しの姿勢の「立ち」の腕の開き（体から）。腕の下ろし量の測り（gate/gate3-armsweep.json）で、開き 44° より閉じると手が胴にめりこむので 44。5 体の決まり（20〜30°）の 25° は別の姿勢で見る",
+  "close": "armpit_stand:0:0:0.3:-0.2:0.28:0:1;arm_open25:330:10:0.3:-0.2:0.28:0:10;arm_fwd60:270:0:0.35:0.2:0.3:0:2;arm_up90:0:0:0.3:0.22:0.33:0:4;elbow90:30:20:0.3:0.22:0.27:0.03:5;knee110:270:0:0.35:0.09:0.12:0:6;crotch:0:-10:0.35:0:0.12:0:7;tail_join:150:10:0.4:0:0.2:-0.2:9",
+  "note_v1": "2026-12-01 v1（形 t123）: stage3 の腕の開き 21.4 → 下ろす量 0（腕は重みを持たない）"
+ },
+ "body": {
+  "height": 1.0,
+  "crotch": 0.095,
+  "hip_joint": 0.125,
+  "leg_len": 0.125,
+  "hip_width": 0.1793,
+  "arm_len": 0.1672,
+  "arm_open_deg": 58.9,
+  "shoulder_z": 0.33,
+  "neck": 0.43,
+  "armpit": 0.275,
+  "stride_walk": 0.0855,
+  "stride_run": 0.125,
+  "note": "leg_len = 股の関節→ひざ→足首＋足首の高さ。歩幅の目安 = 2×leg_len×sin(股の振り)。歩き 20°・走り 30° で計算（段 5 は関門 3 の上限の 8 割で決め直す）"
+ },
+ "range": {
+  "note": "段 5 の前の範囲の測り直し（range5.py）。立ち姿（腕の開き gate3.stand_open_deg）から試す角度（度。armOut は + で開く・− で閉じる。crouch は 股 k/2・ひざ k・足首 −k/2 のしゃがみ。hipRoll・hipLean は足を元の向きへ戻して腰から上を傾ける）。pass は合格の決まり（立ち姿に対して）",
+  "tests": {
+   "armFwd": [
+    2.5,
+    5,
+    7.5,
+    10,
+    20,
+    30,
+    40
+   ],
+   "armBack": [
+    2.5,
+    5,
+    7.5,
+    10,
+    20,
+    30,
+    40
+   ],
+   "armOut": [
+    2.5,
+    5,
+    7.5,
+    10
+   ],
+   "armIn": [
+    -2.5,
+    -5,
+    -10
+   ],
+   "elbow": [
+    10,
+    20,
+    30,
+    40
+   ],
+   "thighFwd": [
+    5,
+    10,
+    15,
+    20,
+    30
+   ],
+   "thighBack": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "knee": [
+    10,
+    20,
+    30,
+    40,
+    60
+   ],
+   "crouch": [
+    10,
+    20,
+    30,
+    40,
+    60
+   ],
+   "hipRoll": [
+    2,
+    4,
+    6
+   ],
+   "hipLean": [
+    3,
+    6,
+    10
+   ]
+  },
+  "pass": {
+   "stretch_max": 1.6,
+   "shrink_min": 0.5,
+   "tail_min": 0.7,
+   "tail_max": 1.3
+  }
+ },
+ "limits": {
+  "note": "range5.py で測った、立ち姿（腕の開き 44°）からの破れない上限（度。gate/range5.json）。決まり: 伸び ≤1.6・縮み ≥0.5・折り返し 0・めりこみ 0・しっぽのつなぎ目 0.7〜1.3。動きはこの 8 割まで",
+  "armFwd": 0,
+  "armBack": 0,
+  "armOut": 0,
+  "armIn": 0,
+  "elbow": 0,
+  "thighFwd": 15,
+  "thighBack": 15,
+  "knee": 20,
+  "crouch": 30,
+  "hipRoll": 6,
+  "hipLean": 10,
+  "note_v1": "2026-12-01 v1（形 t123）: range5 を測り直し（gate/range5.json）。足は 股前 15・股後 15・ひざ 20・しゃがみ 30・腰の揺れ 6・前傾 10。腕は重みを持たない（arms_rigid）ので 0"
+ },
+ "motion": {
+  "note": "段 5（stage5.py）。長さは身長 1。stride = 足が着いている間に足首が動く長さ、duty = 1 周のうち足が着いている割合、lift = 振り出す足の上げ、x0 = 足の通り道の前後のまん中、roll = 腰の左右の揺れ（度）、armBack = 腕を後ろへ振る量（度。前へは振らない: 上限 0）、elbow = ひじ [最小, 最大]（度）。legReach = 足が着いているときの足の長さ（伸びきり = 1）。rollPhase = 腰の揺れが 0 を通る時（両足が着く・両足が浮く時のまん中）",
+  "legReach": 0.999,
+  "walk": {
+   "frames": 30,
+   "duty": 0.56,
+   "stride": 0.02,
+   "lift": 0.004,
+   "x0": 0,
+   "roll": 4.8,
+   "lean": 0,
+   "headPitch": 0,
+   "nod": 0,
+   "armOut": 0,
+   "armBack": 0,
+   "armLag": 0.04,
+   "elbow": [
+    8,
+    8
+   ],
+   "rollPhase": 0.53,
+   "rollPow": 2,
+   "bob": 0,
+   "bobShift": 0
+  },
+  "run": {
+   "frames": 18,
+   "duty": 0.4,
+   "stride": 0.018,
+   "lift": 0.005,
+   "x0": -0.002,
+   "roll": 4.8,
+   "lean": 0,
+   "headPitch": 0,
+   "nod": 0,
+   "armOut": 0,
+   "armBack": 0,
+   "armLag": 0.04,
+   "elbow": [
+    8,
+    8
+   ],
+   "flight": 0.012,
+   "rollPhase": 0.45,
+   "rollPow": 2,
+   "bob": 0.001,
+   "bobShift": 0.25
+  },
+  "joy": {
+   "frames": 24,
+   "x0": 0,
+   "armOut": [
+    0,
+    0
+   ],
+   "elbow": 8,
+   "headPitch": 0,
+   "air": [
+    0.25,
+    0.6
+   ],
+   "jump": 0.028,
+   "dip": 0.0015
+  },
+  "idle": {
+   "frames": 90,
+   "x0": 0,
+   "roll": 0,
+   "armOut": 0,
+   "headPitch": 0,
+   "headTwist": 0,
+   "elbow": 5,
+   "bob": 0.0006
+  },
+  "note_2026_11_26b": "よちよち歩き（オーナー決定 2026-11-26）: 腕は振らない（armBack 0・ひじ一定）。体ごと左右に揺れる roll（hipRoll 上限 6 の 8 割 = 4.8）・rollPow 1（なめらか）・bob = ひざで沈む弾み（stage5.py の bob）。走りは lean（hipLean 上限 10 の内）で前へ傾けて歩きと分ける",
+  "note_2026_11_30": "形を f456 に替えて range5 を測り直し、ひじの上限 20 → 10（20 で面の折り返し）。決まり（8 割）でひじは 8 以下: 歩き・走り [8,8]・うれしい 8・待機 5",
+  "note_v1": "2026-12-01 v1: くま（オーナーの OK）と同じよちよち歩きの値（腕は動かさない）"
+ },
+ "face": {
+  "note": "段 4（stage4.py）。box = 顔の面の範囲 [x0, x1, z0, z1]（前から見た平らな写し）。cell_w = 1 こまの幅（画素）。front_dot = 面の向きの前の成分の下限。eye_x・eye_z = 目を探す範囲（|x|・高さ）、eye_t = 目の色との差の上限",
+  "box": [
+   -0.3,
+   0.3,
+   0.5,
+   0.84
+  ],
+  "cell_w": 512,
+  "front_dot": 0.3,
+  "eye_x": [
+   0.08,
+   0.2
+  ],
+  "eye_z": [
+   0.61,
+   0.72
+  ],
+  "eye_t": 0.25,
+  "erase_pad": 4,
+  "line_w": 0.05,
+  "half_cut": 0.5,
+  "closed_y": 0.55,
+  "closed_h": 0.12,
+  "happy_y": 0.62,
+  "happy_h": 0.36,
+  "mouth_x": 0.07,
+  "mouth_z": [
+   0.59,
+   0.63
+  ],
+  "mouth_t": 0.3,
+  "open_w": 0.42,
+  "open_top": 0.55,
+  "open_h": 0.55,
+  "tongue": [
+   226,
+   120,
+   120
+  ],
+  "note2": "erase_pad = 目を消す箱の余白（画素）。line_w = 線の太さ（目の高さに対する割合）。half_cut = 半分とじの切り口の高さ。closed_*・happy_* = 弧の高さと深さ（目の高さに対する割合）。mouth_* = 口を探す範囲と色の差、open_* = うれしいの開いた口（口の幅・高さに対する割合）、tongue = 舌の色。うれしい顔の元の絵が無いので仮",
+  "nose_z": 0.65,
+  "join_px": 3,
+  "mouth_w": 1.0,
+  "shine": [
+   [
+    0.17,
+    -0.17,
+    0.17
+   ],
+   [
+    -0.17,
+    0.2,
+    0.07
+   ]
+  ],
+  "note3": "2026-11-26 目・鼻・口の描き直し: nose_z = 鼻を探す範囲の上の高さ（下は mouth_z[0]）、join_px = 生成の絵の切れ目をつなぐ太らせ（画素）、mouth_w = 口の線の太さ（目の線に対する倍率）、shine = 目の光 [右へ, 下へ, 半径]（目の幅に対する割合）。",
+  "nose": {
+   "cx": 0.0,
+   "top_z": 0.6455,
+   "top_hw": 0.023,
+   "mid_z": 0.632,
+   "mid_hw": 0.02,
+   "tip_z": 0.6205,
+   "round": 0.01,
+   "depth": 0.0,
+   "wall_ny": -1.0
+  },
+  "note4": "2026-11-26 午後 鼻を形に合わせる: nose = 描く鼻（角の丸い逆の五角形、模型の m）。cx = まん中の x、top_z・top_hw = 上の辺の高さと半分の幅、mid_z・mid_hw = 横の壁の下の角、tip_z = 下の先、round = 角の丸み。形の鼻の盛り上がり（前の面 行 126〜150・列 172〜210、上と横の壁を含めて 行 121〜150・列 168〜214、1 画素 = 1.35mm）に合わせて測った値。depth・wall_ny = 鼻の壁の面も顔の材質に入れる決まり（いちばん前から depth m 以内・法線の後ろ向きの成分 < wall_ny）。生成の鼻は暗いところを erase_pad だけ太らせた形だけをならす",
+  "eye_boxes": [
+   [
+    -0.198,
+    0.6105,
+    -0.086,
+    0.7225
+   ],
+   [
+    0.086,
+    0.6105,
+    0.198,
+    0.7225
+   ]
+  ],
+  "ref_img": "ref/stand-front.png",
+  "ref_eyes": [
+   [
+    550,
+    505,
+    702,
+    662
+   ],
+   [
+    898,
+    505,
+    1050,
+    662
+   ]
+  ],
+  "ref_feather": 1.5,
+  "ref_marks": [
+   {
+    "px": [
+     768,
+     616,
+     832,
+     656
+    ],
+    "to": [
+     -0.023,
+     0.6205,
+     0.023,
+     0.6455
+    ],
+    "gain": 1.15,
+    "floor": 0.3,
+    "note": "鼻"
+   },
+   {
+    "px": [
+     716,
+     656,
+     884,
+     698
+    ],
+    "to": [
+     -0.0605,
+     0.5955,
+     0.0605,
+     0.6215
+    ],
+    "gain": 1.2,
+    "color": [
+     248,
+     160,
+     160
+    ],
+    "floor": 0.3,
+    "note": "口（ω）。色 parts.md #f8a0a0"
+   }
+  ],
+  "happy_open": false,
+  "mouth_box": [
+   0.6215,
+   0.5955,
+   0.0605
+  ],
+  "blush": {
+   "spots": [
+    [
+     -0.195,
+     0.614,
+     0.034,
+     0.025
+    ],
+    [
+     0.195,
+     0.614,
+     0.034,
+     0.025
+    ]
+   ],
+   "color": [
+    246,
+    145,
+    158
+   ],
+   "alpha": 1.0,
+   "soft": 0.5
+  },
+  "head_fit": {
+   "mode": "fill",
+   "zn": 0.5,
+   "deg": 4,
+   "zone": [
+    0.0,
+    0.64,
+    0.24,
+    0.12
+   ],
+   "fall": 1.6,
+   "chin": [
+    0.5,
+    0.54
+   ],
+   "front": 0.08,
+   "smooth": 8,
+   "bumps": {
+    "max": 0.01,
+    "z": [
+     0.53,
+     0.57
+    ],
+    "ear_x": 0.12,
+    "ear_z": 0.84,
+    "muzzle": [
+     0.0,
+     0.61,
+     0.07,
+     0.04
+    ],
+    "smooth": 8,
+    "k": 1.0,
+    "thr": 0.002
+   }
+  },
+  "note_v1": "2026-12-01 v1（形 t123）: 元の絵 ref/stand-front.png の画素で 目（ref_eyes = 目の外接の箱）・鼻と口（ref_marks）。絵→形: 横 1px = 0.000816m（顔の幅 760px ↔ 0.62）、縦はあご（行 825 ↔ z 0.515）と頭のてっぺん（行 130 ↔ 0.95）で 1px = 0.000626m（生成の頭は絵より横に広い）。目の箱は丸く見えるよう平均 0.00072m/px で 0.112。目の中心の高さ 0.6665 は 白い毛のふち（横のはし z 0.664、絵では目の中心の行と同じ）とそろう",
+  "note_v1b": "2026-12-01 v1 位置の合わせ直し: 形の頭は絵より縦に長い（形 0.41・絵 0.36）ので、身長の比ではなく口元の白い毛のふち（目印）にそろえた。目 = 目の下の白いふち（絵 行 714 ↔ 形 z 0.598）、鼻・口 = まん中の白いふちのてっぺん（行 652 ↔ 0.628）、ほほ = 外の白いふち（行 686 ↔ 0.604）。1px = 0.000751m（頭の幅の比）"
+ },
+ "tail_probe_z": 0.25,
+ "v1_2026_12_01": {
+  "pipeline": "docs/superpowers/specs/2026-12-01-avatar-pipeline-research.md（新しい手順）。parts.md の表とリーダーの決め 1〜6",
+  "order": "D:\\mogumo-3d\\tmp\\faceless-neko\\erase_neko.py → prep-ref.py → ComfyUI run_char_mv.py nekot 123 t123 → stage2.py → stage3.py → stage3.blend を stage3-raw.blend に写す → scripts/v1_cut.py → stage4.py → stage4.blend を stage4-face.blend に写す → scripts/build.sh（make_atlas.py → v1_parts.py → stage5.py → gate6.py → set_look.py → avatar.glb）",
+  "parts": "scripts/v1_parts.py（ひげ・くびわ・すず・リュック・ふた・留め具・背面ポケット・持ち手・巻き物・とめひも・よこポケット・あみ・おにぎり・クロワッサン・小ぶくろ・シール・牛乳パック・肩と腰のベルト・いちご柄・点・肉球・足の指の線）。いちご柄の場所は scripts/detect_motifs.py（work/motifs.json）",
+  "look": "scripts/set_look.py で body=fur・face=face・parts=parts・decal=parts（decal は alphaMode MASK。src/map/infra/avatarLook.ts に alphaTest を渡す 1 行を足した）",
+  "qa": "gate/v1-qa-sheet.png（scripts/qa.sh＋sheet-page.ts）・gate/v1-motions.mp4（くまの qa-page.ts の video、30fps）・gate/v1-qa-check.json",
+  "numbers": "三角形 40,047・1.70MB・骨 18・動き idle/walk/run/joy・関門 6 合格"
  }
 }
