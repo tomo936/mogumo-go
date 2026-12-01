@@ -368,6 +368,7 @@ if REFI is not None and FC.get('ref_marks'):
         x0_, y0_, x1_, y1_ = mk['px']; crop = REFI[y0_:y1_ + 1, x0_:x1_ + 1]; lum = crop.mean(2)
         border = np.concatenate([lum[0], lum[-1], lum[:, 0], lum[:, -1]]); bgl = np.median(border); mkl = np.percentile(lum, 3)
         al = np.clip((bgl - lum) / max(bgl - mkl, 1e-3) * mk.get('gain', 1.15), 0, 1)
+        if mk.get('floor'): al = np.clip((al - mk['floor']) / (1 - mk['floor']), 0, 1)   # しば 2026-12-01: 地のゆるい陰（あごへ暗くなる）を透明にする。無ければ今までどおり
         pa_, pb_ = to_px(mk['to'][0], mk['to'][3]), to_px(mk['to'][2], mk['to'][1])
         r0_, c0_, r1_, c1_ = int(round(pa_[1])), int(round(pa_[0])), int(round(pb_[1])), int(round(pb_[0]))
         src = np.dstack([crop, al])

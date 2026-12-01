@@ -139,3 +139,7 @@ Where tokens went (from our own 2026-11-30 analysis): long leader context re-rea
 
 ## 7. Suggested first test
 Pick the next character (e.g. 06 purin-shiba): do Step A only, show the owner the parts table and the pose numbers for approval; then build; then run 4.x gate; compare the effort and the number of defects found by the owner with the kuma run.
+
+## 追記（2026-12-01、くま・しばで 2 回続けて出た不具合）
+- ベルト・ひも・引き手の端は、必ず半円で丸く閉じ、どこかの面に当たって終わる形で作る。面の外に細い三角や棒が出ていないかを、斜め後ろ・横の拡大で必ず見る（くまの肩ひも、しばのリュック上の角・腰ベルト・引き手）。
+- 生成の形の上に塗る色の境（カラメルなど）は、ふちを曲線で作った部品にする（形の三角の並びで切ると、ぎざぎざと島が出る）。
