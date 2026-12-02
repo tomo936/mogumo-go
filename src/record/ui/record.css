@@ -704,7 +704,7 @@
 .rc .rc__sign h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--wm-ink); text-shadow: 0 1px 0 rgba(255, 236, 200, 0.7), 0 0 4px rgba(255, 236, 200, 0.6); white-space: nowrap; }
 .rc__worldrow { display: flex; flex: 1; justify-content: flex-end; gap: 5px; min-width: 0; }
 .rc .rc__cal, .rc .rc__world {
-  display: flex; align-items: center; justify-content: center; gap: 2px; height: 34px; padding: 0 6px; box-sizing: border-box; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center; gap: 2px; height: 42px; margin-top: 6px; padding: 0 6px; box-sizing: border-box; flex: 0 0 auto; /* 2026-12-02 オーナー: 看板「きろく」と同じ高さ（42px・上 6px）にそろえる */
   border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper); color: var(--wm-ink);
   font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: var(--wm-shadow);
 }
