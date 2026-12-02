@@ -186,10 +186,10 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
   const [moreShops, setMoreShops] = useState(false) // 「もっと見る」: その日のお店を全部出す
   const earned = useMemo(() => evaluate({ visits, cellTimes: area.cellTimes, townAreas: area.townAreas, home }).filter((b) => b.earnedAt !== null).length, [visits, area, home])
   const tiles = tileValues({ clearedTowns: towns.length, badges: earned, visits, at: dayAt })
-  const countShown = useCountUp(today.length)
-  const tileTowns = useCountUp(tiles.towns)
-  const tileBadges = useCountUp(tiles.badges)
-  const tileVisits = useCountUp(tiles.visits)
+  const countShown = useCountUp(today.length, dayAt)
+  const tileTowns = tiles.towns // 合計は日付で変わらないので数え上げない
+  const tileBadges = tiles.badges
+  const tileVisits = useCountUp(tiles.visits, dayAt)
   const shopRows = moreShops ? today : today.slice(0, 1)
   const sliderPct = range !== null && range.end > range.start ? Math.round(((now - range.start) / (range.end - range.start)) * 100) : 100
 
