@@ -117,6 +117,23 @@
   color: #3d6f9e;
   font-size: 13px;
 }
+.explore-sheet__retry,
+.explore-sheet__regen {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #4aa8ff;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.explore-sheet__regen:disabled {
+  background: #cfe3f7;
+  color: #6b8299;
+}
 .hint-list {
   margin: 12px 0 0;
   padding: 0;
@@ -278,9 +295,9 @@
   right: 0;
   max-height: calc(78vh + 28px);
   padding: calc(28px + 12px + env(safe-area-inset-top)) 14px 14px;
-  border-width: 0 0 1px;
+  border-width: 0 0 2.5px;
   border-radius: 0 0 22px 22px;
-  box-shadow: inset 0 -3px 0 var(--kit-panel-ring), inset 0 -5px 0 rgba(255, 255, 255, 0.7), 0 8px 16px rgba(120, 70, 30, 0.18);
+  box-shadow: 0 3px 0 rgba(122, 74, 38, 0.18);
 }
 .shop-sheet.explore-sheet.explore-sheet--top {
   padding-bottom: 4px;
@@ -350,6 +367,20 @@
   border: 1.5px solid #e3cfaa;
   background: #fff;
   color: #7a4a26;
+}
+.explore-sheet__retry,
+.explore-sheet__regen {
+  border: 2px solid #7a4a26;
+  border-radius: 14px;
+  background: #fff;
+  color: #7a4a26;
+  box-shadow: 0 3px 0 #7a4a26;
+}
+.explore-sheet__regen:disabled {
+  border-color: #c9b28d;
+  background: #f1e4cc;
+  color: #9c8466;
+  box-shadow: 0 3px 0 #c9b28d;
 }
 .hint-note {
   color: #8a6a48;
@@ -598,129 +629,4 @@
   font-weight: 700;
   text-align: center;
   color: #8a6a48;
-}
-
-/* ---- 2026-12-03 段 1: 気配のシートをキットの面・札・ボタンに（旧「旅の手帳」の太い茶の縁・ベタ影・赤い判子をやめる）---- */
-.explore-sheet__grip span {
-  background: var(--kit-panel-line);
-  opacity: 0.6;
-}
-.explore-sheet__meta {
-  color: var(--kit-ink-soft);
-  font-size: var(--kit-fs-small);
-}
-.explore-sheet__meta b {
-  color: var(--kit-accent);
-  font-variant-numeric: tabular-nums;
-}
-.explore-sheet__status {
-  color: var(--kit-ink-soft);
-}
-.explore-sheet__notice {
-  border: 0;
-  background: var(--kit-tint);
-  color: var(--kit-ink);
-  font-weight: 700;
-}
-.explore-sheet__retry,
-.explore-sheet__regen {
-  margin-top: 12px;
-}
-.hint-note {
-  color: var(--kit-ink-soft);
-  font-size: var(--kit-fs-small);
-  font-weight: 700;
-  text-wrap: pretty;
-}
-.hint-card {
-  gap: 12px;
-  border: 1.5px solid var(--kit-paper-line);
-  border-radius: var(--kit-r-card);
-  background: var(--kit-paper);
-  box-shadow: none;
-  color: var(--kit-ink);
-}
-.hint-card--mystery {
-  border-color: transparent;
-  background: var(--kit-tint-lav);
-}
-.hint-card--done {
-  background: var(--kit-gold-tint);
-  border-color: transparent;
-}
-.hint-card__window {
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 1.5px var(--kit-panel-line);
-}
-.hint-card__genre {
-  color: var(--kit-accent);
-}
-.hint-card--mystery .hint-card__genre,
-.hint-card--mystery .hint-card__q {
-  color: var(--kit-ink-lav);
-}
-.hint-card__sub {
-  color: var(--kit-ink);
-  font-size: var(--kit-fs-body);
-  font-weight: 700;
-}
-.hint-card__chip {
-  border: 0;
-  border-radius: var(--kit-r-tag);
-  background: var(--kit-tint);
-  color: var(--kit-ink);
-  font-size: var(--kit-fs-small);
-}
-/* 距離は大きな数字に */
-.hint-card__dist {
-  margin-top: 4px;
-  font-size: var(--kit-fs-head);
-  font-weight: 900;
-  color: var(--kit-ink-lav);
-  font-variant-numeric: tabular-nums;
-}
-.hint-card__reward {
-  border: 0;
-  border-radius: var(--kit-r-tag);
-  background: var(--kit-gold-tint);
-  color: var(--kit-gold-ink);
-  font-size: var(--kit-fs-small);
-  font-variant-numeric: tabular-nums;
-}
-/* 済みは金（赤い判子はやめた） */
-.hint-card__stamp {
-  border: 2px solid var(--kit-gold);
-  border-radius: var(--kit-r-tag);
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--kit-gold-ink);
-  font-size: var(--kit-fs-small);
-}
-.hint-one__kicker,
-.hint-one__note {
-  color: var(--kit-ink-soft);
-  font-size: var(--kit-fs-small);
-}
-.hint-one__genre {
-  color: var(--kit-accent);
-}
-.hint-one--mystery .hint-one__genre,
-.hint-one--mystery .hint-card__q {
-  color: var(--kit-ink-lav);
-}
-.hint-one__catch {
-  color: var(--kit-ink);
-  font-size: var(--kit-fs-body);
-}
-.hint-one__facts {
-  border-top-color: var(--kit-paper-line);
-}
-.hint-one__dist {
-  color: var(--kit-ink-lav);
-  font-variant-numeric: tabular-nums;
-}
-.hint-one__reward {
-  border: 0;
-  border-radius: var(--kit-r-tag);
-  background: var(--kit-gold-tint);
-  color: var(--kit-gold-ink);
 }

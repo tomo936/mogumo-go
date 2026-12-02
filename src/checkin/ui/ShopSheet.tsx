@@ -370,7 +370,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             )}
             {hpUrl && (
               <>
-                <a className="shop-sheet__hp kit-btn kit-btn--secondary kit-btn--md" href={hpUrl} target="_blank" rel="noopener noreferrer">
+                <a className="shop-sheet__hp" href={hpUrl} target="_blank" rel="noopener noreferrer">
                   ホットペッパーで見る
                 </a>
               </>

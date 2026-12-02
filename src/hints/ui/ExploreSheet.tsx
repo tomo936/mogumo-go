@@ -13,7 +13,6 @@ import type { ReactNode } from 'react'
 import { catchLabel } from '../domain/hint.ts'
 import { kindFromGenre, untilResetLabel } from '../domain/sheetText.ts'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
-import { SecondaryButton } from '../../ui/kit/Buttons.tsx'
 
 // 霧の窓の奥にぼかして出す料理の絵（実績のメダルと同じ、ピンの枠の無い絵）
 const FOOD = import.meta.glob<string>('../../assets/badges/food/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>
@@ -168,9 +167,9 @@ export function ExploreSheet(p: Props) {
       <div className="explore-sheet__scroll" ref={scrollRef}>
         {text && <p className="explore-sheet__status" role="status">{text}</p>}
         {p.status === 'error' && (
-          <SecondaryButton wide className="explore-sheet__retry" onClick={p.onRetry}>
+          <button type="button" className="explore-sheet__retry" onClick={p.onRetry}>
             もう一度
-          </SecondaryButton>
+          </button>
         )}
         {hints.length > 0 && (
           <ul className="hint-list">
@@ -206,9 +205,9 @@ export function ExploreSheet(p: Props) {
         {p.notice && <p className="explore-sheet__notice" role="status">{p.notice}</p>}
         {p.regenVisible && (
           <>
-            <SecondaryButton wide className="explore-sheet__regen" disabled={p.fast} onClick={p.onRegen}>
+            <button type="button" className="explore-sheet__regen" disabled={p.fast} onClick={p.onRegen}>
               この辺りで探し直す
-            </SecondaryButton>
+            </button>
             {p.fast && <p className="hint-note">降りてから探し直してね</p>}
           </>
         )}

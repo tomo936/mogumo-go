@@ -485,6 +485,18 @@
   line-height: 1.6;
   color: #33415c;
 }
+.shop-sheet__hp {
+  display: block;
+  margin-top: 8px;
+  padding: 10px;
+  border: 2px solid #ffb38a;
+  border-radius: 999px;
+  color: #d0601f;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+}
 .shop-sheet__credit {
   margin: 6px 0 0;
   text-align: center;
@@ -620,11 +632,19 @@
   right: 6px;
   bottom: 6px;
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-  background: linear-gradient(rgb(254, 246, 237), rgb(252, 238, 222));
-  border: 1px solid var(--kit-panel-line);
+  background: #fffaf0;
+  border: 2.5px solid #7a4a26;
   border-radius: 22px;
-  box-shadow: var(--kit-sheet-shadow);
-  color: var(--kit-ink);
+  box-shadow: 0 4px 0 rgba(122, 74, 38, 0.25);
+  color: #4a3b2c;
+}
+.shop-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed #e3cfaa;
+  border-radius: 17px;
+  pointer-events: none;
 }
 .shop-sheet--full {
   left: 0;
@@ -633,6 +653,10 @@
   border-width: 0;
   border-radius: 0;
   box-shadow: none;
+  background: #fffaf0;
+}
+.shop-sheet--full::before {
+  display: none;
 }
 .shop-sheet__grab::after {
   background: #d8c09a;
@@ -781,6 +805,12 @@
   background: #fff;
   color: #4a3b2c;
 }
+.shop-sheet__hp {
+  border: 2px solid #7a4a26;
+  background: #fff;
+  color: #7a4a26;
+  box-shadow: 0 3px 0 #7a4a26;
+}
 /* 写真のシール: 茶色の線のポラロイド＋黄色いマスキングテープ（地図だけのお店は水色のテープ） */
 .shop-sticker {
   padding: 5px 5px 16px;
@@ -866,6 +896,11 @@
   bottom: -28px;
   padding: 10px 14px calc(28px + env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0;
+  box-shadow: 0 -3px 0 rgba(122, 74, 38, 0.18);
+}
+.shop-sheet:not(.shop-sheet--full)::before {
+  bottom: -10px;
+  border-radius: 17px 17px 0 0;
 }
 .shop-sheet__head {
   gap: 12px;
@@ -906,7 +941,11 @@
 .shop-sheet:not(.shop-sheet--full) {
   left: 0;
   right: 0;
-  border-width: 1px 0 0;
+  border-width: 2.5px 0 0;
+}
+.shop-sheet:not(.shop-sheet--full)::before {
+  left: 6px;
+  right: 6px;
 }
 /* 小さい段も全画面も同じカードの形（スライドの途中で角・ふち・位置が切りかわらないように。2026-11-10 オーナー「スライドした時に違和感ないように」） */
 .shop-sheet,
@@ -914,9 +953,18 @@
   left: 0;
   right: 0;
   bottom: -28px; /* ShopSheet.tsx の BELOW_PX */
-  border-width: 1px 0 0;
+  border-width: 2.5px 0 0;
   border-radius: 22px 22px 0 0;
-  box-shadow: var(--kit-sheet-shadow);
+  box-shadow: 0 -3px 0 rgba(122, 74, 38, 0.18);
+  background: #fffaf0;
+}
+.shop-sheet::before,
+.shop-sheet.shop-sheet--full::before {
+  display: block;
+  left: 6px;
+  right: 6px;
+  bottom: -10px;
+  border-radius: 17px 17px 0 0;
 }
 .shop-sheet.shop-sheet--full {
   padding-bottom: calc(28px + 14px + env(safe-area-inset-bottom));
@@ -1080,87 +1128,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .checkin-stamp { animation: none; }
-}
-
-/* ---- 2026-12-03 段 1: お店のシートの外側の面と中の区画をキットの面に（旧「旅の手帳」の太い茶の縁・ベタ影をやめる）。
-   ボタン類（チェックイン・感想・くわしく見る）と中身の組み直しは段 4 ---- */
-.shop-sheet {
-  --kit-sheet-shadow: inset 0 3px 0 var(--kit-panel-ring), inset 0 5px 0 rgba(255, 255, 255, 0.7), 0 -6px 16px rgba(120, 70, 30, 0.18);
-}
-.shop-sheet::before {
-  display: none;
-}
-.shop-sheet__grab::after {
-  background: var(--kit-panel-line);
-  opacity: 0.55;
-}
-.shop-tag,
-.shop-sheet__head .shop-tag {
-  border: 0;
-  border-radius: var(--kit-r-tag);
-  background: var(--kit-tint);
-  color: var(--kit-ink);
-}
-.shop-tag--genre,
-.shop-tag--budget {
-  background: var(--kit-tint);
-  color: var(--kit-ink);
-}
-.shop-sheet__catch {
-  border: 0;
-  border-radius: 12px;
-  background: var(--kit-tint);
-  color: var(--kit-ink);
-}
-/* 「ホットペッパーで見る」はキットの副ボタンの形（class はお店のシート側で足している） */
-.shop-sheet__hp.kit-btn {
-  display: flex;
-  width: 100%;
-  margin-top: 12px;
-  color: var(--kit-ink);
-  text-decoration: none;
-}
-.shop-sticker,
-.shop-sticker--big {
-  border: 1.5px solid var(--kit-paper-line);
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(120, 70, 30, 0.18);
-}
-.shop-sticker--silver {
-  box-shadow: 0 0 0 3px var(--kit-silver), 0 2px 6px rgba(120, 70, 30, 0.18);
-}
-.shop-sticker--gold {
-  box-shadow: 0 0 0 3px var(--kit-gold), 0 2px 6px rgba(120, 70, 30, 0.18);
-}
-.shop-record {
-  border: 1.5px solid var(--kit-paper-line);
-  border-radius: 14px;
-  background: var(--kit-paper);
-}
-.shop-record__title {
-  color: var(--kit-ink-soft);
-  font-size: var(--kit-fs-small);
-}
-.shop-record__stats {
-  gap: 0;
-}
-.shop-record__stats div {
-  background: none;
-  border-radius: 0;
-  color: var(--kit-ink-soft);
-  font-size: var(--kit-fs-small);
-  font-weight: 800;
-}
-.shop-record__stats div + div {
-  border-left: 1.5px dashed var(--kit-paper-line);
-}
-.shop-record__stats b {
-  color: var(--kit-ink);
-  font-size: var(--kit-fs-num);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-.shop-record__next b {
-  color: var(--kit-accent);
 }

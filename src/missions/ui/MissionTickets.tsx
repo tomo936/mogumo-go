@@ -5,7 +5,6 @@ import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import { DIFFICULTY_LABEL, daysLeftUntil, missionCondition, missionTitle } from '../domain/mission.ts'
 import type { MissionWeek } from '../domain/mission.ts'
 import './missions.css'
-import { SecondaryButton } from '../../ui/kit/Buttons.tsx'
 
 // 「1軒」の数字と単位のあいだで折り返さない
 const keepUnit = (t: string) => t.replace(/(\d+)(軒|回|種類|日)/g, '$1\u2060$2')
@@ -29,7 +28,7 @@ export function MissionTickets({ state, onRetry }: Props) {
       {state.status === 'error' && (
         <div className="mission__error">
           <p className="mission__note" role="status">ミッションを読めませんでした</p>
-          <SecondaryButton wide className="explore-sheet__retry" onClick={onRetry}>もう一度</SecondaryButton>
+          <button type="button" className="explore-sheet__retry" onClick={onRetry}>もう一度</button>
         </div>
       )}
       {state.status === 'ready' && missions.length === 0 && <p className="mission__note">今週のミッションはまだありません</p>}
