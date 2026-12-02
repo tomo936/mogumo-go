@@ -63,7 +63,7 @@ function pin(icon: string | null, label: string, onClick: () => void): HTMLButto
       mark.className = 'bldg-pin__mark'
       mark.setAttribute('aria-label', '済み')
       mark.innerHTML =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><circle cx="12" cy="12" r="10.1" fill="#3ecf8e"/>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><circle cx="12" cy="12" r="10.1" fill="#e2a80e"/>' +
         '<path d="M7.4 12.2l3.6 3.6 6-6.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
       b.appendChild(mark)
     }

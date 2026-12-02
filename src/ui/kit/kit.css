@@ -379,3 +379,8 @@
 .kit-icon--mono .w { stroke: currentColor; }
 .kit-icon--mono .j, .kit-icon--mono .h { display: none; }
 .kit-stars { display: inline-flex; gap: 1px; }
+
+/* 戻る・閉じる（NavButtons.tsx）。並びの中で縮まない */
+.kit-nav {
+  flex: none;
+}

@@ -38,21 +38,7 @@
 .ib__bar::after {
   content: '';
   flex-shrink: 0;
-  width: 40px;
-}
-.ib__back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fffdf7;
-  box-shadow: 0 2px 6px rgba(90, 60, 30, 0.18);
-  color: #6b4a2b;
+  width: 44px;
 }
 .ib__tabs {
   display: flex;

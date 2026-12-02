@@ -1,5 +1,6 @@
 // 自宅の場所を変える（マイページから。SPEC S15）。初回設定と同じ地図で家の印を合わせて保存する。
 // 自宅はこの端末の中だけに保存する（サーバーには送らない）。保存したら地図・霧を読み直す。
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LocationStatus } from '../../map/domain/locationStatus.ts'
 import { LocationOverlay } from '../../map/ui/LocationOverlay.tsx'
@@ -37,7 +38,7 @@ export function ChangeHome({ userId, onSaved, onCancel }: { userId: string; onSa
 
   return (
     <main className="setup-page setup-home mp-home" aria-label="自宅の場所を変える">
-      <button type="button" className="setup-back" onClick={onCancel}>戻る</button>
+      <BackButton className="setup-back" onClick={onCancel} />
       <h1>自宅の場所を変える</h1>
       <p className="setup-note">地図を動かして、家の印を自宅に合わせてください。自宅の場所はこのスマホの中だけに保存します</p>
       <div className="setup-map">

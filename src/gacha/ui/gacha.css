@@ -13,7 +13,7 @@
   overflow-y: auto;
   background: #e9c08a url('../../assets/gacha/ui/01-bg.webp') center / cover no-repeat;
   color: #5b3a1e;
-  font-family: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  font-family: var(--font);
   animation: gc-in 220ms ease-out both;
 }
 @keyframes gc-in {
@@ -29,19 +29,6 @@
   justify-content: space-between;
   width: 100%;
   max-width: 480px;
-}
-.gc__back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 3px solid #fff3dc;
-  border-radius: 14px;
-  background: #fbe6c2;
-  color: #6b4a2b;
-  box-shadow: 0 3px 0 #c49a64;
 }
 .gc__coins {
   display: flex;
@@ -277,7 +264,8 @@
   font-weight: 800;
 }
 .gc__rates-btn {
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 6px 14px;
   border: 2px solid #fff8ea;
   background: rgba(255, 248, 234, 0.6);
   color: #6b4a2b;

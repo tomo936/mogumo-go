@@ -20,6 +20,7 @@ import { readSeen, writeSeen } from '../infra/clearSeen.ts'
 import { clearedTowns, groupTownsByPref, newlyCleared, prefBoxes, prefName, prefOfTown, regionOf, visitedPrefCodes } from '../domain/prefectures.ts'
 import './world.css'
 import './worldmap.css'
+import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 
 const WORLD_MIN_ZOOM = 3
 const WORLD_MAX_ZOOM = 11
@@ -403,9 +404,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
         <div className="wm-list-sheet" role="dialog" aria-label="行った町の一覧">
           <div className="wm-list-sheet__head">
             <b>行った町</b>
-            <button type="button" className="wm-list-sheet__close" aria-label="閉じる" onClick={() => setListOpen(false)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
-            </button>
+            <CloseButton className="wm-list-sheet__close" onClick={() => setListOpen(false)} />
           </div>
           {towns.length === 0 ? (
             <p className="wm-list-sheet__note">まだ行った町がありません</p>

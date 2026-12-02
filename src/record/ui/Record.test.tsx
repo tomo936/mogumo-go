@@ -157,8 +157,8 @@ test('感想を書いた訪問（チェックイン）の行にだけ、自分�
   const again: VisitEntry = { ...visits[0], day: '2026-11-03', at: Date.parse('2026-11-03T05:00:00Z'), checkinId: 'c9' }
   load.mockResolvedValueOnce({ cells, visits: [{ ...visits[0], checkinId: 'c1' }, visits[1], again], towns: [] })
   render(<Record home={null} onClose={() => {}} />)
-  expect(await screen.findByLabelText('自分の星 4')).toHaveTextContent('★★★★')
-  expect(screen.getAllByLabelText(/自分の星/)).toHaveLength(1) // 11/3 に行った同じお店（感想なし）には出ない
+  expect(await screen.findByRole('img', { name: '星 4' })).toBeInTheDocument()
+  expect(screen.getAllByRole('img', { name: /^星 / })).toHaveLength(1) // 11/3 に行った同じお店（感想なし）には出ない
 })
 
 test('じっせきの上に、食べ歩きプロフィール（行ったお店・回数・種類・いちばん行った種類）を出す（2026-11-24）', async () => {

@@ -8,7 +8,7 @@
   z-index: 60;
   overflow-y: auto;
   padding: calc(8px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
-  font-family: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  font-family: var(--font);
   color: #5a3a1e;
   background: #fff6e4 repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255, 200, 140, 0.12) 14px 28px);
 }
@@ -31,22 +31,6 @@
   align-items: center;
   gap: 12px;
   padding: 8px 0 10px;
-}
-.rv-ed__close {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  -webkit-appearance: none;
-  appearance: none;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: #8a5a32;
-  color: #fff;
-  font-size: 17px;
-  font-weight: 800;
 }
 .rv-ed__head {
   display: flex;
@@ -84,17 +68,23 @@
   justify-content: space-between;
 }
 .rv-ed__star {
+  display: grid;
+  place-items: center;
   width: 52px;
   height: 52px;
+  padding: 0;
   border: 0;
   background: none;
-  font-size: 40px;
-  line-height: 1;
-  color: #ead8c2;
+  transition: transform 160ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
-.rv-ed__star--on {
-  color: #ffaa22;
-  text-shadow: 0 2px 0 #d9822b;
+.rv-ed__star:active {
+  transform: scale(0.88);
+}
+.rv-ed__star--on svg {
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-ed__star { transition: none; }
 }
 .rv-ed__body {
   width: 100%;
@@ -295,8 +285,11 @@
   font-weight: 800;
 }
 .zd-box__avg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   margin-left: auto;
-  color: #ff9a1a;
+  color: var(--accent-deep, #c2652a);
   font-size: 14px;
 }
 .zd-box__note {
@@ -337,11 +330,13 @@
   gap: 8px;
 }
 .rv-mine__stars {
-  color: #ffaa22;
-  font-size: 20px;
-  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
 }
 .rv-mine__private {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 1px 8px;
   border-radius: 99px;
   background: #f1e6d8;
@@ -528,14 +523,6 @@
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
   right: 16px;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  color: #5a3a1e;
-  font-size: 18px;
-  font-weight: 800;
 }
 
 /* 「書く」: 見出しの右の橙の丸いボタン（まだ書いていないときだけ）。2026-11-13 オーナー */
@@ -608,9 +595,6 @@
 .rv-mine .rv-mine__row {
   flex-wrap: wrap;
   gap: 4px 8px;
-}
-.rv-mine .rv-mine__stars {
-  font-size: 18px;
 }
 .rv-mine__private {
   white-space: nowrap;

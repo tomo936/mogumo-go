@@ -7,6 +7,7 @@ import type { ClaimResult, InboxTab, Notice, Present } from '../domain/inbox.ts'
 import { Icon } from '../../ui/Icon.tsx'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import { sound } from '../../sound/infra/sound.ts'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
 
 type Props = {
   notices: readonly Notice[]
@@ -43,9 +44,7 @@ export function Inbox({ notices, presents, read, onSeenNotices, onClaim, onClose
   return (
     <section className={leaving ? 'ib ib--leaving' : 'ib'} aria-label="お知らせとプレゼント">
       <header className="ib__bar">
-        <button type="button" className="ib__back" aria-label="戻る" onClick={leave}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="ib__back" onClick={leave} />
         <div className="ib__tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'notices'} className={tab === 'notices' ? 'is-on' : ''} onClick={() => setTab('notices')}>
             お知らせ{unread > 0 && <i className="ib__dot" aria-label="未読あり" />}

@@ -1,7 +1,7 @@
-// ピンの絵の右上に、緑の丸に白い ✓ の印を重ねた絵を作る（済みの店のピン用）。
+// ピンの絵の右上に、金の丸に白い ✓ の印を重ねた絵を作る（済みの店のピン用）。
 // canvas が使えない環境（テストなど）では null。
 
-const GREEN = '#3ecf8e'
+const GOLD = '#e2a80e'
 
 export function checkBadgeImage(src: CanvasImageSource & { width: number; height: number }): ImageData | null {
   const w = src.width
@@ -23,7 +23,7 @@ export function checkBadgeImage(src: CanvasImageSource & { width: number; height
   ctx.fill()
   ctx.beginPath()
   ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2)
-  ctx.fillStyle = GREEN
+  ctx.fillStyle = GOLD
   ctx.fill()
   ctx.strokeStyle = '#fff'
   ctx.lineWidth = r * 0.28
@@ -37,7 +37,7 @@ export function checkBadgeImage(src: CanvasImageSource & { width: number; height
   return ctx.getImageData(0, 0, w, h)
 }
 
-// ピンの絵の右上に、緑の丸に白い「!」を重ねた絵（気配の正体が分かった印。前の HTML の印と同じ見た目）
+// ピンの絵の右上に、金の丸に白い「!」を重ねた絵（気配の正体が分かった印。前の HTML の印と同じ見た目）
 export function revealBadgeImage(src: CanvasImageSource & { width: number; height: number }): ImageData | null {
   const w = src.width
   const h = src.height
@@ -57,7 +57,7 @@ export function revealBadgeImage(src: CanvasImageSource & { width: number; heigh
   ctx.fill()
   ctx.beginPath()
   ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2)
-  ctx.fillStyle = GREEN
+  ctx.fillStyle = GOLD
   ctx.fill()
   ctx.fillStyle = '#fff'
   ctx.font = `bold ${Math.round(r * 1.3)}px sans-serif`

@@ -22,7 +22,7 @@ test('新しい訪問の感想が先頭。非公開は「自分だけ」の札�
   render(<MyReviews shopId="hp:A" shopName="麺屋A" load={async () => ({ visits, mine })} photos={photos} />)
   const first = await screen.findByText('感想b')
   expect(first).toBeInTheDocument()
-  expect(screen.getByText('🔒 自分だけ')).toBeInTheDocument()
+  expect(screen.getByText('自分だけ')).toBeInTheDocument()
   expect(screen.getByText('前の感想（1件）')).toBeInTheDocument()
   expect(await screen.findByRole('img', { name: '自分の写真' })).toHaveAttribute('src', 'https://s/me/p.jpg')
   // 「書く」はいつも出す。いちばん新しい訪問はもう書いてあるので押せず、次の訪問で書けると出す

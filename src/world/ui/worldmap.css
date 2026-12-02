@@ -60,12 +60,11 @@
 /* 検索（← と 検索欄）。候補は欄のすぐ下 */
 .wm-searchbox { position: relative; z-index: 6 !important; }
 .wm .wm-top { position: static; display: flex; gap: 8px; align-items: center; }
-.wm .wm-back { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 50%; background: var(--wm-paper); color: var(--wm-ink); box-shadow: var(--wm-shadow); display: flex; align-items: center; justify-content: center; }
 .wm .wm-search { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 999px; background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink-soft); font-size: 15px; font-weight: 700; }
 .wm .wm-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0; font: inherit; font-size: 16px; font-weight: 700; color: var(--wm-ink); }
 .wm .wm-search input::placeholder { color: #a8855f; }
 .wm .wm-search svg { color: var(--wm-ink-soft); }
-.wm .wm-search .x { background: var(--wm-line); color: var(--wm-ink-soft); }
+.wm .wm-search .x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -14px 0 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--wm-ink-soft); }
 .wm .wm-list { left: 0; right: 0; top: 52px; border: 2px solid #fff; border-radius: 20px; background: var(--wm-paper); box-shadow: 0 8px 20px rgba(14, 70, 100, 0.3); }
 
 /* 日本全体｜エリア別（橙の札が 220ms で横にすべる） */
@@ -153,7 +152,6 @@
 .wm-list-sheet { position: absolute; z-index: 9; left: 0; right: 0; bottom: 0; max-height: 72%; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--wm-paper); box-shadow: 0 -8px 24px rgba(14, 70, 100, 0.3); color: var(--wm-ink); }
 .wm-list-sheet__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .wm-list-sheet__head b { font-size: 18px; }
-.wm-list-sheet__close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--wm-paper-2); color: var(--wm-ink); box-shadow: 0 2px 6px rgba(90, 60, 30, 0.18); }
 .wm-list-sheet__note { margin: 8px 4px; font-size: 13px; color: var(--wm-ink-soft); }
 .wm-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .wm-rows li button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; min-height: 56px; padding: 10px 14px; box-sizing: border-box; border: 0; border-radius: 14px; background: var(--wm-paper-2); box-shadow: 0 2px 6px rgba(90, 60, 30, 0.12); color: inherit; font: inherit; text-align: left; }

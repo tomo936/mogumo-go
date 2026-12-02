@@ -1,5 +1,5 @@
 // 共有の画像を canvas で描く（2026-11-24 B-21）。決まりは domain/shareCard.ts
-import { CARD_H, CARD_W, starLine, visitText, wrapLines, type ShareCardInput } from '../domain/shareCard.ts'
+import { CARD_H, CARD_W, clampStars, visitText, wrapLines, type ShareCardInput } from '../domain/shareCard.ts'
 import { APP_URL } from '../domain/shareText.ts'
 
 const FONT = '"M PLUS Rounded 1c", sans-serif'
@@ -7,6 +7,7 @@ const INK = '#4a2f18'
 const BODY = '#5a3a1e'
 const OUTLINE = '#7a4a26'
 const ACCENT = '#c2652a'
+const STAR_PATH = typeof Path2D === 'undefined' ? null : new Path2D('M12 3.4l2.5 5.2 5.6.8-4.1 3.9 1 5.6L12 16.2l-5 2.7 1-5.6-4.1-3.9 5.6-.8z')
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((res, rej) => {
@@ -107,11 +108,24 @@ export async function drawShareCard(input: ShareCardInput, photoUrl: string): Pr
   }
   c.fillStyle = BODY
   c.fillText(visitText(input.visits), x, y)
-  if (input.stars !== null) {
-    c.font = `700 44px ${FONT}`
-    c.fillStyle = '#e0a000'
-    const st = starLine(input.stars)
-    c.fillText(st, PX + PW - c.measureText(st).width, y + 2)
+  if (input.stars !== null && STAR_PATH) {
+    // 星は文字ではなく絵で描く（端末で形が変わらない）。右はしにそろえる
+    const n = clampStars(input.stars)
+    const size = 44
+    const gap = 6
+    const left = PX + PW - (size * 5 + gap * 4)
+    for (let i = 0; i < 5; i++) {
+      c.save()
+      c.translate(left + i * (size + gap), y - size * 0.82)
+      c.scale(size / 24, size / 24)
+      c.lineWidth = 1.8
+      c.lineJoin = 'round'
+      c.fillStyle = i < n ? '#ffc93a' : '#f5e6cc'
+      c.strokeStyle = '#7a4a26'
+      c.fill(STAR_PATH)
+      c.stroke(STAR_PATH)
+      c.restore()
+    }
   }
 
   // 感想のひとこと（3 行まで）

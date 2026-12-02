@@ -12,6 +12,7 @@ import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { catchLabel } from '../domain/hint.ts'
 import { kindFromGenre, untilResetLabel } from '../domain/sheetText.ts'
+import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 
 // 霧の窓の奥にぼかして出す料理の絵（実績のメダルと同じ、ピンの枠の無い絵）
 const FOOD = import.meta.glob<string>('../../assets/badges/food/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>
@@ -152,9 +153,7 @@ export function ExploreSheet(p: Props) {
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchEnd}
     >
-      <button type="button" className="shop-sheet__close" aria-label="閉じる" onClick={p.onClose}>
-        <Icon name="close" size={16} />
-      </button>
+      <CloseButton className="shop-sheet__close" onClick={p.onClose} />
       <div className="explore-sheet__head">
         <h2 className="shop-sheet__name">今日の気配</h2>
         {hints.length > 0 && (

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { CharacterList } from './CharacterList.tsx'
@@ -25,7 +25,7 @@ test('押すと上が替わり、このキャラにする で onPick', async () 
   const onPick = setup()
   await userEvent.click(screen.getByRole('button', { name: /いちごミルクねこ/ }))
   expect(big()).toHaveTextContent('いちごミルクねこ')
-  expect(big()).toHaveTextContent('♥♥')
+  expect(within(big()).getByLabelText('なかよし度 2')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'このキャラにする' }))
   expect(onPick).toHaveBeenCalledWith(5)
   expect(await screen.findByRole('button', { name: '使っています' })).toBeInTheDocument()
@@ -38,9 +38,9 @@ test('変えられなかったら知らせる', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('変えられませんでした')
 })
 
-test('★5 の切り替えで ★5 だけ', async () => {
+test('星5 の切り替えで 星5 だけ', async () => {
   setup()
-  await userEvent.click(screen.getByRole('tab', { name: '★5' }))
+  await userEvent.click(screen.getByRole('tab', { name: '星5' }))
   const list = screen.getByRole('list')
   expect(list.querySelectorAll('li')).toHaveLength(4)
 })

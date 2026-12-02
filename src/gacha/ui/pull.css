@@ -16,7 +16,7 @@
   /* 仮の背景: 夕方の空と石畳 */
   background: #c99b6c url('../../assets/gacha/ui/07-bg.webp') center / cover no-repeat;
   color: #5b3a1e;
-  font-family: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  font-family: var(--font);
   user-select: none;
 }
 .pl--r4 { --glow: rgba(255, 214, 90, 0.95); }
@@ -146,6 +146,10 @@
   max-width: none;
 }
 .pl__friend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
   position: absolute;
   right: -4%;
   top: 8%;

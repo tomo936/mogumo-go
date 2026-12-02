@@ -12,6 +12,7 @@ import potUrl from '../../assets/gacha/ui/08-pot.webp'
 import lidUrl from '../../assets/gacha/ui/09-lid.webp'
 import steamUrl from '../../assets/gacha/ui/10-steam.webp'
 import pillarUrl from '../../assets/gacha/ui/03-light-pillar.webp'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 type Props = { draws: Draw[]; onDone: () => void }
 type Phase = { k: 'pot' } | { k: 'open' } | { k: 'one'; i: number } | { k: 'list' }
@@ -113,7 +114,10 @@ function One({ d, count }: { d: Draw; count: string | null }) {
         {d.isNew ? (
           <NewBadge />
         ) : (
-          <span className="pl__friend">{`なかよし度 ♥+1（${'♥'.repeat(friendshipHearts(d.friendship))}）`}</span>
+          <span className="pl__friend">
+            なかよし度 <KitIcon name="heart" size={16} />+1
+            <span className="pl__hearts">{Array.from({ length: friendshipHearts(d.friendship) }, (_, i) => <KitIcon key={i} name="heart" size={14} />)}</span>
+          </span>
         )}
       </div>
     </div>

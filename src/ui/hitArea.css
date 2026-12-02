@@ -1,24 +1,42 @@
 /* 押せる範囲を 44×44px 以上にする（見た目は変えない。2026-11-24 使いやすさの点検）。
    ボタンの外側に見えない ::after を広げ、指で押せる所だけを広げる。広げる量 = (44 − 今の大きさ) ÷ 2。
    となりの押せる物とは重ならない向き・量にしてある（図鑑のタブは縦だけ）。 */
-.cl__back, .ib__back, .mp__back, .nb__back, .rc__back, .rv-ed__close, .st__back, .hs__back, .zd__back,
-.rc__slider-head button, .zukan__tab, .zukan__pager button, .zukan__hintbar button {
+.rc__slider-head button, .zukan__tab, .zukan__pager button {
   position: relative;
 }
-.shop-sheet__close::after, .cl__back::after, .ib__back::after, .mp__back::after, .nb__back::after,
-.rc__back::after, .rc__slider-head button::after, .rv-ed__close::after, .rv-zoom__close::after, .st__back::after,
-.hs__back::after, .zukan__close::after, .zukan__tab::after, .zukan__pager button::after, .zukan__hintbar button::after,
-.zd__back::after {
+.rc__slider-head button::after, .zukan__tab::after, .zukan__pager button::after {
   content: '';
   position: absolute;
   inset: var(--hit, -2px); /* 40px → 44px */
 }
-.shop-sheet__close { --hit: -8px; } /* 32px＋枠線 2px（::after は枠線の内側から広がるので、その分も足す） */
 .rc__slider-head button { --hit: -5px; }
-.rv-zoom__close { --hit: -1px; }
-.zukan__close { --hit: -3px; }
 .zukan__tab { --hit: -4px 0 -8px; } /* 36px＋枠線 2px。上は並びの余白 4px で切れるので、上 4・下 8 で合わせて 44（レビュー 2026-11-24） */
-.zukan__hintbar button { --hit: -8px; }
+
+/* 2026-12-03 段 0: 見た目の大きさのまま、押せる範囲だけ 44px 以上に（--hit は上下・左右の広げる量）。
+   測り方: 見える四角か、::before / ::after の四角の大きい方が 44px 以上 */
+.zukan__filter button, .rc__tabs button, .nb__chip, .ib__tabs button, .ib__claim, .rv-ed__switch, .rv-ed__delete,
+.rv-ed__pick, .wm-switch button, .wm-clear__head button, .mp__head button, .explore-sheet__grip, .st__text a {
+  position: relative;
+}
+.zukan__filter button::after, .rc__tabs button::after, .nb__chip::after, .ib__tabs button::after, .ib__claim::after,
+.rv-ed__switch::after, .rv-ed__delete::after, .rv-ed__pick::after, .wm-switch button::after, .wm-clear__head button::after,
+.mp__head button::after, .explore-sheet__grip::after, .st__text a::after {
+  content: '';
+  position: absolute;
+  inset: var(--hit);
+}
+.zukan__filter button { --hit: -2px 0; }
+.rc__tabs button { --hit: -2px 0; }
+.nb__chip { --hit: -6px 0; }
+.ib__tabs button, .ib__claim { --hit: -3px 0; }
+.rv-ed__switch { --hit: -7px -2px; }
+.rv-ed__delete { --hit: -13px -8px; }
+.rv-ed__pick { --hit: -3px 0; }
+.wm-switch button { --hit: -4px 0; }
+.wm-clear__head button { --hit: -6px -4px; }
+.mp__head button { --hit: -9px -4px; }
+.explore-sheet__grip { --hit: -14px 0; }
+.st__text a { --hit: -13px -4px; }
 
 /* 橙のボタンの決まり（2026-11-24 B-28 は B: 色は今の橙のまま、大 52px・小 40px、縁 #8a5a32・影 4px/3px にそろえる）。
    押したときは影の分だけ沈む（押す瞬間は短く、戻りはばね。docs/uiux/2026-11-23-css-craft-research.md） */

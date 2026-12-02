@@ -16,7 +16,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font-family: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  font-family: var(--font);
 }
 .lb__panel {
   position: relative;

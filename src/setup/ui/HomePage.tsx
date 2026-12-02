@@ -14,6 +14,7 @@ import { Icon } from '../../ui/Icon.tsx'
 import { HOME_CLEAR_RADIUS_M } from '../../fog/config.ts'
 import '../../map/ui/map.css'
 import './setup.css'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
 
 type Locate = { status: Exclude<LocationStatus, 'waiting'>; start: Home | null }
 
@@ -77,9 +78,7 @@ export function HomePage() {
     <main className="setup-page setup-home hs">
       <header className="hs__bar">
         {!status.hasProfile && (
-          <button type="button" className="hs__back" aria-label="戻る" onClick={() => navigate('/setup/character')}>
-            <Icon name="back" size={20} />
-          </button>
+          <BackButton className="hs__back" onClick={() => navigate('/setup/character')} />
         )}
         {!status.hasProfile && <span className="hs__step">3 / 3</span>}
       </header>

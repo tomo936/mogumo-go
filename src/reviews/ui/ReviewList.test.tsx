@@ -19,7 +19,7 @@ test('件数と平均、「もっと見る」で次のページ', async () => {
   render(<ReviewList shopId="hp:A" load={load} summary={async () => ({ avg: 4.3, count: 12 })} photos={photos} />)
   expect(await screen.findByText('本文1')).toBeInTheDocument()
   expect(screen.getByText('12件')).toBeInTheDocument()
-  expect(screen.getByText('★ 4.3')).toBeInTheDocument()
+  expect(screen.getByText('4.3')).toBeInTheDocument()
   expect(screen.getByText('名前1')).toBeInTheDocument()
   await userEvent.click(await screen.findByRole('button', { name: '写真を大きく見る' }))
   expect(screen.getByRole('dialog', { name: '写真' })).toBeInTheDocument()

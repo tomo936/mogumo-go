@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import './settings.css'
-import { Icon } from '../../ui/Icon.tsx'
+
 import { APP_VERSION } from '../config.ts'
 import { sound } from '../../sound/infra/sound.ts'
 import { LegalScreen } from '../../legal/ui/LegalScreen.tsx'
@@ -13,6 +13,8 @@ import { sendInquiry } from '../../contact/infra/contactApi.ts'
 import { DeleteAccount } from '../../account/ui/DeleteAccount.tsx'
 import { deleteAccount } from '../../account/infra/deleteAccount.ts'
 import { LinkPrompt } from '../../auth/ui/LinkPrompt.tsx'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 type Props = {
   userId: string
@@ -48,7 +50,7 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
 function LinkRow({ label, sub, onClick, warn }: { label: string; sub?: string; onClick: () => void; warn?: boolean }) {
   return (
     <button type="button" className="st__row st__link" onClick={onClick}>
-      <span className={warn ? 'st__warn' : undefined}>{label}{sub && <small>{sub}</small>}</span><span aria-hidden="true">›</span>
+      <span className={warn ? 'st__warn' : undefined}>{label}{sub && <small>{sub}</small>}</span><KitIcon name="chevronRight" size={16} tone="mono" />
     </button>
   )
 }
@@ -64,9 +66,7 @@ export function Settings(p: Props) {
   return (
     <section className="st" aria-label="設定">
       <header className="st__bar">
-        <button type="button" className="st__back" aria-label="戻る" onClick={p.onClose}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="st__back" onClick={p.onClose} />
         <h2>設定</h2>
       </header>
 
@@ -102,7 +102,7 @@ export function Settings(p: Props) {
 
       <Group title="プライバシー">
         <button type="button" className="st__row st__link" aria-expanded={privacyOpen} onClick={() => setPrivacyOpen((v) => !v)}>
-          <span>位置情報の使い方<small>自宅はこの端末の中だけに保存</small></span><span aria-hidden="true">{privacyOpen ? '⌃' : '›'}</span>
+          <span>位置情報の使い方<small>自宅はこの端末の中だけに保存</small></span><KitIcon name={privacyOpen ? 'chevronUp' : 'chevronRight'} size={16} tone="mono" />
         </button>
         {privacyOpen && (
           <p className="st__text">
@@ -115,7 +115,7 @@ export function Settings(p: Props) {
       <Group title="このアプリについて">
         <LinkRow label="利用規約" onClick={() => setSub('terms')} />
         <button type="button" className="st__row st__link" aria-expanded={creditsOpen} onClick={() => setCreditsOpen((v) => !v)}>
-          <span>出典・クレジット</span><span aria-hidden="true">{creditsOpen ? '⌃' : '›'}</span>
+          <span>出典・クレジット</span><KitIcon name={creditsOpen ? 'chevronUp' : 'chevronRight'} size={16} tone="mono" />
         </button>
         {creditsOpen && (
           <div className="st__text">

@@ -12,21 +12,15 @@
 }
 .shop-sheet__close {
   position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: #eef6ff;
-  color: #4aa8ff;
-  font-size: 20px;
+  top: 4px;
+  right: 8px;
+  z-index: 3;
 }
 .shop-sheet__head {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding-right: 40px;
+  padding-right: 52px;
 }
 .shop-sheet__badge {
   flex: none;
@@ -117,9 +111,9 @@
   gap: 10px;
   padding: 14px 16px;
   border-radius: 22px;
-  background: #3ecf8e;
+  background: var(--accent, #e8782f);
   color: #fff;
-  box-shadow: 0 6px 20px rgba(62, 207, 142, 0.45);
+  box-shadow: 0 6px 20px rgba(232, 120, 47, 0.45);
   opacity: 0;
   animation: checkin-banner-in 0.35s 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) forwards;
 }
@@ -131,7 +125,7 @@
   height: 34px;
   border-radius: 50%;
   background: #fff;
-  color: #3ecf8e;
+  color: var(--accent, #e8782f);
   font-size: 20px;
   font-weight: 900;
 }
@@ -271,7 +265,7 @@
   box-sizing: border-box;
   font-size: 14px;
   font-weight: 900;
-  color: #3ecf8e;
+  color: #e2a80e;
 }
 .bldg-pin__label {
   /* 中の文字（✓・絵）はまっすぐに見せる */
@@ -335,7 +329,7 @@
   flex: 1;
 }
 .bldg-sheet__check {
-  color: #3ecf8e;
+  color: var(--stamp, #b98a2e);
   font-weight: 900;
 }
 .bldg-pin__more {
@@ -411,6 +405,12 @@
   background: transparent;
   position: relative;
 }
+/* つまみ（見た目 64×18）の押せる範囲を上下に広げて 44px に */
+.shop-sheet__grab::before {
+  content: '';
+  position: absolute;
+  inset: -13px -16px;
+}
 .shop-sheet__grab::after {
   content: '';
   position: absolute;
@@ -427,10 +427,7 @@
   padding-top: calc(18px + env(safe-area-inset-top));
 }
 .shop-sheet--full .shop-sheet__close {
-  top: calc(8px + env(safe-area-inset-top));
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  z-index: 2;
+  top: calc(4px + env(safe-area-inset-top));
 }
 .shop-sheet__stage {
   flex: 1;
@@ -470,7 +467,7 @@
 }
 .shop-sheet__count {
   margin-left: 8px;
-  color: #2d8a4a;
+  color: var(--stamp-deep, #8f6a1f);
 }
 .shop-sheet__more {
   margin: 6px 0 0;
@@ -664,43 +661,30 @@
 .shop-sheet__grab::after {
   background: #d8c09a;
 }
-.shop-sheet__close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  width: 32px;
-  height: 32px;
-  border: 2px solid #7a4a26;
-  background: #fff;
-  color: #7a4a26;
-  z-index: 3;
-}
 .shop-sheet__back {
   position: absolute;
-  top: 8px;
-  left: 12px;
+  top: 4px;
+  left: 8px;
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 2px;
-  max-width: 55%;
-  padding: 4px 10px 4px 6px;
-  border: 2px solid #7a4a26;
-  border-radius: 999px;
-  background: #fff;
-  color: #7a4a26;
-  font-size: 12px;
+  gap: 6px;
+  max-width: 62%;
+}
+.shop-sheet__back span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-body, #5a3a1e);
+  font-size: 13px;
   font-weight: 800;
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
 }
 .shop-sheet--full .shop-sheet__back {
-  top: calc(8px + env(safe-area-inset-top));
+  top: calc(4px + env(safe-area-inset-top));
 }
 .shop-sheet__back + .shop-sheet__stage .shop-sheet__head {
-  margin-top: 36px;
+  margin-top: 44px;
 }
 .shop-sheet__head {
   align-items: flex-start;
@@ -756,7 +740,7 @@
   flex: none;
 }
 .shop-facts__near {
-  color: #2f7d5a;
+  color: var(--accent-deep, #c2652a);
 }
 .shop-facts__open {
   max-width: 100%;
@@ -796,24 +780,23 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 12px auto 0;
-  padding: 2px 6px;
+  margin: 4px auto 0;
+  padding: 0 10px;
+  min-height: 44px;
   border: 0;
   background: none;
   font-size: 13px;
   font-weight: 800;
   color: #7a4a26;
 }
-.shop-sheet__more span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+.shop-sheet__more svg {
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 1px;
   border: 2px solid #7a4a26;
   border-radius: 50%;
-  font-size: 11px; /* 10px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
-  line-height: 1;
 }
 .shop-sheet__catch {
   padding: 10px 12px;
@@ -882,7 +865,7 @@
   background: #fff;
 }
 .shop-facts__open.is-open {
-  color: #2f7d5a;
+  color: var(--stamp-deep, #8f6a1f);
 }
 .shop-facts__open.is-closed {
   color: #9c8466;
@@ -1007,7 +990,7 @@
   font-size: 15px;
 }
 .bldg-sheet__check {
-  color: #2f7d5a;
+  color: var(--stamp-deep, #8f6a1f);
 }
 .bldg-sheet__check {
   display: flex;
@@ -1038,8 +1021,8 @@
   font-weight: 700;
 }
 .shop-reviews__stars {
-  color: #ffaa22;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
 }
 .shop-reviews__body {
   width: 100%;
@@ -1114,8 +1097,9 @@
   font-size: 14px;
   font-weight: 800;
 }
-.shop-record__zukan::after {
-  content: ' ›';
+.shop-record__zukan svg {
+  margin-left: 2px;
+  vertical-align: -2px;
 }
 
 /* 手帳に押すスタンプ（2026-11-24 B-18）。押す 34ms 前後で沈み、戻りはばね（調査 docs/uiux/2026-11-23-css-craft-research.md の押し心地の値） */

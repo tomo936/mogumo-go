@@ -34,6 +34,9 @@ import { TownList, type TownListState } from '../../towns/ui/TownList.tsx'
 import { WorldMap } from '../../world/ui/WorldMap.tsx'
 import { PlaceView } from '../../world/ui/PlaceView.tsx'
 import type { Shop } from '../../shops/domain/shop.ts'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
+import { RoundButton } from '../../ui/kit/Buttons.tsx'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; cells: ClearedCell[]; visits: VisitEntry[]; towns: ClearedTown[] }
 
@@ -197,19 +200,16 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
     <section className="rc" aria-label="記録">
       <Scenery />
       <header className="rc__head wm-in" style={{ '--i': 0 } as CSSProperties}>
-        <button type="button" className="rc__back" aria-label="戻る" onClick={onClose}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="rc__back" onClick={onClose} />
         <div className="wm-sign rc__sign">
           <span className="wm-sign__globe"><SignArt /></span>
           <h2>きろく</h2>
         </div>
         <div className="rc__worldrow">
           {range !== null && (
-            <button type="button" className="rc__cal" onClick={() => setCalOpen(true)}>
-              <Icon name="calendar" size={16} />
-              カレンダー
-            </button>
+            <RoundButton className="rc__cal" label="カレンダー" onClick={() => setCalOpen(true)}>
+              <KitIcon name="calendar" size={26} />
+            </RoundButton>
           )}
           <button type="button" className="rc__world" onClick={() => setWorldOpen(true)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>
@@ -297,7 +297,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
                     <span>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
                       {timeLabel(v.at)} ・ {KIND_LABEL[v.kind]}
-                      {mine.has(v.checkinId ?? '') && <i className="rc__stars" aria-label={`自分の星 ${mine.get(v.checkinId ?? '')?.stars}`}>{'★'.repeat(mine.get(v.checkinId ?? '')?.stars ?? 0)}</i>}
+                      {mine.has(v.checkinId ?? '') && <i className="rc__stars" ><StarRow value={mine.get(v.checkinId ?? '')?.stars ?? 0} size={12} /></i>}
                     </span>
                   </div>
                   <span className="rc__kind">{KIND_LABEL[v.kind]}</span>
@@ -399,7 +399,7 @@ function VisitRow({ v, mine }: { v: VisitEntry; mine: ReadonlyMap<string, { star
         <b>{v.name}</b>
         <span>
           {v.day.replaceAll('-', '.')}
-          {r && <i className="rc__stars" aria-label={`自分の星 ${r.stars}`}>{'★'.repeat(r.stars)}</i>}
+          {r && <i className="rc__stars"><StarRow value={r.stars} size={12} /></i>}
         </span>
       </div>
       <span className="rc__kind">{KIND_LABEL[v.kind]}</span>

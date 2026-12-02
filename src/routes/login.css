@@ -5,7 +5,7 @@
   overflow: hidden;
   background: #ffffff var(--login-art) center bottom / cover no-repeat;
   color: #4a3b2c;
-  font-family: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  font-family: var(--font);
 }
 .login__logo {
   position: absolute;

@@ -13,7 +13,7 @@ export type ShareCardInput = {
   photo: 'own' | 'kind' // 主役の絵
 }
 
-export const starLine = (n: number) => '★★★★★'.slice(0, Math.max(0, Math.min(5, n))) + '☆☆☆☆☆'.slice(0, 5 - Math.max(0, Math.min(5, n)))
+export const clampStars = (n: number) => Math.max(0, Math.min(5, Math.round(n)))
 
 // 文を、幅に収まるように行に分ける（日本語は 1 字ずつ折る）。行が maxLines を超えたら最後の行を「…」で終える
 export function wrapLines(text: string, maxWidth: number, maxLines: number, measure: (s: string) => number): string[] {

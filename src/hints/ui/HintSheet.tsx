@@ -7,6 +7,7 @@ import type { DailyHint } from '../domain/hint.ts'
 import { kindFromGenre } from '../domain/sheetText.ts'
 import { Icon } from '../../ui/Icon.tsx'
 import './hints.css'
+import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 
 const FOOD = import.meta.glob<string>('../../assets/badges/food/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>
 const foodUrl = (kind: string) => FOOD[`../../assets/badges/food/${kind}.webp`]
@@ -20,9 +21,7 @@ export function HintSheet({ hint, distanceM, direction = null, onClose }: Props)
   const budget = hint.isMystery ? null : budgetLabel(hint.budget)
   return (
     <section className={`shop-sheet hint-one${hint.isMystery ? ' hint-one--mystery' : ''}`} aria-label="気配">
-      <button type="button" className="shop-sheet__close" aria-label="閉じる" onClick={onClose}>
-        <Icon name="close" size={16} />
-      </button>
+      <CloseButton className="shop-sheet__close" onClick={onClose} />
       <div className="hint-one__top">
         <span className="hint-card__window hint-one__window" aria-hidden="true">
           {food && <img src={food} alt="" />}

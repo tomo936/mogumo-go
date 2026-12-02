@@ -19,6 +19,8 @@ import type { Review } from '../../reviews/domain/review.ts'
 import { hintLines } from '../../hints/domain/hint.ts'
 import { Icon } from '../../ui/Icon.tsx'
 import type { DailyHint } from '../../hints/domain/hint.ts'
+import { BackButton, CloseButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 
 export type CheckinError = 'too_far' | 'network' | 'not_found' | 'no_profile' | 'already_today'
 
@@ -259,14 +261,12 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
         aria-label={expanded ? '小さくする' : 'シートを広げる'}
         onClick={() => settle(expanded ? 'small' : 'full')}
       />
-      <button type="button" className="shop-sheet__close" aria-label="閉じる" onClick={onClose}>
-        <Icon name="close" size={16} />
-      </button>
+      <CloseButton className="shop-sheet__close" onClick={onClose} />
       {onBack && (
-        <button type="button" className="shop-sheet__back" onClick={onBack}>
-          <Icon name="back" size={14} />
-          {backLabel ?? 'このビル'}
-        </button>
+        <div className="shop-sheet__back">
+          <BackButton label={`${backLabel ?? 'このビル'}へ戻る`} onClick={onBack} />
+          <span>{backLabel ?? 'このビル'}</span>
+        </div>
       )}
       <div className="shop-sheet__stage">
         {progress < 0.5 && (
@@ -337,6 +337,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
                     {onZukan && (
                       <button type="button" className="shop-record__zukan" onClick={onZukan}>
                         図鑑のカードを見る
+                        <KitIcon name="chevronRight" size={14} tone="mono" />
                       </button>
                     )}
                   </>
@@ -350,7 +351,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             {reviews && !masked && (
               <div className="shop-reviews">
                 <p className="shop-record__title">
-                  {reviews.summary ? `みんなの感想 ★${reviews.summary.avg.toFixed(1)}（${reviews.summary.count}件）` : 'みんなの感想'}
+                  {reviews.summary ? `みんなの感想 星${reviews.summary.avg.toFixed(1)}（${reviews.summary.count}件）` : 'みんなの感想'}
                 </p>
                 {reviews.latest.length === 0 ? (
                   <p className="shop-record__next">まだ感想がありません</p>
@@ -359,7 +360,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
                     {reviews.latest.map((r) => (
                       <li key={r.id}>
                         <span className="shop-reviews__name">{r.nickname ?? 'だれか'}</span>
-                        <span className="shop-reviews__stars" aria-label={`星 ${r.stars}`}>{'★'.repeat(r.stars)}</span>
+                        <span className="shop-reviews__stars"><StarRow value={r.stars} size={12} /></span>
                         {r.body && <span className="shop-reviews__body">{r.body}</span>}
                       </li>
                     ))}
@@ -393,7 +394,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
         {locateButton}
         {!expanded && progress === 0 && (
           <button type="button" className="shop-sheet__more" onClick={() => settle('full')}>
-            <span aria-hidden="true">︿</span>くわしく見る
+            <KitIcon name="chevronUp" size={18} tone="mono" />くわしく見る
           </button>
         )}
       </div>

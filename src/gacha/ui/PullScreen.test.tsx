@@ -21,7 +21,7 @@ test('1 体: 押すと演出を飛ばして名前と NEW!、とじるで終わ�
 test('ダブりは なかよし度 の文', async () => {
   render(<PullScreen draws={[d(1, 5, 4, false, 2)]} onDone={() => {}} />)
   await userEvent.click(screen.getByRole('dialog'))
-  expect(await screen.findByText(/なかよし度 ♥\+1/)).toBeInTheDocument()
+  expect(await screen.findByText(/なかよし度\s*\+1/)).toBeInTheDocument()
   expect(screen.queryByText('NEW!')).toBeNull()
 })
 

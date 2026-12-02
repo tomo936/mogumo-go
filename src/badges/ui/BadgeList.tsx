@@ -127,7 +127,7 @@ function BadgeDetail({ series, state, hasHome, onClose }: { series: BadgeSeries;
           <div className="bd-sheet__steps" aria-label="段">
             {series.steps.map((s) => (
               <div key={s.def.id} className={s === state ? 'is-face' : ''}>
-                <BadgeMedal state={s} size={52} />
+                <BadgeMedal state={s} size={52} caption={false} />
                 <small>{s.def.need !== null ? `${s.def.need}${s.def.unit}` : ''}</small>
                 <small className="bd-sheet__stepdate">{s.earnedAt !== null ? shortDate(s.earnedAt) : '—'}</small>
               </div>

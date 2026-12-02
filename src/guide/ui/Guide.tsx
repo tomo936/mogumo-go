@@ -9,6 +9,7 @@ import type { PokoHandle } from '../infra/poko.ts'
 import pokoStill from '../../assets/guide/poko.webp'
 import { sound } from '../../sound/infra/sound.ts'
 import { debugOn } from '../../map/ui/debugOverlay.ts'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 type Props = {
   onClose: () => void
@@ -114,7 +115,7 @@ export function Guide({ onClose, active = true }: Props) {
       <div className="guide__box" aria-live="polite">
         <div className="guide__name">ポコタン</div>
         <p className="guide__say">{text.slice(0, shown)}</p>
-        {done && <div className="guide__next" aria-hidden="true">▼</div>}
+        {done && <div className="guide__next" aria-hidden="true"><KitIcon name="chevronDown" size={18} tone="mono" /></div>}
         {debugOn(window.location.search) && <div className="guide__debug">{`poko: ${stage}${still ? ' (still)' : ''}`}</div>}
       </div>
     </div>

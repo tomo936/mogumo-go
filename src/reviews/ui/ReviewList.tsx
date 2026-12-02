@@ -4,7 +4,8 @@ import { AuthContext, isGuest } from '../../auth/AuthContext.ts'
 import './reviews.css'
 import type { Review } from '../domain/review.ts'
 import { loadOthers, loadSummary, photoUrls, reportReview } from '../infra/reviewsApi.ts'
-import { starText } from '../../zukan/ui/cardArt.ts'
+import { CloseButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 
 type Props = {
   shopId: string
@@ -14,7 +15,7 @@ type Props = {
   photos?: typeof photoUrls
 }
 
-const AV_COLORS = ['#e8782f', '#7fb8e6', '#8cc56b', '#c79be0', '#f2a93b']
+const AV_COLORS = ['#e8782f', '#7fb8e6', '#d98a4e', '#c79be0', '#f2a93b']
 const avColor = (userId: string) => AV_COLORS[[...userId].reduce((s, c) => s + c.charCodeAt(0), 0) % AV_COLORS.length]
 
 function Item({ r, url, onZoom, report, canReport }: { r: Review; url: string | undefined; onZoom: (u: string) => void; report: typeof reportReview; canReport: boolean }) {
@@ -37,7 +38,7 @@ function Item({ r, url, onZoom, report, canReport }: { r: Review; url: string | 
       <div className="rv-item__body">
         <div className="rv-item__name">
           {name}
-          <span aria-label={`星 ${r.stars}`}>{starText(r.stars)}</span>
+          <StarRow value={r.stars} size={14} />
         </div>
         {r.body && <p>{r.body}</p>}
         {r.photoPath && url && (
@@ -109,7 +110,12 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
       <h3 className="zd-box__title">
         みんなの感想
         {sum && <small>{`${sum.count}件`}</small>}
-        {sum && <span className="zd-box__avg">{`★ ${sum.avg.toFixed(1)}`}</span>}
+        {sum && (
+          <span className="zd-box__avg">
+            <KitIcon name="star" size={16} />
+            {sum.avg.toFixed(1)}
+          </span>
+        )}
       </h3>
       {state === 'loading' && items.length === 0 && <p className="zd-box__note">読み込んでいます…</p>}
       {state === 'error' && items.length === 0 && <p className="zd-box__note">感想を読み込めませんでした</p>}
@@ -129,9 +135,7 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
       {zoom && (
         <div className="rv-zoom" role="dialog" aria-label="写真">
           <img src={zoom} alt="" />
-          <button type="button" className="rv-zoom__close" aria-label="写真を閉じる" onClick={() => setZoom(null)}>
-            ✕
-          </button>
+          <CloseButton className="rv-zoom__close" label="写真を閉じる" onClick={() => setZoom(null)} />
         </div>
       )}
     </div>

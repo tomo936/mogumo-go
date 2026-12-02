@@ -56,7 +56,7 @@ test('最近とった実績を新しい順に3つ、すべて見るで onOpenBad
   const p = show()
   await screen.findByText('420')
   expect(screen.getByRole('img', { name: 'はじめての寿司' })).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'すべて見る ›' }))
+  await userEvent.click(screen.getByRole('button', { name: 'すべて見る' }))
   expect(p.onOpenBadges).toHaveBeenCalled()
 })
 

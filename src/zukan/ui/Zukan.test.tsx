@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import type { ZukanShop } from '../domain/zukan.ts'
@@ -59,7 +59,7 @@ test('行ったお店を押すと詳細が開き、地図で見るで onLocate �
   await userEvent.click(await screen.findByRole('button', { name: '麺屋A 2回行った' }))
   const d = screen.getByRole('region', { name: '図鑑カード詳細' })
   expect(d).toHaveTextContent('No.001')
-  expect(screen.getByLabelText('訪問済み 2026.11.08')).toBeInTheDocument()
+  expect(within(d).getByRole('img', { name: '2回 訪問' })).toBeInTheDocument() // 訪問のしおり
   expect(d).toHaveTextContent('2回行った')
   expect(d).toHaveTextContent('はじめて')
   expect(d).toHaveTextContent('この前')
@@ -226,15 +226,15 @@ test('カードの No. は図鑑全体の通し番号（「すべて」で同じ
 })
 
 // ---- 図鑑 v3 の一覧（2026-11-30） ----
-test('v3: 行ったカードは回数の札（1 回は「訪問済み (1回)」）と自分の感想の星（いちばん新しいもの）', async () => {
+test('v3: 行ったカードは訪問のしおり（回数つき）と自分の感想の星（いちばん新しいもの）', async () => {
   const one: ZukanShop = { ...visited, id: 'hp:D', name: '麺屋D', visits: { count: 1, firstDay: '2026-11-03', lastDay: '2026-11-03' } }
   mine.mockResolvedValueOnce([{ shopId: 'hp:A', stars: 4 }, { shopId: 'hp:A', stars: 2 }])
   load.mockResolvedValueOnce([visited, one])
   render(<Zukan onLocate={() => {}} onClose={() => {}} />)
   const a = await screen.findByRole('button', { name: '麺屋A 2回行った' })
-  expect(a).toHaveTextContent('2回訪問')
+  expect(within(a).getByRole('img', { name: '2回 訪問' })).toBeInTheDocument()
   expect(await screen.findByRole('img', { name: 'わたしの感想 星4' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: '麺屋D 1回行った' })).toHaveTextContent('訪問済み (1回)')
+  expect(within(screen.getByRole('button', { name: '麺屋D 1回行った' })).getByRole('img', { name: '1回 訪問' })).toBeInTheDocument()
   expect(screen.queryByRole('img', { name: /わたしの感想 星2/ })).not.toBeInTheDocument()
 })
 

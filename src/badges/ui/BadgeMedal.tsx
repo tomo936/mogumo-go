@@ -47,7 +47,10 @@ const EDGE = scallop(R, 2.2, 22)
 const RAYS = rays(R, 20)
 const star = (x: number) => `M${x} 131l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z`
 
-export function BadgeMedal({ state, size = 72 }: { state: BadgeState; size?: number }) {
+// 絵の中のリボンの字は、メダルが小さいと 5〜7px になって読めない。小さいメダルは名前を絵の下に 11px 以上の字で出す（2026-12-03）
+const INSIDE_LABEL_MIN = 140
+
+export function BadgeMedal({ state, size = 72, caption }: { state: BadgeState; size?: number; caption?: boolean }) {
   const uid = useId().replace(/:/g, '')
   const { def } = state
   const earned = state.earnedAt !== null
@@ -58,7 +61,9 @@ export function BadgeMedal({ state, size = 72 }: { state: BadgeState; size?: num
   const id = (s: string) => `${uid}${s}`
   const rim = look.rim.map((c, i) => <stop key={i} offset={i / (look.rim.length - 1)} stopColor={c} />)
   const stars = Array.from({ length: def.stars }, (_, i) => CX + (i - (def.stars - 1) / 2) * 15)
-  return (
+  const inside = size >= INSIDE_LABEL_MIN
+  const showCaption = caption ?? !inside
+  const svg = (
     <svg width={size} height={(size * 170) / 160} viewBox="0 0 160 170" role="img" aria-label={`${label}${earned ? '' : '（まだ）'}`}>
       <defs>
         <linearGradient id={id('r')} x1="0" y1="0" x2="1" y2="1">{rim}</linearGradient>
@@ -116,17 +121,19 @@ export function BadgeMedal({ state, size = 72 }: { state: BadgeState; size?: num
           <path d="M154 112h-22l4 9-4 9h22z" fill={look.rib[1]} />
           <rect x="20" y="106" width="120" height="22" rx="3" fill={`url(#${id('rb')})`} />
           <rect x="20" y="106" width="120" height="5" rx="2" fill="#fff" opacity=".25" />
-          <text
-            x={CX}
-            y="122"
-            textAnchor="middle"
-            fontSize="12"
-            fontWeight="900"
-            fill="#fff"
-            {...(label.length > 9 ? { textLength: 112, lengthAdjust: 'spacingAndGlyphs' } : {})}
-          >
-            {label}
-          </text>
+          {inside && (
+            <text
+              x={CX}
+              y="122"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="900"
+              fill="#fff"
+              {...(label.length > 9 ? { textLength: 112, lengthAdjust: 'spacingAndGlyphs' } : {})}
+            >
+              {label}
+            </text>
+          )}
         </g>
         {stars.map((x) => (
           <path key={x} d={star(x)} fill="#ffcc33" stroke="#7a4a1c" strokeWidth="1.1" strokeLinejoin="round" />
@@ -140,5 +147,12 @@ export function BadgeMedal({ state, size = 72 }: { state: BadgeState; size?: num
         )}
       </g>
     </svg>
+  )
+  if (!showCaption) return svg
+  return (
+    <span className="bd-medal" style={{ width: size }}>
+      {svg}
+      <span className="bd-medal__label">{label}</span>
+    </span>
   )
 }

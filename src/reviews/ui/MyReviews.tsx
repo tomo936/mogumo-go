@@ -6,7 +6,7 @@ import { myReviewsByVisit, targetCheckin } from '../domain/review.ts'
 import type { Review, VisitRef } from '../domain/review.ts'
 import { loadMine, photoUrls } from '../infra/reviewsApi.ts'
 import { ReviewEditor } from './ReviewEditor.tsx'
-import { starText } from '../../zukan/ui/cardArt.ts'
+import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 
 type Props = { shopId: string; shopName: string; load?: typeof loadMine; photos?: typeof photoUrls }
 
@@ -15,8 +15,8 @@ function MyReview({ r, url, visitDay, onEdit }: { r: Review; url: string | undef
   return (
     <div className="rv-mine">
       <div className="rv-mine__row">
-        <span className="rv-mine__stars" aria-label={`星 ${r.stars}`}>{starText(r.stars)}</span>
-        {!r.isPublic && <span className="rv-mine__private">🔒 自分だけ</span>}
+        <span className="rv-mine__stars"><StarRow value={r.stars} size={16} /></span>
+        {!r.isPublic && <span className="rv-mine__private"><KitIcon name="lock" size={14} />自分だけ</span>}
         <span className="rv-mine__day">{visitDay.replaceAll('-', '.')}</span>
       </div>
       <button type="button" className="rv-mine__edit" aria-label={`${visitDay.replaceAll('-', '.')} の感想を編集`} onClick={onEdit}>
@@ -74,7 +74,7 @@ export function MyReviews({ shopId, shopName, load = loadMine, photos = photoUrl
             いちばん新しい訪問がもう書いてあるときは、灰色で押せなくして下に理由を出す（感想は訪問 1 回に 1 つ。2026-11-16 オーナー） */}
         {target && (
           <button type="button" className="rv-write" aria-label="書く" disabled={!!target.existing} onClick={writeLatest}>
-            <span aria-hidden="true">＋</span>書く
+            <KitIcon name="pencil" size={16} tone="mono" />書く
           </button>
         )}
       </h3>

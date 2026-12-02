@@ -3,9 +3,9 @@ import './checkin.css'
 import '../../hints/ui/hints.css'
 import { PIN_ICON } from '../../shops/infra/pinIcons.ts'
 import mysteryPin from '../../assets/pins/mystery.png'
-import { Icon } from '../../ui/Icon.tsx'
 import { DoneMark } from '../../ui/DoneMark.tsx'
 import type { Shop } from '../../shops/domain/shop.ts'
+import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 
 type Props = {
   shops: Shop[]
@@ -25,9 +25,7 @@ export function BuildingSheet({ shops, checkedIds, maskedIds, hintIds, title, on
   const done = shops.filter((s) => checkedIds.has(s.id)).length
   return (
     <section className="shop-sheet" aria-label="ビルのお店">
-      <button type="button" className="shop-sheet__close" aria-label="閉じる" onClick={onClose}>
-        <Icon name="close" size={16} />
-      </button>
+      <CloseButton className="shop-sheet__close" onClick={onClose} />
       <div className="bldg-sheet__head">
         <h2 className="shop-sheet__name">{title ?? 'このビルのお店'}</h2>
         <span className="bldg-sheet__done">{`済み ${done}/${shops.length}`}</span>

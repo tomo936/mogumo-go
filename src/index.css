@@ -1,7 +1,10 @@
-/* 仮の最低限のスタイル（白基調）。世界観の本格的な見た目は後のステップで作る */
+/* 全画面の土台。色・字体・形などの決まりは src/ui/tokens.css（2026-11-23 B-18「旅の手帳」） */
+@import './ui/tokens.css';
+
 :root {
-  font-family: system-ui, -apple-system, 'Hiragino Sans', sans-serif;
-  color: #1f2a37;
+  font-family: var(--font); /* 全画面を丸ゴシックに（前は図鑑・感想などだけ。ほかは端末の標準字体だった） */
+  font-weight: var(--fw-body);
+  color: var(--ink-body);
   background: #ffffff;
 }
 
@@ -36,4 +39,26 @@ button {
   border-radius: 999px;
   background: #4aa8ff;
   color: #ffffff;
+}
+
+/* 文章の折り返し（2026-12-03 段 0）: 語の途中で切らない（auto-phrase）・1 字だけ残さない（pretty）。数字は幅をそろえる */
+body {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* リンク（ブラウザ既定の青をやめる）。橙の濃い色・細い点線の下線。押す所の高さは、並べる側（設定の出典は 1 行 44px）で決める */
+a {
+  color: var(--accent-deep);
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+a:active {
+  color: var(--accent-shade);
 }

@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
-import { starLine, visitText, wrapLines } from './shareCard.ts'
+import { clampStars, visitText, wrapLines } from './shareCard.ts'
 
 const m = (s: string) => s.length * 10 // 1 字 10px
 
-test('星は 5 つで、塗りと白抜き', () => {
-  expect(starLine(3)).toBe('★★★☆☆')
-  expect(starLine(0)).toBe('☆☆☆☆☆')
-  expect(starLine(9)).toBe('★★★★★')
+test('星の数は 0〜5 に収める', () => {
+  expect(clampStars(3)).toBe(3)
+  expect(clampStars(0)).toBe(0)
+  expect(clampStars(9)).toBe(5)
 })
 
 test('幅で折り、行が多いときは最後を「…」で終える', () => {

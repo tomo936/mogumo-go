@@ -194,10 +194,10 @@ test('onLocate が無ければ「地図で見る」は出ない', () => {
   expect(screen.queryByRole('button', { name: '地図で見る' })).not.toBeInTheDocument()
 })
 
-test('ビルから開いたときは左上に「‹ ビル名」、押すと onBack', async () => {
+test('ビルから開いたときは左上に戻るボタンとビル名、押すと onBack', async () => {
   const onBack = vi.fn()
   setup({ backLabel: '経堂コルティ', onBack })
-  await userEvent.click(screen.getByRole('button', { name: '経堂コルティ' }))
+  await userEvent.click(screen.getByRole('button', { name: '経堂コルティへ戻る' }))
   expect(onBack).toHaveBeenCalled()
 })
 
@@ -245,7 +245,7 @@ const rv = (id: string, nickname: string, stars: number, body: string | null) =>
 test('全画面: みんなの感想の件数・平均と新しい 2 件', async () => {
   setup({ reviews: { summary: { avg: 4.3, count: 12 }, latest: [rv('1', 'ぽこ', 5, 'スープ最高'), rv('2', 'もぐ太郎', 4, null)] } })
   await expand()
-  expect(screen.getByText('みんなの感想 ★4.3（12件）')).toBeInTheDocument()
+  expect(screen.getByText('みんなの感想 星4.3（12件）')).toBeInTheDocument()
   expect(screen.getByText('ぽこ')).toBeInTheDocument()
   expect(screen.getByText('スープ最高')).toBeInTheDocument()
   expect(screen.getByText('もぐ太郎')).toBeInTheDocument()

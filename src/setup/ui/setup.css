@@ -17,7 +17,7 @@
 .setup-note {
   margin: 0;
   font-size: 14px;
-  color: #5b6b62;
+  color: var(--ink-soft, #8a6a48);
 }
 
 .setup-error {
@@ -37,7 +37,7 @@
   font: inherit;
   font-size: 18px;
   padding: 12px 14px;
-  border: 2px solid #cfe5c2;
+  border: 2px solid var(--paper-line, #e3cfaa);
   border-radius: 14px;
 }
 
@@ -64,10 +64,6 @@
 
 .setup-back {
   align-self: flex-start;
-  padding: 6px 14px;
-  font-size: 14px;
-  background: #eef6e8;
-  color: #2f4a3a;
 }
 
 .setup-cards {
@@ -84,8 +80,8 @@
   padding: 12px;
   border: 3px solid transparent;
   border-radius: 20px;
-  background: #f6faf2;
-  color: #2f4a3a;
+  background: var(--paper-card, #fffdf7);
+  color: var(--ink-body, #5a3a1e);
 }
 
 .setup-card[aria-pressed='true'] {
@@ -108,7 +104,7 @@
   min-height: 320px;
   border-radius: 20px;
   overflow: hidden;
-  background: #e4f4d8;
+  background: var(--accent-wash, #ffe9cf);
 }
 
 .home-picker,
@@ -155,18 +151,6 @@
   align-items: center;
   justify-content: space-between;
   min-height: 40px;
-}
-.hs__back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  background: #fffdf7;
-  box-shadow: 0 2px 6px rgba(90, 60, 30, 0.18);
-  color: #6b4a2b;
 }
 .hs__step {
   margin-left: auto;

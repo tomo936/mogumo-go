@@ -8,12 +8,14 @@ import { KIND_LABEL } from '../../shops/domain/kindLabel.ts'
 import { MyReviews } from '../../reviews/ui/MyReviews.tsx'
 import { ReviewList } from '../../reviews/ui/ReviewList.tsx'
 import { cardUrl, kindIcon } from './cardArt.ts'
-import { Icon } from '../../ui/Icon.tsx'
+
 import { useEffect, useState } from 'react'
 import { zukanShareText } from '../../share/domain/shareText.ts'
 import { shareOut, shareImage } from '../../share/infra/share.ts'
 import { drawShareCard } from '../../share/infra/shareCard.ts'
 import { loadMine, photoUrls } from '../../reviews/infra/reviewsApi.ts'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { VisitRibbon } from '../../ui/kit/Status.tsx'
 
 // 段の呼び名は 銅（1〜2 回）・銀（3〜9 回）・金（10 回〜）。2026-11-12 オーナー「金銀銅」
 const TIER_CHIP = { normal: '銅の枠', silver: '銀の枠', gold: '金の枠' } as const
@@ -70,9 +72,7 @@ export function ZukanDetail({ shop, no, onBack, onLocate }: Props) {
   return (
     <section className="zd" aria-label="図鑑カード詳細">
       <header className="zd__bar">
-        <button type="button" className="zd__back" aria-label="戻る" onClick={onBack}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="zd__back" onClick={onBack} />
         {no && <span>{no}</span>}
       </header>
 
@@ -92,9 +92,8 @@ export function ZukanDetail({ shop, no, onBack, onLocate }: Props) {
         </div>
         {shop.catch && <p className="zd__catch">{shop.catch}</p>}
         {v && (
-          <div className="zd__stamp" aria-label={`訪問済み ${dotted(v.lastDay)}`}>
-            <b>訪問済み</b>
-            <span>{dotted(v.lastDay)}</span>
+          <div className="zd__ribbon">
+            <VisitRibbon count={v.count} tier={tier === 'normal' ? 'bronze' : tier} />
           </div>
         )}
       </div>

@@ -4,6 +4,7 @@ import './checkin.css'
 import { startConfetti } from './confetti.ts'
 import { checkinCues } from '../../sound/domain/sfx.ts'
 import { sound } from '../../sound/infra/sound.ts'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 export const EFFECT_MS = 3000
 
@@ -49,7 +50,9 @@ export function CheckinEffect({ coins, exp = 0, levelUp = null, reveal = null, o
       {!reduced && <canvas ref={canvasRef} className="checkin-effect__confetti" data-testid="checkin-confetti" />}
       <Stamp reduced={reduced} />
       <div className="checkin-effect__banner" role="status">
-        <span className="checkin-effect__check" aria-hidden="true">✓</span>
+        <span className="checkin-effect__check" aria-hidden="true">
+          <KitIcon name="check" size={30} />
+        </span>
         <span className="checkin-effect__title">
           チェックイン完了
           {reveal && <span className="checkin-effect__reveal">{`『${reveal}』だった！`}</span>}
@@ -94,8 +97,8 @@ function Stamp({ reduced }: { reduced: boolean }) {
             <text fontSize="17" letterSpacing="3"><textPath href="#stamp-top" startOffset="50%">MOGUMO GO</textPath></text>
             <text x="100" y="118" fontSize="34" letterSpacing="4">訪問</text>
             <text x="100" y="150" fontSize="15" letterSpacing="1">{day}</text>
-            <text x="38" y="110" fontSize="16">★</text>
-            <text x="162" y="110" fontSize="16">★</text>
+            <path transform="translate(30 98) scale(0.85)" d="M12 3.4l2.5 5.2 5.6.8-4.1 3.9 1 5.6L12 16.2l-5 2.7 1-5.6-4.1-3.9 5.6-.8z" />
+            <path transform="translate(154 98) scale(0.85)" d="M12 3.4l2.5 5.2 5.6.8-4.1 3.9 1 5.6L12 16.2l-5 2.7 1-5.6-4.1-3.9 5.6-.8z" />
           </g>
         </g>
       </svg>

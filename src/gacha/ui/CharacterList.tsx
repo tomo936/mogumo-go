@@ -6,10 +6,12 @@ import { CHARACTERS } from '../domain/characters.ts'
 import type { Rarity } from '../domain/characters.ts'
 import { FRIENDSHIP_MAX, friendshipHearts } from '../domain/gacha.ts'
 import { standArtUrl } from '../infra/gachaApi.ts'
-import { Icon } from '../../ui/Icon.tsx'
+
 import { Stars } from './GachaScreen.tsx'
 import { AvatarViewer } from './AvatarViewer.tsx'
 import pedestalUrl from '../../assets/gacha/ui/03-stage.webp'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 type Props = {
   owned: ReadonlyMap<number, number> // 持っているガチャのキャラ → ダブった数
@@ -45,9 +47,7 @@ export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
   return (
     <section className="cl" aria-label="キャラ">
       <header className="cl__bar">
-        <button type="button" className="cl__back" aria-label="戻る" onClick={onClose}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="cl__back" onClick={onClose} />
         <h1>キャラ</h1>
         <span className="cl__count">{`${count} / ${CHARACTERS.length}`}</span>
       </header>
@@ -67,8 +67,8 @@ export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
             <b className="cl__name">{c.name}</b>
             {hearts !== null && (
               <span className="cl__hearts" aria-label={`なかよし度 ${hearts}`}>
-                {'♥'.repeat(hearts)}
-                <span className="cl__hearts-off">{'♥'.repeat(FRIENDSHIP_MAX - hearts)}</span>
+                {Array.from({ length: hearts }, (_, i) => <KitIcon key={i} name="heart" size={14} />)}
+                <span className="cl__hearts-off">{Array.from({ length: FRIENDSHIP_MAX - hearts }, (_, i) => <KitIcon key={i} name="heart" size={14} tone="mono" />)}</span>
               </span>
             )}
           </div>
@@ -85,8 +85,8 @@ export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
 
       <div className="cl__tabs" role="tablist">
         {(['all', 5, 4, 3] as Filter[]).map((f) => (
-          <button key={f} type="button" role="tab" aria-selected={filter === f} className={filter === f ? 'is-on' : ''} onClick={() => setFilter(f)}>
-            {f === 'all' ? '全部' : `★${f}`}
+          <button key={f} type="button" role="tab" aria-label={f === 'all' ? undefined : `星${f}`} aria-selected={filter === f} className={filter === f ? 'is-on' : ''} onClick={() => setFilter(f)}>
+            {f === 'all' ? '全部' : (<><KitIcon name="star" size={14} />{f}</>)}
           </button>
         ))}
       </div>
@@ -110,7 +110,12 @@ export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
               >
                 <img src={standArtUrl(x.id)} alt="" />
                 {x.id === using && <span className="cl__using">使用中</span>}
-                {x.rarity && <span className={`cl__r cl__r--${x.rarity}`}>{`★${x.rarity}`}</span>}
+                {x.rarity && (
+                  <span className={`cl__r cl__r--${x.rarity}`} aria-label={`星${x.rarity}`}>
+                    <KitIcon name="star" size={12} />
+                    {x.rarity}
+                  </span>
+                )}
               </button>
             </li>
           )

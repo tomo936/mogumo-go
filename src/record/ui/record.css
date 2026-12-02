@@ -17,19 +17,6 @@
   --wm-shadow: 0 3px 8px rgba(120, 80, 30, 0.2);
   -webkit-tap-highlight-color: transparent;
 }
-.rc__back {
-  padding: 0; /* 共通の button の余白でアイコンが潰れる（iPhone） */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: #fffdf7;
-  box-shadow: 0 2px 6px rgba(90, 60, 30, 0.18);
-  color: #6b4a2b;
-}
 .rc__note {
   margin: 16px 0;
   text-align: center;
@@ -98,7 +85,7 @@
 .rc__slider input[type='range'] {
   width: 100%;
   margin: 8px 0 2px;
-  accent-color: #6cbf93;
+  accent-color: var(--accent, #e8782f);
 }
 .rc__slider-ends {
   display: flex;
@@ -392,8 +379,8 @@
 .rc__stars {
   margin-left: 8px;
   font-style: normal;
-  color: #946300; /* 地 #fffdf7 との明るさの差 5.1 */
-  letter-spacing: 1px;
+  display: inline-flex;
+  vertical-align: middle;
 }
 
 /* 食べ歩きプロフィール（2026-11-24）。図鑑の進み具合の札と同じ地・縁 */
@@ -698,17 +685,18 @@
 
 /* 看板・カレンダー・ワールドマップ */
 .rc__head { display: flex; align-items: center; gap: 4px; height: 58px; margin-bottom: 6px; }
-.rc .rc__back { flex: none; width: 30px; height: 30px; border: 2px solid rgba(255, 255, 255, 0.9); background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink); }
 .rc .rc__sign { flex: 0 0 118px; height: 42px; padding: 0 6px 0 40px; margin: 6px 0 0 4px; }
 .rc .rc__sign .wm-sign__globe { width: 44px; height: 44px; margin-top: -22px; left: -8px; }
 .rc .rc__sign h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--wm-ink); text-shadow: 0 1px 0 rgba(255, 236, 200, 0.7), 0 0 4px rgba(255, 236, 200, 0.6); white-space: nowrap; }
 .rc__worldrow { display: flex; flex: 1; justify-content: flex-end; gap: 5px; min-width: 0; }
-.rc .rc__cal, .rc .rc__world {
+.rc .rc__world {
   display: flex; align-items: center; justify-content: center; gap: 2px; height: 42px; margin-top: 6px; padding: 0 6px; box-sizing: border-box; flex: 0 0 auto; /* 2026-12-02 オーナー: 看板「きろく」と同じ高さ（42px・上 6px）にそろえる */
   border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper); color: var(--wm-ink);
   font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: var(--wm-shadow);
 }
-.rc .rc__cal svg, .rc .rc__world svg { flex: none; }
+.rc .rc__world svg { flex: none; }
+/* カレンダーは絵だけの丸いボタン（kit の RoundButton。決め 2026-12-03）。看板と同じ高さに寄せる */
+.rc .rc__cal { flex: none; margin-top: 4px; }
 
 /* きろく｜じっせき（橙の札が 220ms で横にすべる） */
 .rc__tabs { position: relative; display: flex; height: 44px; margin: 0 0 10px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper-2); box-shadow: var(--wm-shadow); box-sizing: border-box; }
@@ -725,9 +713,9 @@
 .rc__slider-mid b { display: inline-flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 800; color: var(--wm-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rc__slider-mid b svg { color: var(--wm-ink); }
 .rc__slider-mid .rc__count { margin-left: 12px; padding-left: 12px; border-left: 1.5px solid var(--wm-line); }
-.rc__slider input[type='range'] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 6px 0 0; background: none; accent-color: initial; }
-.rc__slider input[type='range']::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #7fcf9d var(--pct, 100%), #eadfc6 var(--pct, 100%)); }
-.rc__slider input[type='range']::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #7fcf9d var(--pct, 100%), #eadfc6 var(--pct, 100%)); }
+.rc__slider input[type='range'] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: -5px 0 -11px; background: none; accent-color: initial; } /* 押せる高さ 44px（棒は 10px のまま、真ん中） */
+.rc__slider input[type='range']::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--accent, #e8782f) var(--pct, 100%), #eadfc6 var(--pct, 100%)); }
+.rc__slider input[type='range']::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--accent, #e8782f) var(--pct, 100%), #eadfc6 var(--pct, 100%)); }
 .rc__slider input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border: 2px solid #e6dcc4; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(90, 60, 30, 0.3); }
 .rc__slider input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 2px solid #e6dcc4; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(90, 60, 30, 0.3); }
 .rc__slider-ends { display: flex; justify-content: space-between; padding: 0 2px; font-size: 12px; font-weight: 700; color: var(--wm-ink-soft); }

@@ -22,19 +22,6 @@
   font-weight: 800;
   color: #6b4a2b;
 }
-.st__back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fffdf7;
-  box-shadow: 0 2px 6px rgba(90, 60, 30, 0.18);
-  color: #6b4a2b;
-}
 .st__group h3 {
   display: flex;
   align-items: center;
@@ -110,7 +97,7 @@
   width: 120px;
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #6cbf93 60%, #e2d6c0 60%);
+  background: linear-gradient(90deg, var(--accent, #e8782f) 60%, #e2d6c0 60%);
 }
 .st__switch {
   position: relative;
@@ -122,6 +109,12 @@
   border-radius: 13px;
   background: #d8ccb6;
   transition: background 0.15s;
+}
+/* 押せる高さは 44px（見た目は 26px のまま） */
+.st__switch::before {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
 }
 .st__switch::after {
   content: '';
@@ -136,7 +129,7 @@
   transition: left 0.15s;
 }
 .st__switch.is-on {
-  background: #6cbf93;
+  background: var(--accent, #e8782f);
 }
 .st__switch.is-on::after {
   left: 21px;
@@ -149,7 +142,8 @@
   color: #5a4634;
 }
 .st__text p {
-  margin: 4px 0;
+  margin: 0;
+  padding: 12px 0; /* 出典の 1 行を押せる高さ 44px に */
 }
 .st__last {
   margin-top: 18px;

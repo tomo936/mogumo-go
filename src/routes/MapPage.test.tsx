@@ -249,7 +249,7 @@ test('一覧で店を選ぶと、一覧が閉じてお店のシートが出る',
   expect(screen.queryByRole('region', { name: 'ビルのお店' })).toBeNull()
   expect(screen.getByRole('region', { name: 'お店の情報' })).toBeInTheDocument()
   // 「‹ このビル」でビルの一覧に戻れる
-  await userEvent.click(screen.getByRole('button', { name: 'このビル' }))
+  await userEvent.click(screen.getByRole('button', { name: 'このビルへ戻る' }))
   expect(screen.getByRole('region', { name: 'ビルのお店' })).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'お店の情報' })).toBeNull()
   // × はお店もビルも閉じる
@@ -544,9 +544,9 @@ test('シートを開くとみんなの感想を読む。店が替われば古�
   const other: Shop = { ...shop, id: 'hp:J2', name: 'カフェもぐ' }
   act(() => last().select(other))
   await userEvent.click(screen.getByRole('button', { name: 'くわしく見る' }))
-  expect(await screen.findByText('みんなの感想 ★3.5（2件）')).toBeInTheDocument()
+  expect(await screen.findByText('みんなの感想 星3.5（2件）')).toBeInTheDocument()
   await act(async () => { slow({ avg: 1, count: 1 }) })
-  expect(screen.queryByText('みんなの感想 ★1.0（1件）')).not.toBeInTheDocument()
+  expect(screen.queryByText('みんなの感想 星1.0（1件）')).not.toBeInTheDocument()
 })
 
 // ---- 図鑑に地図のお店を出す（2026-11-13） ----

@@ -7,9 +7,10 @@ import type { LatLng } from '../../map/domain/geo.ts'
 import type { Shop, ShopKind } from '../../shops/domain/shop.ts'
 import { KIND_LABEL } from '../../shops/domain/kindLabel.ts'
 import { kindIcon } from '../../zukan/ui/cardArt.ts'
-import { Icon } from '../../ui/Icon.tsx'
+
 import { DoneMark } from '../../ui/DoneMark.tsx'
 import { WALK_RADIUS_M, kindsIn, nearbyShops } from '../domain/nearby.ts'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
 
 type Props = {
   shops: readonly Shop[] // 今の地図のお店
@@ -42,9 +43,7 @@ export function NearbyList({ shops, me, cleared, checked, hiddenIds, onPick, onC
   return (
     <section className={leaving ? 'nb nb--leaving' : 'nb'} aria-label="近くのお店">
       <header className="nb__bar">
-        <button type="button" className="nb__back" aria-label="戻る" onClick={() => leave(onClose)}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="nb__back" onClick={() => leave(onClose)} />
         <h2>近くのお店</h2>
         <small>{`徒歩圏内（${WALK_RADIUS_M}m）`}</small>
       </header>

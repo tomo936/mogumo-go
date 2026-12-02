@@ -11,17 +11,19 @@ import { KIND_ORDER, buildZukan, cardNo, filledCount, type ZukanShop } from '../
 import { loadZukan } from '../infra/zukanApi.ts'
 import { ZukanDetail } from './ZukanDetail.tsx'
 import { kindIcon, listArt } from './cardArt.ts'
-import { hintShort, newlyFilled, visitLabel } from '../domain/cardText.ts'
+import { hintShort, newlyFilled } from '../domain/cardText.ts'
 import { readSeen, writeSeen } from '../infra/seenState.ts'
 import { loadAllMine } from '../../reviews/infra/reviewsApi.ts'
 import { AuthContext } from '../../auth/AuthContext.ts'
 import crownIcon from '../../assets/zukan-v3/crown.webp'
 import newBadge from '../../assets/zukan-v3/badge-new.webp'
-import { BulbIcon, Chevron, CloseX, DoneBadge, FlagIcon, LockBadge } from './icons.tsx'
+import { BulbIcon, Chevron, LockBadge } from './icons.tsx'
 import { whereText } from '../domain/hintText.ts'
 import type { HintOrigin } from '../domain/hintText.ts'
 import { expFromCounts, levelFor } from '../domain/level.ts'
 import { KIND_LABEL } from '../../shops/domain/kindLabel.ts'
+import { CloseButton } from '../../ui/kit/NavButtons.tsx'
+import { VisitRibbon } from '../../ui/kit/Status.tsx'
 
 const KIND_NAME = KIND_LABEL
 
@@ -163,9 +165,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
         <h2 className="zukan__title">
           <span>お店図鑑</span>
         </h2>
-        <button type="button" className="zukan__close" aria-label="閉じる" onClick={onClose}>
-          <CloseX size={20} />
-        </button>
+        <CloseButton className="zukan__close" onClick={onClose} />
       </header>
 
       {state.status === 'loading' && <p className="zukan__note">図鑑を開いています…</p>}
@@ -343,7 +343,9 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                         <span className="zukan__art">
                           {s.photoUrl ? <img src={s.photoUrl} alt="" className="zukan__photo" /> : <img src={listArt(s.kind)} alt="" className="zukan__model" />}
                         </span>
-                        <DoneBadge />
+                        <span className="zukan__ribbon">
+                          <VisitRibbon count={s.visits.count} tier={METAL[frameTier(s.visits.count)]} />
+                        </span>
                         {fresh.has(s.id) && (
                           <span className="zukan__new">
                             <img src={newBadge} alt="NEW!" />
@@ -354,13 +356,9 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                           <span className="zukan__name-text">{s.name}</span>
                         </span>
                         <span className="zukan__foot">
-                          <span className="zukan__feat">
+                          <span className="zukan__feat zukan__feat--solo">
                             <img src={kindIcon(s.kind)} alt="" />
                             <span>{feature(s)}</span>
-                          </span>
-                          <span className="zukan__pill">
-                            <FlagIcon />
-                            <span className="zukan__cnt">{visitLabel(s.visits.count)}</span>
                           </span>
                         </span>
                       </button>
@@ -377,9 +375,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
         <div className="zukan__hintbar" role="status">
           <BulbIcon size={24} />
           <span>{`このお店は ${whereText(origin, hint.at)}`}</span>
-          <button type="button" aria-label="ヒントを閉じる" onClick={() => setHint(null)}>
-            <CloseX size={16} />
-          </button>
+          <CloseButton label="ヒントを閉じる" onClick={() => setHint(null)} />
         </div>
       )}
     </section>

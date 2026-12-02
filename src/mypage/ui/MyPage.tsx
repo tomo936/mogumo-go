@@ -15,6 +15,8 @@ import { BadgeMedal } from '../../badges/ui/BadgeMedal.tsx'
 import type { LatLng } from '../../map/domain/geo.ts'
 import { loadCoins } from '../infra/coins.ts'
 import { ChangeHome } from './ChangeHome.tsx'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 const CHARACTERS = import.meta.glob<string>('../../assets/characters/starter-*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>
 const characterUrl = (id: StarterId) => CHARACTERS[id === 102 ? '../../assets/characters/starter-girl.webp' : '../../assets/characters/starter-boy.webp']
@@ -90,9 +92,7 @@ export function MyPage(p: Props) {
   return (
     <section className="mp" aria-label="マイページ">
       <header className="mp__bar">
-        <button type="button" className="mp__back" aria-label="戻る" onClick={p.onClose}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="mp__back" onClick={p.onClose} />
         <h2>マイページ</h2>
       </header>
 
@@ -148,7 +148,7 @@ export function MyPage(p: Props) {
 
           <div className="mp__head">
             <h3>最近とった実績</h3>
-            <button type="button" onClick={p.onOpenBadges}>すべて見る ›</button>
+            <button type="button" onClick={p.onOpenBadges}>すべて見る<KitIcon name="chevronRight" size={14} tone="mono" /></button>
           </div>
           {recent.length === 0 ? (
             <p className="mp__note">まだありません。お店に行くと実績がもらえます</p>
@@ -162,7 +162,7 @@ export function MyPage(p: Props) {
 
       <button type="button" className="mp__row" onClick={() => setChangingHome(true)}>
         <span><Icon name="home" size={20} />自宅の場所を変える</span>
-        <span aria-hidden="true">›</span>
+        <KitIcon name="chevronRight" size={16} tone="mono" />
       </button>
     </section>
   )

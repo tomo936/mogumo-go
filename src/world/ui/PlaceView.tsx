@@ -15,6 +15,7 @@ import type { Shop } from '../../shops/domain/shop.ts'
 import { addVisit } from '../../checkin/domain/visits.ts'
 import type { Visits } from '../../checkin/domain/visits.ts'
 import './world.css'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 type Props = {
   center: LatLng
@@ -65,12 +66,12 @@ export function PlaceView({ center, zoom, cells, towns, visits, home, onBack, on
       <RecordMap cells={cells} towns={towns} t={now} home={home} pins={pins} wave={false} focus={focus} onPinTap={setOpenId} />
       {town && <TownCard town={town} />}
       <button type="button" className="vw-world" aria-label="ワールドマップへ戻る" onClick={onBack}>
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <KitIcon name="chevronLeft" size={18} tone="mono" />
         ワールドマップ
       </button>
       {!open && (
         <button type="button" className="vw-back" onClick={onReturn}>
-          <span aria-hidden="true">📍</span>今いる場所に戻る
+          <KitIcon name="pin" size={22} />今いる場所に戻る
         </button>
       )}
       {open && (

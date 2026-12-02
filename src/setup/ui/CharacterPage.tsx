@@ -6,6 +6,8 @@ import { Icon } from '../../ui/Icon.tsx'
 import { loadDraft, saveDraft } from '../infra/draftStore.ts'
 import type { StarterId } from '../infra/profileRepo.ts'
 import './setup.css'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
 
 // 101＝男の子、102＝女の子（DB 詳細設計 D-09）
 // mirrored: 2人が向かい合うように、女の子の絵は左右反転して並べる（本人の希望 2026-11-06）
@@ -30,9 +32,7 @@ export function CharacterPage() {
   return (
     <main className="setup-page hs cs">
       <header className="hs__bar">
-        <button type="button" className="hs__back" aria-label="戻る" onClick={() => navigate('/setup/name')}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="hs__back" onClick={() => navigate('/setup/name')} />
         <span className="hs__step">2 / 3</span>
       </header>
       <h1>最初のなかまを選ぼう</h1>
@@ -52,7 +52,7 @@ export function CharacterPage() {
             <span className="cs__name">{s.name}</span>
             {picked === s.id && (
               <span className="cs__check" aria-hidden="true">
-                ✓
+                <KitIcon name="check" size={22} tone="mono" />
               </span>
             )}
           </button>

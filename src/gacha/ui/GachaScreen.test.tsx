@@ -24,16 +24,16 @@ test('コイン 999 なら 1 回だけ押せて、種類を渡す', async () => 
   expect(onDraw).toHaveBeenCalledWith('single')
 })
 
-test('1000 あれば 10 回も押せる。★4 以上確定の札', async () => {
+test('1000 あれば 10 回も押せる。星4 以上確定の札', async () => {
   const onDraw = setup(1000)
-  expect(screen.getByText('★4以上1体確定！')).toBeInTheDocument()
+  expect(screen.getByText('星4以上1体確定！')).toBeInTheDocument()
   await userEvent.click(ten())
   expect(onDraw).toHaveBeenCalledWith('ten')
 })
 
-test('★5 確定まであと何回', () => {
+test('星5 確定まであと何回', () => {
   setup(0)
-  expect(screen.getByText(/★5 確定まで あと 18 回/)).toBeInTheDocument()
+  expect(screen.getByText(/星5 確定まで あと 18 回/)).toBeInTheDocument()
 })
 
 test('出る確率: ★ごとの率と入っているキャラ', async () => {

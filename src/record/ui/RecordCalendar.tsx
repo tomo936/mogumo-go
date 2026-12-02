@@ -5,6 +5,8 @@ import { addMonths, monthGrid } from '../domain/calendar.ts'
 import type { VisitEntry } from '../domain/timeline.ts'
 import { kindIcon } from '../../zukan/ui/cardArt.ts'
 import { KIND_LABEL } from '../../shops/domain/kindLabel.ts'
+import { StarRow } from '../../ui/kit/Icons.tsx'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
 
 type Mine = ReadonlyMap<string, { stars: number; photo: string | null }> // チェックインの番号ごと
 type Props = {
@@ -48,9 +50,7 @@ export function RecordCalendar({ visits, mine, month: first, today, selected, on
   return (
     <section className="rcal" aria-label="記録のカレンダー">
       <header className="rcal__bar">
-        <button type="button" className="rc__back" aria-label="戻る" onClick={onClose}>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </button>
+        <BackButton className="rc__back" onClick={onClose} />
         <h2>カレンダー</h2>
       </header>
       <div className="rcal__month">
@@ -89,7 +89,7 @@ export function RecordCalendar({ visits, mine, month: first, today, selected, on
                 <b>{v.name}</b>
                 <span>
                   {time(v.at)}・{KIND_LABEL[v.kind]}
-                  {mine.has(v.checkinId ?? '') && <i className="rc__stars">{'★'.repeat(mine.get(v.checkinId ?? '')?.stars ?? 0)}</i>}
+                  {mine.has(v.checkinId ?? '') && <i className="rc__stars"><StarRow value={mine.get(v.checkinId ?? '')?.stars ?? 0} size={11} /></i>}
                 </span>
               </div>
             </div>

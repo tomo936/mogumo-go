@@ -7,9 +7,10 @@ import type { Rarity } from '../domain/characters.ts'
 import { DRAW_COST, RATES, untilCeiling } from '../domain/gacha.ts'
 import type { DrawType } from '../domain/gacha.ts'
 import { standArtUrl } from '../infra/gachaApi.ts'
-import { Icon } from '../../ui/Icon.tsx'
+
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import starUrl from '../../assets/gacha/ui/05-star.webp'
+import { BackButton } from '../../ui/kit/NavButtons.tsx'
 
 type Props = {
   coins: number | null
@@ -26,7 +27,7 @@ const SHOWCASE_MS = 3000
 
 export function Stars({ n }: { n: number }) {
   return (
-    <span className="gc-stars" aria-label={`★${n}`}>
+    <span className="gc-stars" aria-label={`星${n}`}>
       {Array.from({ length: n }, (_, i) => (
         <img key={i} src={starUrl} alt="" />
       ))}
@@ -81,9 +82,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
   return (
     <section className="gc" aria-label="ガチャ">
       <header className="gc__bar">
-        <button type="button" className="gc__back" aria-label="戻る" onClick={onClose}>
-          <Icon name="back" size={20} />
-        </button>
+        <BackButton className="gc__back" onClick={onClose} />
         <span className="gc__coins" aria-label={`コイン ${have}`}>
           <CoinIcon size={22} />
           {coins === null ? '…' : have.toLocaleString()}
@@ -125,7 +124,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
           </span>
         </button>
         <button type="button" className="gc__btn gc__btn--ten" disabled={busy || have < DRAW_COST.ten} onClick={() => onDraw('ten')}>
-          <span className="gc__tag">★4以上1体確定！</span>
+          <span className="gc__tag">星4以上1体確定！</span>
           <b>10回まわす</b>
           <span className="gc__cost">
             <CoinIcon size={18} />
@@ -135,7 +134,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
       </div>
 
       <div className="gc__foot">
-        <span className="gc__ceil">{`★5 確定まで あと ${untilCeiling(pullsSinceFive)} 回`}</span>
+        <span className="gc__ceil">{`星5 確定まで あと ${untilCeiling(pullsSinceFive)} 回`}</span>
         <button type="button" className="gc__rates-btn" onClick={() => setRatesOpen(true)}>
           出る確率
         </button>
@@ -154,7 +153,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
                 <p>{POOL.filter((p) => p.rarity === r).map((p) => p.name).join('・')}</p>
               </div>
             ))}
-            <p className="gc-rates__note">同じ★の中では、どのキャラも同じ確率です。10回まわすと★4以上が1体確定。まわした回数が30回になるまでに★5が1体確定します。</p>
+            <p className="gc-rates__note">同じ星の数の中では、どのキャラも同じ確率です。10回まわすと星4以上が1体確定。まわした回数が30回になるまでに星5が1体確定します。</p>
             <button type="button" className="gc-rates__close" onClick={() => setRatesOpen(false)}>
               とじる
             </button>
