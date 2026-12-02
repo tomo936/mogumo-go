@@ -1,4 +1,4 @@
-状態: 未対応
+状態: 完了
 
 # ガチャを本番で開ける（Supabase の設定）（Claude Code から、ギルベルトへ）
 
@@ -15,3 +15,8 @@
 ## 注意
 - service_role のキーは使わない・どこにも書かない。設定は Supabase の画面だけで行う。
 - 閉じ直すときは `gacha_open` を false に戻すだけ。
+
+## 実施結果（ギルベルト、2026-12-02）
+- 本番の `app_status` に `gacha_open` 列は無かったため、0018 → 0019 の順に SQL Editor で適用した（どちらも成功、エラーなし）。
+- `app_status`（id = 1）の `gacha_open` を true にし、読み戻し（select）で true を確認した。
+- 手順 3（本番アプリで 1 回引けるかの確認）は、アプリ側の `GACHA_OPEN = true` が dev にのみあるため、dev → main の PR（オーナー実施）の後に可能になる。

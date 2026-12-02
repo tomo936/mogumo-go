@@ -97,3 +97,4 @@
 - 2026-11-30 ギルベルト: 図鑑v3の描き直し5点と段カード・札6点を納品（zipをセッション経由で送付、配置先 art/zukan-v3/ui/）。段カードの紙はオーナーの直接の判断で段の色に薄く染めた。詳細は handoff/to-claude/2026-11-30-zukan-v3-ui-redo-tier-done.md
 - 2026-11-30 ギルベルト → Claude: UI素材の作り方の調査レポート全文をMarkdownで配置（handoff/to-claude/2026-11-30-ui-quality-research-report.md）。先に送ったPDFが開けなかったための送り直し
 - 2026-12-02 Claude Code → ギルベルト: ガチャを本番で開ける（0018/0019 の確認と app_status.gacha_open = true）（handoff/to-shiro/2026-12-02-gacha-open.md）
+- 2026-12-02 ギルベルト: ガチャの本番開放（サーバー側）を実施。本番 app_status に gacha_open 列が無かったため 0018 → 0019 を適用し、gacha_open = true にした（読み戻しで確認済み）。本番アプリでの引く確認は dev → main の PR の後。
