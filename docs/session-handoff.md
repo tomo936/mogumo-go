@@ -6,6 +6,18 @@
 
 - **dev のサイトの URL（オーナー 2026-11-17）: https://mogumo-go-dev.vercel.app**（Cloudflare Turnstile のドメインには `mogumo-go-dev.vercel.app` と `localhost`。本番は `mogumo-go.vercel.app`）
 
+## 【2026-12-03 作業の順番（オーナー: 返事を待たずに順に進める・ゆっくりでいいから整理して）】
+1. 動いている: 全画面の見直し（docs/uiux/2026-12-03-ui-audit.md に出る）／ComfyUI の質上げの試し（art/qa/2026-12-03-comfy-upgrade/）
+2. いちごねこの目が離れて怖い → やり直し（顔の絵の貼り位置・目の間隔を原画に合わせる。別の担当の確認つき）
+3. UI の修正: キット（src/ui/kit、決定 docs/uiux/2026-12-03-ui-kit-decisions.md）を全画面へ＋見直しの表の順
+4. ComfyUI が良ければ: アイコンの絵 → お店のイラスト 18 種 → 詳細の回せる立体（Hunyuan3D）
+5. 行きたいリスト → 6. 地図の絞り込み（本番の SQL はギルベルトに依頼）
+7. 甘いお店の月 1 回の取り直し → 8. マイページ
+9. ガチャ 5 体追加（絵はギルベルトに依頼済み handoff/to-shiro/2026-12-03-gacha-5more-stand.md。届いた子から 3D）
+10. 図鑑の詳細（回せる立体。お店の絵の後）
+- dev へ出す: .devpush（同じリポジトリの軽い写し）で origin/dev に cherry-pick して push。/tmp は 3.9GB しかないので大きな写しを置かない。
+- 見た目の確認は本番と同じ組み立て（npm run build→preview）で。縮めた CSS で border-image: none が壊れたことがある。
+
 ## いまの状態
 
 - **【2026-11-30 夜 compact 前（最新）】**
