@@ -3,6 +3,7 @@
 // 町: 一覧は今の進み具合（サーバーの関数 towns）。晴れた広さ・地図・実績には、クリアした町の広さを足す
 // （設計 docs/superpowers/specs/2026-11-10-towns-design.md §7）。
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import './record.css'
 import { Icon } from '../../ui/Icon.tsx'
 import { kindIcon } from '../../zukan/ui/cardArt.ts'
@@ -19,6 +20,9 @@ import { evaluate } from '../../badges/domain/evaluate.ts'
 import { BadgeList } from '../../badges/ui/BadgeList.tsx'
 import { EatStatsCard } from './EatStatsCard.tsx'
 import { RecordCalendar } from './RecordCalendar.tsx'
+import { Scenery, SignArt, TabPin, TabStar, RouteIcon, ShopIcon, SneakerIcon, MedalIcon, VisitStar, ChevronR } from './recordArt.tsx'
+import { routeOf, tileValues } from '../domain/route.ts'
+import { useCountUp } from './useCountUp.ts'
 import { eatStats } from '../domain/eatStats.ts'
 import { areaKm2At, areaTimeline } from '../../towns/domain/area.ts'
 import type { ClearedTown } from '../../towns/domain/shape.ts'
@@ -179,52 +183,72 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
   const lv = levelFor(expFromShopIds(visits.map((v) => v.shopId)))
   const badges = useMemo(() => (tab === 'badges' ? evaluate({ visits, cellTimes: area.cellTimes, townAreas: area.townAreas, home }) : []), [tab, visits, area, home])
 
+  const route = useMemo(() => routeOf(visits, dayAt), [visits, dayAt])
+  const [showRoute, setShowRoute] = useState(true) // 「この日のルート」の点線を出すか
+  const [moreShops, setMoreShops] = useState(false) // 「もっと見る」: その日のお店を全部出す
+  const earned = useMemo(() => evaluate({ visits, cellTimes: area.cellTimes, townAreas: area.townAreas, home }).filter((b) => b.earnedAt !== null).length, [visits, area, home])
+  const tiles = tileValues({ clearedTowns: towns.length, badges: earned, visits, at: dayAt })
+  const countShown = useCountUp(today.length)
+  const tileTowns = useCountUp(tiles.towns)
+  const tileBadges = useCountUp(tiles.badges)
+  const tileVisits = useCountUp(tiles.visits)
+  const shopRows = moreShops ? today : today.slice(0, 1)
+  const sliderPct = range !== null && range.end > range.start ? Math.round(((now - range.start) / (range.end - range.start)) * 100) : 100
+
   return (
     <section className="rc" aria-label="記録">
-      <header className="rc__bar">
+      <Scenery />
+      <header className="rc__head wm-in" style={{ '--i': 0 } as CSSProperties}>
         <button type="button" className="rc__back" aria-label="戻る" onClick={onClose}>
           <Icon name="back" size={20} />
         </button>
-        <h2>きろく</h2>
+        <div className="wm-sign rc__sign">
+          <span className="wm-sign__globe"><SignArt /></span>
+          <h2>きろく</h2>
+        </div>
+        <div className="rc__worldrow">
+          {range !== null && (
+            <button type="button" className="rc__cal" onClick={() => setCalOpen(true)}>
+              <Icon name="calendar" size={16} />
+              カレンダー
+            </button>
+          )}
+          <button type="button" className="rc__world" onClick={() => setWorldOpen(true)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>
+            ワールドマップ
+          </button>
+        </div>
       </header>
-      <div className="rc__tabs" role="tablist" aria-label="記録の切りかえ">
-        <button type="button" role="tab" aria-selected={tab === 'record'} className={tab === 'record' ? 'is-on' : ''} onClick={() => setTab('record')}>きろく</button>
-        <button type="button" role="tab" aria-selected={tab === 'badges'} className={tab === 'badges' ? 'is-on' : ''} onClick={() => setTab('badges')}>じっせき</button>
+      <div className="rc__tabs wm-in" data-mode={tab} role="tablist" aria-label="記録の切りかえ" style={{ '--i': 1 } as CSSProperties}>
+        <span className="rc__tabs-thumb" aria-hidden="true" />
+        <button type="button" role="tab" aria-selected={tab === 'record'} className={tab === 'record' ? 'is-on' : ''} onClick={() => setTab('record')}><TabPin />きろく</button>
+        <button type="button" role="tab" aria-selected={tab === 'badges'} className={tab === 'badges' ? 'is-on' : ''} onClick={() => setTab('badges')}><TabStar />じっせき</button>
       </div>
 
       {state.status === 'loading' && <p className="rc__note">記録を開いています…</p>}
       {state.status === 'error' && <p className="rc__note" role="alert">記録を読み込めませんでした</p>}
 
       {state.status === 'ready' && tab === 'badges' && (
-        <>
+        <div key="badges" className="rc__swap">
           <EatStatsCard stats={eatStats(visits, jstDay(new Date()))} towns={townState.status === 'ready' && !townState.more ? townState.towns.length : null} />
           <BadgeList states={badges} hasHome={home !== null} />
-        </>
+        </div>
       )}
 
       {state.status === 'ready' && tab === 'record' && (
-        <>
-          <div className="rc__worldrow">
-            {range !== null && (
-              <button type="button" className="rc__cal" onClick={() => setCalOpen(true)}>
-                <Icon name="calendar" size={18} />
-                カレンダー
-              </button>
-            )}
-            <button type="button" className="rc__world" onClick={() => setWorldOpen(true)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>
-              ワールドマップ
-            </button>
-          </div>
+        <div key="record" className="rc__swap">
           {/* 日付の列は地図の上（2026-11-24 外のレビューの案 mock-b） */}
           {range !== null && (
-            <div className="rc__slider">
+            <div className="rc__slider rc__card wm-in" style={{ '--i': 2, '--pct': `${sliderPct}%` } as CSSProperties}>
               <div className="rc__slider-head">
                 <button type="button" aria-label="前の行った日" onClick={() => { setByStep(true); setT(stepVisitDay(now, -1, visits, range)) }}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-                <b>
-                  <Icon name="calendar" size={18} />
-                  {today.length > 0 ? `${dayWithWeek(now)}　${today.length}軒` : dayWithWeek(now)}
-                </b>
+                <div className="rc__slider-mid">
+                  <b>
+                    <Icon name="calendar" size={20} />
+                    <span>{dayWithWeek(now)}</span>
+                  </b>
+                  {today.length > 0 && <b className="rc__count" aria-label={`${today.length}軒`}>{`${countShown}軒`}</b>}
+                </div>
                 <button type="button" aria-label="次の行った日" onClick={() => { setByStep(true); setT(stepVisitDay(now, 1, visits, range)) }}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
               </div>
               <input
@@ -239,8 +263,8 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
               <div className="rc__slider-ends"><span>{dayLabel(range.start)}</span><span>{dayLabel(range.end)}</span></div>
             </div>
           )}
-          <div className="rc__mapcard">
-            <RecordMap cells={cells} towns={towns} t={now} home={home} pins={pins} wave={byStep} outlines={outlines} />
+          <div className="rc__mapcard rc__card wm-in" style={{ '--i': 3 } as CSSProperties}>
+            <RecordMap cells={cells} towns={towns} t={now} home={home} pins={pins} wave={byStep} outlines={outlines} route={route} showRoute={showRoute} />
             <button
               type="button"
               className="rc__range"
@@ -253,21 +277,35 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
               </svg>
               <small>町</small>
             </button>
+            {route.length >= 2 && (
+              <button type="button" className="rc__route" aria-pressed={showRoute} onClick={() => setShowRoute((v) => !v)}>
+                <RouteIcon />
+                この日のルート
+                <ChevronR />
+              </button>
+            )}
             {range === null && <p className="rc__empty">まだ晴れた場所がありません。お店に行くと、ここに光が広がります</p>}
           </div>
 
-
           {today.length > 0 && (
-            <div className="rc__today">
-              <h3 className="rc__h">この日に行ったお店</h3>
-              {today.map((v, i) => (
+            <div className="rc__today rc__card wm-in" style={{ '--i': 4 } as CSSProperties}>
+              <div className="rc__today-head">
+                <h3 className="rc__h"><ShopIcon />この日に行ったお店</h3>
+                {today.length > 1 && (
+                  <button type="button" className="rc__more" aria-expanded={moreShops} onClick={() => setMoreShops((v) => !v)}>
+                    {moreShops ? 'とじる' : 'もっと見る'}
+                    <ChevronR />
+                  </button>
+                )}
+              </div>
+              {shopRows.map((v) => (
                 <div className="rc__today-item" key={`${v.shopId}-${v.at}`}>
-                  <span className="rc__today-num">{i + 1}</span>
                   <Thumb photoUrl={mine.get(v.checkinId ?? '')?.photo ?? v.photoUrl} kind={v.kind} />
                   <div className="rc__item-main">
                     <b>{v.name}</b>
                     <span>
-                      {timeLabel(v.at)}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                      {timeLabel(v.at)} ・ {KIND_LABEL[v.kind]}
                       {mine.has(v.checkinId ?? '') && <i className="rc__stars" aria-label={`自分の星 ${mine.get(v.checkinId ?? '')?.stars}`}>{'★'.repeat(mine.get(v.checkinId ?? '')?.stars ?? 0)}</i>}
                     </span>
                   </div>
@@ -276,6 +314,12 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
               ))}
             </div>
           )}
+
+          <div className="rc__tiles wm-in" style={{ '--i': 4 } as CSSProperties}>
+            <div className="rc__tile"><SneakerIcon /><span>マップ達成数</span><b aria-label={`マップ達成数 ${tiles.towns}`}>{tileTowns}</b></div>
+            <div className="rc__tile"><MedalIcon /><span>獲得バッジ</span><b aria-label={`獲得バッジ ${tiles.badges}`}>{tileBadges}</b></div>
+            <div className="rc__tile"><VisitStar /><span>訪問回数</span><b aria-label={`訪問回数 ${tiles.visits}`}>{tileVisits}</b></div>
+          </div>
 
           <div className="rc__stats">
             <div><Icon name="cloud" size={20} /><b>{areaKm2At(area, now).toFixed(2)}</b><span>晴れた広さ(km²)</span></div>
@@ -297,7 +341,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
               </div>
             ))
           )}
-        </>
+        </div>
       )}
 
       {calOpen && state.status === 'ready' && (

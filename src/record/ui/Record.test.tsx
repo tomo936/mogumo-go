@@ -14,7 +14,7 @@ const sync = vi.fn<Sync>(async () => {})
 vi.mock('../../towns/infra/townsApi.ts', () => ({ syncUntilSettled: (...a: Parameters<Sync>) => sync(...a) }))
 
 vi.mock('../../world/ui/WorldMap.tsx', () => ({ WorldMap: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>world-close</button> }))
-vi.mock('./RecordMap.tsx', () => ({ RecordMap: () => <div data-testid="record-map" /> }))
+vi.mock('./RecordMap.tsx', () => ({ RecordMap: ({ route, showRoute }: { route: unknown; showRoute: boolean }) => <div data-testid="record-map" data-route={JSON.stringify(route)} data-show={String(showRoute)} /> }))
 const mineReviews = vi.fn(async () => [] as unknown[])
 vi.mock('../../reviews/infra/reviewsApi.ts', () => ({ loadAllMine: () => mineReviews(), photoUrls: async () => new Map() }))
 
@@ -51,14 +51,16 @@ test('スライダーを前の日に動かすと、そのあとに晴れた場�
 test('‹ は前の行った日へ跳び、見出しに曜日と軒数、その日のお店の一覧', async () => {
   load.mockResolvedValueOnce({ cells, visits, towns: [] })
   render(<Record home={null} onClose={() => {}} />)
-  expect(await screen.findByText(/^11\/3（火）\s+1軒$/)).toBeInTheDocument()
+  expect(await screen.findByText('11/3（火）')).toBeInTheDocument()
+  expect(await screen.findByText('1軒', {}, { timeout: 4000 })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: '前の行った日' }))
-  expect(screen.getByText(/^10\/5（月）\s+1軒$/)).toBeInTheDocument()
+  expect(screen.getByText('10/5（月）')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByText('1軒')).toBeInTheDocument(), { timeout: 4000 })
   expect(screen.getByText('0.50')).toBeInTheDocument() // 10/01 に晴れた分だけ
   expect(screen.getByText('この日に行ったお店')).toBeInTheDocument()
-  expect(screen.getByText('12:00')).toBeInTheDocument()
+  expect(screen.getByText(/12:00/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: '前の行った日' }))
-  expect(screen.getByText(/^10\/5（月）\s+1軒$/)).toBeInTheDocument() // それより前は無いので止まる
+  expect(screen.getByText('10/5（月）')).toBeInTheDocument() // それより前は無いので止まる
 })
 
 test('晴れた場所が無ければ案内を出し、スライダーは出さない', async () => {
@@ -183,5 +185,27 @@ test('「カレンダー」ボタンでカレンダーの画面。行った日�
   expect(screen.getByLabelText('10月5日のお店')).toHaveTextContent('麺屋A')
   await userEvent.click(screen.getByRole('button', { name: 'この日の地図を見る' }))
   expect(screen.queryByRole('region', { name: '記録のカレンダー' })).not.toBeInTheDocument()
-  expect(await screen.findByText(/^10\/5（月）\s+1軒$/)).toBeInTheDocument()
+  expect(await screen.findByText('10/5（月）')).toBeInTheDocument()
+})
+
+test('この日のルート: その日のチェックインを時刻の順の点で地図へ渡す。ボタンで出す・隠す', async () => {
+  const day3: VisitEntry[] = [
+    { ...visits[1], shopId: 'hp:L', at: Date.parse('2026-11-03T08:00:00Z'), lat: 35.02, lng: 139.02 },
+    { ...visits[1], shopId: 'hp:E', at: Date.parse('2026-11-03T02:00:00Z'), lat: 35.01, lng: 139.01 },
+  ]
+  load.mockResolvedValueOnce({ cells, visits: [visits[0], ...day3], towns: [] })
+  render(<Record home={null} onClose={() => {}} />)
+  const map = await screen.findByTestId('record-map')
+  expect(JSON.parse(map.dataset.route as string)).toEqual([[139.01, 35.01], [139.02, 35.02]])
+  expect(map.dataset.show).toBe('true')
+  await userEvent.click(screen.getByRole('button', { name: /この日のルート/ }))
+  expect(screen.getByTestId('record-map').dataset.show).toBe('false')
+})
+
+test('下の 3 つ: マップ達成数＝クリアした町、獲得バッジ＝実績、訪問回数＝その日のチェックイン数', async () => {
+  load.mockResolvedValueOnce({ cells, visits, towns: [farTown] })
+  render(<Record home={null} onClose={() => {}} />)
+  expect(await screen.findByLabelText('マップ達成数 1')).toBeInTheDocument()
+  expect(screen.getByLabelText(/^獲得バッジ \d+$/)).toBeInTheDocument()
+  expect(screen.getByLabelText('訪問回数 1')).toBeInTheDocument() // 11/3 は 1 軒
 })

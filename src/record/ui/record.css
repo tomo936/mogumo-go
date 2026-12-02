@@ -5,22 +5,17 @@
   z-index: 30;
   overflow-y: auto;
   padding: calc(10px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
-  background-color: #f3e9d6;
-  background-image: radial-gradient(rgba(120, 90, 50, 0.07) 1px, transparent 1px);
-  background-size: 14px 14px;
-  color: #4a3b2c;
-}
-.rc__bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.rc__bar h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  color: #6b4a2b;
+  background: linear-gradient(#bfe2f6 0, #dcefee 190px, #fbf0dc 460px, #fbf0dc);
+  color: #6d3106;
+  --wm-ink: #6d3106;
+  --wm-ink-soft: #8a5a32;
+  --wm-paper: #fdf7eb;
+  --wm-paper-2: #fbf0de;
+  --wm-line: #ecd9bc;
+  --wm-orange: #ff8a29;
+  --wm-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --wm-shadow: 0 3px 8px rgba(120, 80, 30, 0.2);
+  -webkit-tap-highlight-color: transparent;
 }
 .rc__back {
   padding: 0; /* 共通の button の余白でアイコンが潰れる（iPhone） */
@@ -47,17 +42,6 @@
   background: #fffdf7;
   border-radius: 4px;
   box-shadow: 0 3px 10px rgba(90, 60, 30, 0.2);
-}
-.rc__mapcard::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 70px;
-  height: 18px;
-  margin-left: -35px;
-  background: rgba(170, 205, 220, 0.75);
-  transform: rotate(-2deg);
 }
 .rc-map {
   display: block;
@@ -95,10 +79,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-.rc__slider-head b {
-  font-size: 18px;
-  color: #a2561b; /* 明るさの差 5.3（#c2652a は 3.8。18px の太字は 4.5 が要る。レビュー 2026-11-24） */
 }
 .rc__slider-head button {
   /* 矢印は絵で、丸の真ん中に（字の ‹ › は下にずれていた。2026-11-24）。共通の button の余白で横に伸びないよう padding 0 */
@@ -364,43 +344,6 @@
   background: #fffdf7;
   font-size: 13px;
 }
-.rc__today-item .rc__thumb {
-  width: 40px;
-  height: 40px;
-}
-.rc__today-num {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #c2652a;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 20px;
-  text-align: center;
-}
-.rc__tabs {
-  display: flex;
-  margin: 0 0 12px;
-  padding: 3px;
-  border-radius: 999px;
-  background: #e8dcc4;
-}
-.rc__tabs button {
-  flex: 1;
-  padding: 7px 0;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font-size: 14px;
-  font-weight: 800;
-  color: #8a6a48;
-}
-.rc__tabs button.is-on {
-  background: #fffdf7;
-  color: #c2652a;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-}
 
 /* 町の範囲のスイッチ（地図のピンの出す/隠すボタンと同じ丸い形） */
 .rc__range {
@@ -435,11 +378,6 @@
 }
 
 /* 日付の列のカレンダーの絵（2026-11-24 mock-b・a。B-24 のカレンダーの入口になる） */
-.rc__slider-head b {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 .rc__slider-head b svg {
   color: #a2561b;
 }
@@ -738,18 +676,98 @@
 }
 /* 記録の上の入口の並び（カレンダー・ワールドマップ）。2026-11-24 */
 .rc__worldrow { gap: 8px; }
-.rc__cal {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 14px 0 10px;
-  border: 2.5px solid #7a4a26;
-  border-radius: 999px;
-  background: #fffaf0;
-  color: #6b4a2b;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 3px 0 rgba(122, 74, 38, 0.25);
-}
 
+
+/* ===== 記録 v2（見本 art/reference/record-v2/record-1201.png。決まりは docs/superpowers/specs/2026-12-01-record-worldmap-v2.md）===== */
+.rc > :not(.rc__scenery):not(.rcal) { position: relative; z-index: 1; }
+.rc > .rc__scenery { position: relative; z-index: 0; }
+.rc { display: flex; flex-direction: column; }
+.rc > * { flex: none; }
+/* 町並みの絵は内容の最後に置く（短いときは画面の下に寄る）。止まった絵 */
+.rc > .rc__scenery { order: 99; margin: auto -14px calc(-24px - env(safe-area-inset-bottom)) -14px; width: calc(100% + 28px); height: 130px; pointer-events: none; padding-top: 12px; box-sizing: content-box; }
+/* 押した手ごたえ（0.96 倍・120ms）。地図の上のマーカーは位置を地図が動かすので除く */
+.rc button { transition: transform 120ms var(--wm-ease); cursor: pointer; font-family: inherit; }
+.rc button:active:not(:disabled) { transform: scale(0.96); }
+.rc .rc-pin { transition: none; }
+.rc .rc-pin:active { transform: none; }
+.rc__card { border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 24px; background: var(--wm-paper); box-shadow: var(--wm-shadow); }
+.rc__swap { animation: rc-fade 160ms var(--wm-ease) both; }
+@keyframes rc-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 看板・カレンダー・ワールドマップ */
+.rc__head { display: flex; align-items: center; gap: 4px; height: 58px; margin-bottom: 6px; }
+.rc .rc__back { flex: none; width: 30px; height: 30px; border: 2px solid rgba(255, 255, 255, 0.9); background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink); }
+.rc .rc__sign { flex: 0 0 118px; height: 42px; padding: 0 6px 0 40px; margin: 6px 0 0 4px; }
+.rc .rc__sign .wm-sign__globe { width: 44px; height: 44px; margin-top: -22px; left: -8px; }
+.rc .rc__sign h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--wm-ink); text-shadow: 0 1px 0 rgba(255, 236, 200, 0.7), 0 0 4px rgba(255, 236, 200, 0.6); white-space: nowrap; }
+.rc__worldrow { display: flex; flex: 1; justify-content: flex-end; gap: 5px; min-width: 0; }
+.rc .rc__cal, .rc .rc__world {
+  display: flex; align-items: center; justify-content: center; gap: 2px; height: 34px; padding: 0 6px; box-sizing: border-box; flex: 0 0 auto;
+  border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper); color: var(--wm-ink);
+  font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: var(--wm-shadow);
+}
+.rc .rc__cal svg, .rc .rc__world svg { flex: none; }
+
+/* きろく｜じっせき（橙の札が 220ms で横にすべる） */
+.rc__tabs { position: relative; display: flex; height: 44px; margin: 0 0 10px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper-2); box-shadow: var(--wm-shadow); box-sizing: border-box; }
+.rc .rc__tabs-thumb { position: absolute; z-index: 0; left: 2px; top: 2px; bottom: 2px; width: calc(50% - 2px); border-radius: 999px; background: linear-gradient(#ff9b3d, var(--wm-orange)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 4px rgba(190, 80, 0, 0.3); transition: transform 220ms var(--wm-ease); }
+.rc__tabs[data-mode='badges'] .rc__tabs-thumb { transform: translateX(100%); }
+.rc__tabs button { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--wm-ink-soft); font-size: 16px; font-weight: 800; transition: color 160ms var(--wm-ease), transform 120ms var(--wm-ease); }
+.rc__tabs button.is-on { color: #fff; }
+
+/* 日付の札 */
+.rc__slider { margin: 0 0 10px; padding: 10px 12px 8px; }
+.rc__slider-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rc .rc__slider-head > button { width: 36px; height: 36px; background: #f6e6c8; color: var(--wm-ink); }
+.rc__slider-mid { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.rc__slider-mid b { display: inline-flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 800; color: var(--wm-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rc__slider-mid b svg { color: var(--wm-ink); }
+.rc__slider-mid .rc__count { margin-left: 12px; padding-left: 12px; border-left: 1.5px solid var(--wm-line); }
+.rc__slider input[type='range'] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 6px 0 0; background: none; accent-color: initial; }
+.rc__slider input[type='range']::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #7fcf9d var(--pct, 100%), #eadfc6 var(--pct, 100%)); }
+.rc__slider input[type='range']::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #7fcf9d var(--pct, 100%), #eadfc6 var(--pct, 100%)); }
+.rc__slider input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border: 2px solid #e6dcc4; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(90, 60, 30, 0.3); }
+.rc__slider input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 2px solid #e6dcc4; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(90, 60, 30, 0.3); }
+.rc__slider-ends { display: flex; justify-content: space-between; padding: 0 2px; font-size: 12px; font-weight: 700; color: var(--wm-ink-soft); }
+
+/* 地図の札 */
+.rc__mapcard { padding: 6px; margin-bottom: 10px; }
+.rc-map { aspect-ratio: 7 / 4.6; border-radius: 18px; }
+.rc .rc__range { top: 14px; right: 14px; width: 54px; height: 54px; gap: 2px; border: 2px solid rgba(255, 255, 255, 0.9); background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink); }
+.rc .rc__range[aria-pressed='true'] { background: var(--wm-orange); color: #fff; }
+.rc .rc__range small { font-size: 12px; }
+.rc .rc__route {
+  position: absolute; z-index: 5; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 8px; box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink); font-size: 14px; font-weight: 800;
+}
+.rc .rc__route[aria-pressed='false'] { opacity: 0.7; }
+
+/* この日に行ったお店 */
+.rc__today { margin: 0 0 10px; padding: 8px 8px 6px; }
+.rc__today-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 4px; }
+.rc__today .rc__h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; color: var(--wm-ink); }
+.rc .rc__more { display: flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--wm-ink); font-size: 14px; font-weight: 800; }
+.rc__today-item { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 8px 10px; border-radius: 18px; background: #fff9ee; box-shadow: inset 0 0 0 1.5px var(--wm-line); font-size: 13px; }
+.rc__today-item .rc__thumb { width: 54px; height: 54px; border-radius: 6px; }
+.rc__today-item .rc__item-main b { font-size: 16px; font-weight: 800; color: var(--wm-ink); }
+.rc__today-item .rc__item-main span { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--wm-ink-soft); }
+.rc__today-item .rc__kind { padding: 6px 12px; border: 2px solid #ffb06a; background: #fff3e4; color: #b3540f; font-size: 13px; }
+
+/* 下の 3 つ */
+.rc__tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 10px; }
+.rc__tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 104px; padding: 8px 4px 6px; box-sizing: border-box; border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 22px; background: var(--wm-paper); box-shadow: var(--wm-shadow); }
+.rc__tile svg { display: block; margin-bottom: 2px; }
+.rc__tile span { font-size: 13px; font-weight: 800; color: var(--wm-ink); white-space: nowrap; }
+.rc__tile b { font-size: 32px; line-height: 1.1; font-weight: 800; color: #8a4f27; font-variant-numeric: tabular-nums; }
+
+/* 見本の下に続けて置く、前からの部分（広さ・町・履歴） */
+.rc__stats div, .rc__item { background: var(--wm-paper); }
+.rc__swap > .rc__h { color: var(--wm-ink); }
+.rc-pin__num { left: -6px; top: -8px; transform: none; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: var(--wm-orange); color: #fff; font-size: 12px; line-height: 18px; text-align: center; z-index: 2; }
+
+/* 視差効果を減らす: 出る・ぴょん・光は動かさず、すぐ切り替える（押した手ごたえと札のすべりは残す） */
+@media (prefers-reduced-motion: reduce) {
+  .rc__swap { animation: none; }
+  .rc-pin__body--pop { animation: none; }
+  .rc-home__ring { animation: none; }
+}

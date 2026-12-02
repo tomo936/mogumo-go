@@ -22,6 +22,8 @@ import { FAR_HALF_M, MAX_ZOOM, MIN_ZOOM, REBUILD_M, clearedBox, inBox, viewOf, z
 import { distanceMeters } from '../../map/domain/geo.ts'
 import { cellCenter } from '../../fog/domain/grid.ts'
 import type { DayPin } from '../domain/dayPins.ts'
+import { routeUpTo, type LngLat } from '../domain/route.ts'
+import { reduceMotion } from './useCountUp.ts'
 import { PIN_ICON } from '../../shops/infra/pinIcons.ts'
 import { cellsInTown } from '../../towns/domain/shape.ts'
 import type { ClearedTown } from '../../towns/domain/shape.ts'
@@ -38,14 +40,18 @@ type Props = {
   outlines?: OutlineTown[] // 「町の範囲」を出すとき、行った町の形（出さないときは空）
   focus?: { center: LatLng; zoom: number } // 指定すると、最初の視点をここにする（ワールドマップから飛んだ先）
   onPinTap?: (shopId: string) => void // 指定すると、ピンを押したら札ではなくこれを呼ぶ
+  route?: LngLat[] // この日のルート（時刻の順につないだ点。2 点以上で点線を引く）
+  showRoute?: boolean
 }
+const NO_ROUTE: LngLat[] = []
+const ROUTE_MS = 600 // 点線が引かれる時間（動きの決まり）
 
 const NO_OUTLINES: OutlineTown[] = []
 const DONE_SVG =
   '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><circle cx="12" cy="12" r="10.1" fill="#3ecf8e"/><path d="M7.4 12.2l3.6 3.6 6-6.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const mdLabel = (day: string) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`
 
-export function RecordMap({ cells, towns, t, home, pins, wave = true, outlines = NO_OUTLINES, focus, onPinTap }: Props) {
+export function RecordMap({ cells, towns, t, home, pins, wave = true, outlines = NO_OUTLINES, focus, onPinTap, route = NO_ROUTE, showRoute = true }: Props) {
   const onPinTapRef = useRef(onPinTap)
   onPinTapRef.current = onPinTap
   const waveRef = useRef(wave) // 晴れる動き（波）を出すか。スライダーを引いているときは出さずにすぐ反映する
@@ -207,6 +213,11 @@ export function RecordMap({ cells, towns, t, home, pins, wave = true, outlines =
         layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 14, 'text-max-width': 7, 'text-allow-overlap': false },
         paint: { 'text-color': ['case', ['get', 'cleared'], '#a24d18', '#6b5239'], 'text-halo-color': '#fffdf7', 'text-halo-width': 2 },
       })
+      // この日のルート（橙の点線。白いふち取りつき）
+      const empty = { type: 'FeatureCollection', features: [] }
+      map.addSource('day-route', { type: 'geojson', data: empty as never })
+      map.addLayer({ id: 'day-route-edge', type: 'line', source: 'day-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fffdf7', 'line-width': 7, 'line-opacity': 0.6 } })
+      map.addLayer({ id: 'day-route-dots', type: 'line', source: 'day-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff8a29', 'line-width': 3.5, 'line-dasharray': [0.1, 2] } })
       drawOutlines()
       ready = true
       draw(t)
@@ -237,6 +248,31 @@ export function RecordMap({ cells, towns, t, home, pins, wave = true, outlines =
   useEffect(() => {
     applyOutlines.current(outlines)
   }, [outlines, loaded])
+
+  // この日のルート: 日付を変えたら 600ms で点線が引かれる（「視差効果を減らす」ならすぐ全部）
+  useEffect(() => {
+    const map = mapRef.current
+    const src = map && loaded ? (map.getSource('day-route') as GeoJSONSource | undefined) : undefined
+    if (!src) return
+    const set = (pts: LngLat[]) => src.setData({ type: 'FeatureCollection', features: pts.length >= 2 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } }] : [] } as never)
+    if (!showRoute || route.length < 2) {
+      set([])
+      return
+    }
+    if (reduceMotion()) {
+      set(route)
+      return
+    }
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / ROUTE_MS)
+      set(routeUpTo(route, 1 - Math.pow(1 - p, 3)))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [route, showRoute, loaded])
 
   // 行ったお店のピン（スライダーの日のお店は大きく番号つき）。押すと店名と日付の札。
   // ピンは作り直さない（作り直すと、置き直すまでの一瞬だけ地図の左上に出て、ピンが跳ねて見える）。
@@ -301,6 +337,15 @@ export function RecordMap({ cells, towns, t, home, pins, wave = true, outlines =
         markers.set(p.shopId, m)
       }
       if (!m.el.classList.contains('rc-pin')) m.el.classList.add('rc-pin', 'rc-pin--today')
+      else {
+        // 日付を変えたとき、同じお店のピンももう一度落とす（動きを最初から）
+        const body = m.el.firstElementChild
+        if (body?.classList.contains('rc-pin__body--pop')) {
+          body.classList.remove('rc-pin__body--pop')
+          void (body as HTMLElement).offsetWidth
+          body.classList.add('rc-pin__body--pop')
+        }
+      }
       m.el.setAttribute('aria-label', `${p.name} ${mdLabel(p.lastDay)}`)
       m.num.textContent = p.order !== null ? String(p.order) : ''
       m.num.hidden = p.order === null
