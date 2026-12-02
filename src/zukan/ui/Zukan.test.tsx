@@ -33,6 +33,16 @@ test('読み込み中の文を出し、読めたら埋まり数を出す', async
   expect(await screen.findByLabelText('1/2 訪問済み')).toBeInTheDocument()
 })
 
+test('集めた数は数え上がらず、すぐ本当の数字を出す（タブを替えても 0 から始めない）', async () => {
+  load.mockResolvedValueOnce([visited, unknown])
+  const { container } = render(<Zukan onLocate={() => {}} onClose={() => {}} />)
+  await screen.findByLabelText('1/2 訪問済み')
+  const num = container.querySelector('.zukan__num')!
+  expect(num.textContent).toBe('1')
+  expect(num.children).toHaveLength(0)
+  expect(num.getAttribute('style')).toBeNull()
+})
+
 test('行っていないお店は名前を出さず「？」と一言だけ', async () => {
   load.mockResolvedValueOnce([visited, unknown])
   render(<Zukan onLocate={() => {}} onClose={() => {}} />)

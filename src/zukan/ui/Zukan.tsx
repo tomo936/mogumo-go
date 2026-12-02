@@ -224,9 +224,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
             <div className="zukan__count">
               <span className="zukan__count-label">{countLabel}</span>
               <b aria-label={`${kindFilled}/${kindList.length} 訪問済み`}>
-                <span className="zukan__num" style={{ '--n': kindFilled } as CSSProperties} key={`${kind}-${kindFilled}`}>
-                  <span className="zukan__num-text">{kindFilled}</span>
-                </span>
+                <span className="zukan__num">{kindFilled}</span>
                 <small>{` / ${kindList.length}`}</small>
               </b>
               {kind !== 'all' && <span className="zukan__all">{`全体 ${filledAll}/${total}`}</span>}

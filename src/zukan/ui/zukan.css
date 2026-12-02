@@ -631,27 +631,6 @@ button.zukan__card:active {
 .zukan .zukan__hintbar button { width: 40px; height: 40px; background: rgba(255, 255, 255, 0.7); color: #5d4a8c; }
 
 /* ---------- 動き（transform と opacity だけ。開いたときの 1 画面分だけ順に出す） ---------- */
-@property --zn {
-  syntax: '<integer>';
-  initial-value: 0;
-  inherits: false;
-}
-.zukan__num {
-  --zn: var(--n);
-  counter-reset: zn var(--zn);
-  animation: zukan-count 700ms var(--ease) both;
-}
-/* 数え上がる数字は counter で描き、本当の数字は読み上げ・検索用に残して見えなくする */
-.zukan__num::after {
-  content: counter(zn);
-}
-.zukan__num-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 .zukan__ring-fg {
   animation: zukan-ring 800ms var(--ease) both;
 }
@@ -673,9 +652,6 @@ button.zukan__card:active {
 @keyframes zukan-pop {
   from { opacity: 0; transform: translateY(8px); }
 }
-@keyframes zukan-count {
-  from { --zn: 0; }
-}
 @keyframes zukan-ring {
   from { stroke-dashoffset: 100; }
 }
@@ -691,7 +667,6 @@ button.zukan__card:active {
 }
 @media (prefers-reduced-motion: reduce) {
   .zukan__grid--intro > li:nth-child(-n + 6) { animation: zukan-pop 150ms ease-out both; animation-delay: 0ms; }
-  .zukan__num { animation: none; }
   .zukan__ring-fg { animation-duration: 1ms; }
   .zukan__new::after, .zukan__mark--lock { animation: none; }
   .zukan__hintbar { animation-duration: 1ms; }
@@ -966,6 +941,45 @@ button.zukan__card:active {
   background: linear-gradient(rgb(254, 246, 237), rgb(252, 238, 222));
   box-shadow: inset 0 0 0 2.5px rgb(255, 210, 176), inset 0 0 0 4px rgba(255, 255, 255, 0.7), 0 3px 0 rgba(214, 160, 116, 0.3), 0 6px 12px rgba(120, 70, 30, 0.18);
   opacity: 1;
+}
+/* 回数の段の枠（2026-12-02 オーナーの金・銀・銅の絵。切り出しは art/zukan-v3/ui/extract_tier_frames.py）。
+   9 分割: 絵は約 490x767、四隅の飾り（丸み 85px＋光の点）を含む 100px を角に（slice 100）。
+   描く幅は 26px（枠の太さは約 12px）。紙は ::before（クリームのまま）、枠は ::after で紙の上・中身の下。
+   紙は枠の外の丸みと同じ 29px 丸めで、枠の下に隠れる */
+.zukan__card--bronze,
+.zukan__card--silver,
+.zukan__card--gold {
+  padding: 12px 13px 14px; /* 枠の太さの分だけ中身を内へ（文字が枠の内側の線に触れない） */
+}
+.zukan__card--bronze::before,
+.zukan__card--silver::before,
+.zukan__card--gold::before {
+  border: 0;
+  border-radius: 29px;
+  box-shadow: 0 3px 0 rgba(214, 160, 116, 0.3), 0 6px 12px rgba(120, 70, 30, 0.18);
+}
+.zukan__card--bronze::after,
+.zukan__card--silver::after,
+.zukan__card--gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-style: solid;
+  border-width: 26px;
+  border-image-slice: 100;
+  border-image-width: 26px;
+  border-image-repeat: stretch;
+}
+.zukan__card--bronze::after {
+  border-image-source: url('../../assets/zukan-v3/frame-bronze.webp');
+}
+.zukan__card--silver::after {
+  border-image-source: url('../../assets/zukan-v3/frame-silver.webp');
+}
+.zukan__card--gold::after {
+  border-image-source: url('../../assets/zukan-v3/frame-gold.webp');
 }
 .zukan__card--unknown::before {
   /* 見本のカード: 薄いむらさき地に雲。ふち 淡い紫の帯＋外の線（visited と同じ作り） */
