@@ -24,6 +24,7 @@ import './worldmap.css'
 const WORLD_MIN_ZOOM = 3
 const WORLD_MAX_ZOOM = 11
 const JAPAN_BOUNDS: [[number, number], [number, number]] = [[128.8, 30.0], [146.0, 45.7]] // 本州・四国・九州・北海道（沖縄・離島は全体図では外す。動かせば見える）
+const OKINAWA_BOUNDS: [[number, number], [number, number]] = [[126.55, 25.95], [128.45, 27.15]] // 小さい枠（インセット）に出す沖縄県（本島と周りの島。読める大きさにするため、遠い宮古・八重山と小笠原は出さない）
 const FIT = { padding: 8 }
 const FLY_MS = 400 // 県へ寄る（動きの決まり: 400ms）
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4) // ゆっくり止まる（曲線は 1 種類）
@@ -96,6 +97,8 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
   const [listOpen, setListOpen] = useState(false) // 行った町の一覧
   const [mode, setMode] = useState<'japan' | 'area'>('japan') // 日本全体｜エリア別
   const [help, setHelp] = useState(false) // 「？」の見かた
+  const insetRef = useRef<HTMLDivElement>(null)
+  const insetMapRef = useRef<MapLibreMap | null>(null)
   const [prefTip, setPrefTip] = useState<{ name: string; towns: number; n: number } | null>(null) // 押した県の名前と行った町の数
   const prefBoxRef = useRef<Map<string, [number, number, number, number]>>(new Map())
 
@@ -118,8 +121,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
   const prefRef = useRef(prefs)
   prefRef.current = prefs
   useEffect(() => {
-    const m = mapRef.current
-    if (m?.getLayer('pref-fill')) m.setPaintProperty('pref-fill', 'fill-color', fillExpr(prefs) as never)
+    for (const m of [mapRef.current, insetMapRef.current]) if (m?.getLayer('pref-fill')) m.setPaintProperty('pref-fill', 'fill-color', fillExpr(prefs) as never)
   }, [prefs])
 
   const ids = towns.map((t) => t.id).join('|')
@@ -167,12 +169,40 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
     })
     map.touchZoomRotate.disableRotation()
     mapRef.current = map
+    const inset = insetRef.current
+      ? new MapLibreMap({
+          container: insetRef.current,
+          style: EMPTY_STYLE,
+          bounds: OKINAWA_BOUNDS,
+          fitBoundsOptions: { padding: 4 },
+          minZoom: WORLD_MIN_ZOOM,
+          maxZoom: WORLD_MAX_ZOOM,
+          pitch: 0,
+          bearing: 0,
+          dragRotate: false,
+          touchPitch: false,
+          pitchWithRotate: false,
+          attributionControl: false,
+        })
+      : null
+    if (inset) {
+      // 小さい枠は動かさない（見るだけ。押すと、ほかの県と同じ）
+      inset.dragPan.disable()
+      inset.scrollZoom.disable()
+      inset.doubleClickZoom.disable()
+      inset.touchZoomRotate.disable()
+      inset.keyboard.disable()
+      inset.boxZoom.disable()
+    }
+    insetMapRef.current = inset
     let markers: Marker[] = []
     const draw = () => {
       for (const m of markers) m.remove()
       markers = []
       if (!flagsRef.current) return
       for (const mark of marksRef.current) {
+        {
+        const target = inset && mark.id.startsWith('47') ? inset : map // 沖縄の町の旗は小さい枠の中に立てる
         const btn = document.createElement('button')
         btn.type = 'button'
         btn.className = `tw ${mark.cleared ? 'clear' : ''}`
@@ -189,26 +219,25 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
           })
         })
         // 旗の竿の根元（左下寄り）が町の位置。札は旗の下に出る
-        markers.push(new Marker({ element: btn, anchor: 'top', offset: [7, -40] }).setLngLat([mark.lng, mark.lat]).addTo(map))
+        markers.push(new Marker({ element: btn, anchor: 'top', offset: [7, -40] }).setLngLat([mark.lng, mark.lat]).addTo(target))
+        }
       }
     }
     redraw.current = draw
     let tipTimer: ReturnType<typeof setTimeout> | undefined
     let alive = true
-    map.on('load', async () => {
-      // 県の塗り分け（2026-11-24 外のレビュー。形は国土数値情報を加工した public/geo/prefectures.json）。
-      // 下から、やわらかい影・白い太いふち・地方ごとのパステルの塗り・白い県境。旗より下
-      const data = await loadPrefData()
-      if (!alive) return
-      prefBoxRef.current = prefBoxes(typeof data === 'string' ? null : (data as never))
-      map.addSource('pref', { type: 'geojson', data: data as never })
+    const dataP = loadPrefData()
+    // 県の塗り分け（2026-11-24 外のレビュー。形は国土数値情報を加工した public/geo/prefectures.json）。
+    // 下から、やわらかい影・白い太いふち・地方ごとのパステルの塗り・白い県境。旗より下。本体と沖縄の小さい枠で同じ
+    const addPrefLayers = (m: MapLibreMap, data: unknown) => {
+      m.addSource('pref', { type: 'geojson', data: data as never })
       const w = ['interpolate', ['linear'], ['zoom']] as const
-      map.addLayer({ id: 'pref-shadow', type: 'line', source: 'pref', layout: { 'line-join': 'round' }, paint: { 'line-color': 'rgba(18,84,130,.42)', 'line-width': [...w, 3, 6, 8, 12] as never, 'line-blur': 4, 'line-translate': [0, 2] } })
-      map.addLayer({ id: 'pref-halo', type: 'line', source: 'pref', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': [...w, 3, 3.5, 8, 8] as never, 'line-opacity': 0.9 } })
-      map.addLayer({ id: 'pref-fill', type: 'fill', source: 'pref', paint: { 'fill-color': fillExpr(prefRef.current) as never } })
-      map.addLayer({ id: 'pref-line', type: 'line', source: 'pref', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': [...w, 3, 0.8, 8, 2] as never, 'line-opacity': 0.95 } })
-      // 県を押すと、その県へ 400ms で寄り、名前とその県で行った町の数が吹き出しで出る（2026-11-24 外のレビュー「地域をタップで詳細」）
-      map.on('click', 'pref-fill', (e) => {
+      m.addLayer({ id: 'pref-shadow', type: 'line', source: 'pref', layout: { 'line-join': 'round' }, paint: { 'line-color': 'rgba(18,84,130,.42)', 'line-width': [...w, 3, 6, 8, 12] as never, 'line-blur': 4, 'line-translate': [0, 2] } })
+      m.addLayer({ id: 'pref-halo', type: 'line', source: 'pref', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': [...w, 3, 3.5, 8, 8] as never, 'line-opacity': 0.9 } })
+      m.addLayer({ id: 'pref-fill', type: 'fill', source: 'pref', paint: { 'fill-color': fillExpr(prefRef.current) as never } })
+      m.addLayer({ id: 'pref-line', type: 'line', source: 'pref', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': [...w, 3, 0.8, 8, 2] as never, 'line-opacity': 0.95 } })
+      // 県を押すと、その県へ 400ms で寄り、名前とその県で行った町の数が吹き出しで出る（2026-11-24 外のレビュー「地域をタップで詳細」）。沖縄の小さい枠を押しても同じ（本体の地図が沖縄へ寄る）
+      m.on('click', 'pref-fill', (e) => {
         const f = e.features?.[0]
         const code = f?.properties?.code as string | undefined
         if (!code) return
@@ -218,6 +247,18 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
         const b = prefBoxRef.current.get(code)
         if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 56, bottom: 24, left: 24, right: 24 }, maxZoom: 7.5, duration: reduceMotion() ? 0 : FLY_MS, easing: easeOut })
       })
+    }
+    map.on('load', async () => {
+      const data = await dataP
+      if (!alive) return
+      prefBoxRef.current = prefBoxes(typeof data === 'string' ? null : (data as never))
+      addPrefLayers(map, data)
+      draw()
+    })
+    inset?.on('load', async () => {
+      const data = await dataP
+      if (!alive) return
+      addPrefLayers(inset, data)
       draw()
     })
     map.on('zoomend', () => setFar(map.getZoom() < NAME_ZOOM))
@@ -227,7 +268,9 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
       redraw.current = () => {}
       for (const m of markers) m.remove()
       mapRef.current = null
+      insetMapRef.current = null
       map.remove()
+      inset?.remove()
     }
   }, [])
 
@@ -282,6 +325,8 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
         <SeaWaves id="wm-waves-card" />
         {mode === 'japan' && <SeaDecor />}
         <div ref={ref} className={`wm-map ${mode === 'area' ? 'is-away' : ''}`} />
+        {/* 沖縄県の小さい枠（日本地図の決まり。左上の日本海の上）。押すと、ほかの県と同じ */}
+        <div ref={insetRef} className={`wm-inset ${mode === 'area' ? 'is-away' : ''}`} role="group" aria-label="沖縄県" />
         {mode === 'japan' && (
           <>
             <p className="wm-legend"><i aria-hidden="true" />行った県<i className="off" aria-hidden="true" />まだ</p>

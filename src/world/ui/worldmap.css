@@ -78,6 +78,10 @@
 /* 地図の枠（海） */
 .wm-card { flex: 1 1 0; min-height: 0; overflow: hidden; border: 3px solid rgba(255, 255, 255, 0.85); border-radius: 26px; background: linear-gradient(#86d6ef, #c9f0f4); box-shadow: var(--wm-shadow); isolation: isolate; }
 .wm-map { position: absolute; inset: 0; z-index: 2; transition: opacity 160ms var(--wm-ease); }
+.wm-inset { position: absolute; z-index: 3; left: 10px; top: 10px; width: 150px; height: 112px; box-sizing: border-box; overflow: hidden; border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 14px; background: linear-gradient(#a6e0f2, #d6f4f6); box-shadow: 0 2px 6px rgba(14, 70, 100, 0.2); transition: opacity 160ms var(--wm-ease); }
+.wm-inset.is-away { opacity: 0; pointer-events: none; }
+.wm-inset .maplibregl-canvas { outline: none; }
+.wm-inset .tw span { display: none; }
 .wm-map.is-away { opacity: 0; pointer-events: none; }
 .wm-map .maplibregl-canvas { outline: none; }
 .wm-card .wm-sea { z-index: 0; }

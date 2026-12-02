@@ -4,13 +4,19 @@ import type { TownProgress } from '../../towns/domain/progress.ts'
 
 const els: HTMLElement[] = []
 const fitCalls: unknown[][] = []
+const mapOpts: { bounds?: [[number, number], [number, number]] }[] = []
 vi.mock('maplibre-gl', () => {
   class Map {
     private h: Record<string, (() => void)[]> = {}
-    touchZoomRotate = { disableRotation() {} }
-    constructor() { queueMicrotask(() => this.h.load?.forEach((f) => f())) }
+    touchZoomRotate = { disableRotation() {}, disable() {} }
+    constructor(o: { bounds?: [[number, number], [number, number]] }) { mapOpts.push(o); queueMicrotask(() => this.h.load?.forEach((f) => f())) }
     on(e: string, a: unknown, b?: unknown) { const f = (typeof a === 'function' ? a : b) as () => void; (this.h[e] ??= []).push(f); return this }
     getStyle() { return { layers: [] } }
+    dragPan = { disable() {} }
+    scrollZoom = { disable() {} }
+    doubleClickZoom = { disable() {} }
+    keyboard = { disable() {} }
+    boxZoom = { disable() {} }
     setLayoutProperty() {}
     addSource() {}
     addLayer() {}
@@ -42,7 +48,7 @@ const town = (id: string, name: string, clearedAt: number | null): TownProgress 
 const marker = (label: string) => els.find((e) => e.getAttribute('aria-label') === label)
 const box = (lat: number, lng: number) => ({ minLat: lat, maxLat: lat + 0.01, minLng: lng, maxLng: lng + 0.01 })
 
-beforeEach(() => { els.length = 0; fitCalls.length = 0; localStorage.clear() })
+beforeEach(() => { mapOpts.length = 0; els.length = 0; fitCalls.length = 0; localStorage.clear() })
 
 test('町が 0 件でも落ちず、帯は 0 | 0', () => {
   render(<WorldMap towns={[]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
@@ -182,4 +188,14 @@ test('新しくクリアした町だけ光る。初めて開いたときは光�
   r2.unmount()
   render(<WorldMap towns={[a, b]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
   expect(document.querySelectorAll('.wm-badge.is-new')).toHaveLength(0)
+})
+
+test('沖縄県（47）が全体図の小さい枠に出る（日本全体の地図には沖縄が入らない）', () => {
+  render(<WorldMap towns={[]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  expect(screen.getByRole('group', { name: '沖縄県' })).toBeInTheDocument()
+  const [main, inset] = mapOpts
+  const has = (b: typeof main.bounds, lng: number, lat: number) => !!b && lng >= b[0][0] && lng <= b[1][0] && lat >= b[0][1] && lat <= b[1][1]
+  expect(has(main.bounds, 127.7, 26.3)).toBe(false) // 本体は本州〜北海道
+  expect(has(inset.bounds, 127.7, 26.3)).toBe(true) // 沖縄本島
+  expect(has(inset.bounds, 127.0, 26.5)).toBe(true) // 本島の北
 })
