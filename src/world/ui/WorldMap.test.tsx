@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { TownProgress } from '../../towns/domain/progress.ts'
 
 const els: HTMLElement[] = []
+const fitCalls: unknown[][] = []
 vi.mock('maplibre-gl', () => {
   class Map {
     private h: Record<string, (() => void)[]> = {}
@@ -19,6 +20,8 @@ vi.mock('maplibre-gl', () => {
     unproject([x, y]: number[]) { return { lng: x / 1000, lat: y / 1000 } }
     getZoom() { return 5 }
     easeTo() {}
+    fitBounds(b: unknown, o: unknown) { fitCalls.push([b, o]) }
+    resize() {}
     remove() {}
   }
   class Marker {
@@ -39,18 +42,16 @@ const town = (id: string, name: string, clearedAt: number | null): TownProgress 
 const marker = (label: string) => els.find((e) => e.getAttribute('aria-label') === label)
 const box = (lat: number, lng: number) => ({ minLat: lat, maxLat: lat + 0.01, minLng: lng, maxLng: lng + 0.01 })
 
-beforeEach(() => { els.length = 0 })
+beforeEach(() => { els.length = 0; fitCalls.length = 0; localStorage.clear() })
 
 test('町が 0 件でも落ちず、帯は 0 | 0', () => {
   render(<WorldMap towns={[]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
-  expect(screen.getByText('行った町')).toBeInTheDocument()
-  expect(screen.getAllByText('0')).toHaveLength(2)
+  expect(screen.getByRole('button', { name: /行った町 0 クリア 0/ })).toBeInTheDocument()
 })
 
 test('2 町（1 つクリア）で行った町 2・クリア 1', () => {
   render(<WorldMap towns={[town('a', '札幌', 1), town('b', '仙台', null)]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
-  expect(screen.getByText('2')).toBeInTheDocument()
-  expect(screen.getByText('1')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /行った町 2 クリア 1/ })).toBeInTheDocument()
 })
 
 test('旗を押すと町の四角に寄せて onOpen、四角が無い町は旗が出ない', async () => {
@@ -105,4 +106,80 @@ test('下の札を押すと行った町の一覧。町を押すとその町へ�
   fireEvent.click(screen.getByRole('button', { name: /赤堤/ }))
   expect(onOpen.mock.calls[0][0].townId).toBe('13112-b')
   expect(screen.queryByRole('dialog', { name: '行った町の一覧' })).not.toBeInTheDocument()
+})
+
+const cleared = (id: string, name: string, city: string | null, at: number) => ({ ...town(id, name, at), city })
+
+test('全国達成率の札は置かない。見出しの看板と「？」はある', () => {
+  render(<WorldMap towns={[]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  expect(screen.queryByText(/全国達成率/)).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'ワールドマップ' })).toBeInTheDocument()
+  const help = screen.getByRole('button', { name: '見かた' })
+  expect(help).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(help)
+  expect(help).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('note')).toHaveTextContent('行った県')
+})
+
+test('日本全体｜エリア別 の切り替え。エリア別は行った町を県ごとに出す', () => {
+  render(<WorldMap towns={[town('13112-a', '経堂', 1), town('27100-a', '梅田', null)]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  expect(screen.getByRole('tab', { name: '日本全体' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByRole('region', { name: 'エリア別' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('tab', { name: 'エリア別' }))
+  expect(screen.getByRole('tab', { name: 'エリア別' })).toHaveAttribute('aria-selected', 'true')
+  const area = screen.getByRole('region', { name: 'エリア別' })
+  expect(area).toHaveTextContent('東京都')
+  expect(area).toHaveTextContent('経堂')
+  expect(area).toHaveTextContent('大阪府')
+  expect(area).toHaveTextContent('梅田')
+  fireEvent.click(screen.getByRole('tab', { name: '日本全体' }))
+  expect(screen.queryByRole('region', { name: 'エリア別' })).not.toBeInTheDocument()
+})
+
+test('エリア別で町を押すとその町へ（onOpen に townId）', async () => {
+  const onOpen = vi.fn()
+  render(<WorldMap towns={[town('13112-a', '経堂', 1)]} onClose={() => {}} onOpen={onOpen} loadBoxes={async () => new Map([['13112-a', box(35.65, 139.63)]])} />)
+  fireEvent.click(screen.getByRole('tab', { name: 'エリア別' }))
+  const btn = within(screen.getByRole('region', { name: 'エリア別' })).getByRole('button', { name: /経堂/ })
+  await waitFor(() => expect(btn).toBeEnabled())
+  fireEvent.click(btn)
+  expect(onOpen.mock.calls[0][0].townId).toBe('13112-a')
+})
+
+test('クリアした町: クリアだけを、町の名前と県つきで丸い札に。新しい順', () => {
+  render(<WorldMap towns={[cleared('13112-a', '経堂', '世田谷区', 10), town('27100-b', '梅田', null), cleared('01100-c', '札幌駅前', '札幌市', 20)]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  const sec = screen.getByRole('region', { name: 'クリアした町' })
+  const items = within(sec).getAllByRole('listitem')
+  expect(items).toHaveLength(2)
+  expect(items[0]).toHaveTextContent('札幌駅前')
+  expect(items[0]).toHaveTextContent('北海道')
+  expect(items[1]).toHaveTextContent('経堂')
+  expect(items[1]).toHaveTextContent('東京都')
+  expect(within(sec).queryByText('梅田')).not.toBeInTheDocument()
+})
+
+test('クリアした町が無いときは、その旨を出す', () => {
+  render(<WorldMap towns={[town('13112-a', '経堂', null)]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  expect(within(screen.getByRole('region', { name: 'クリアした町' })).getByText(/まだ/)).toBeInTheDocument()
+})
+
+test('もっと見る で、今の町の一覧が開く', () => {
+  render(<WorldMap towns={[cleared('13112-a', '経堂', null, 10)]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  fireEvent.click(screen.getByRole('button', { name: /もっと見る/ }))
+  expect(screen.getByRole('dialog', { name: '行った町の一覧' })).toHaveTextContent('経堂')
+})
+
+test('新しくクリアした町だけ光る。初めて開いたときは光らせず、見せたあとは光らない', () => {
+  const a = cleared('13112-a', '経堂', null, 10)
+  const { unmount } = render(<WorldMap towns={[a]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  expect(document.querySelectorAll('.wm-badge.is-new')).toHaveLength(0)
+  unmount()
+  const b = cleared('27100-b', '梅田', null, 20)
+  const r2 = render(<WorldMap towns={[a, b]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  const lit = [...document.querySelectorAll('.wm-badge.is-new')]
+  expect(lit).toHaveLength(1)
+  expect(lit[0]).toHaveTextContent('梅田')
+  r2.unmount()
+  render(<WorldMap towns={[a, b]} onClose={() => {}} onOpen={() => {}} loadBoxes={async () => new Map()} />)
+  expect(document.querySelectorAll('.wm-badge.is-new')).toHaveLength(0)
 })
