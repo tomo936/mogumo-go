@@ -20,8 +20,8 @@ import { evaluate } from '../../badges/domain/evaluate.ts'
 import { BadgeList } from '../../badges/ui/BadgeList.tsx'
 import { EatStatsCard } from './EatStatsCard.tsx'
 import { RecordCalendar } from './RecordCalendar.tsx'
-import { Scenery, SignArt, TabPin, TabStar, RouteIcon, ShopIcon, SneakerIcon, MedalIcon, VisitStar, ChevronR } from './recordArt.tsx'
-import { routeOf, tileValues } from '../domain/route.ts'
+import { Scenery, SignArt, TabPin, TabStar, ShopIcon, SneakerIcon, MedalIcon, VisitStar, ChevronR } from './recordArt.tsx'
+import { tileValues } from '../domain/tiles.ts'
 import { useCountUp } from './useCountUp.ts'
 import { eatStats } from '../domain/eatStats.ts'
 import { areaKm2At, areaTimeline } from '../../towns/domain/area.ts'
@@ -183,8 +183,6 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
   const lv = levelFor(expFromShopIds(visits.map((v) => v.shopId)))
   const badges = useMemo(() => (tab === 'badges' ? evaluate({ visits, cellTimes: area.cellTimes, townAreas: area.townAreas, home }) : []), [tab, visits, area, home])
 
-  const route = useMemo(() => routeOf(visits, dayAt), [visits, dayAt])
-  const [showRoute, setShowRoute] = useState(true) // 「この日のルート」の点線を出すか
   const [moreShops, setMoreShops] = useState(false) // 「もっと見る」: その日のお店を全部出す
   const earned = useMemo(() => evaluate({ visits, cellTimes: area.cellTimes, townAreas: area.townAreas, home }).filter((b) => b.earnedAt !== null).length, [visits, area, home])
   const tiles = tileValues({ clearedTowns: towns.length, badges: earned, visits, at: dayAt })
@@ -264,7 +262,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
             </div>
           )}
           <div className="rc__mapcard rc__card wm-in" style={{ '--i': 3 } as CSSProperties}>
-            <RecordMap cells={cells} towns={towns} t={now} home={home} pins={pins} wave={byStep} outlines={outlines} route={route} showRoute={showRoute} />
+            <RecordMap cells={cells} towns={towns} t={now} home={home} pins={pins} wave={byStep} outlines={outlines} />
             <button
               type="button"
               className="rc__range"
@@ -277,13 +275,6 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
               </svg>
               <small>町</small>
             </button>
-            {route.length >= 2 && (
-              <button type="button" className="rc__route" aria-pressed={showRoute} onClick={() => setShowRoute((v) => !v)}>
-                <RouteIcon />
-                この日のルート
-                <ChevronR />
-              </button>
-            )}
             {range === null && <p className="rc__empty">まだ晴れた場所がありません。お店に行くと、ここに光が広がります</p>}
           </div>
 

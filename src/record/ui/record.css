@@ -679,7 +679,9 @@
 
 
 /* ===== 記録 v2（見本 art/reference/record-v2/record-1201.png。決まりは docs/superpowers/specs/2026-12-01-record-worldmap-v2.md）===== */
-.rc > :not(.rc__scenery):not(.rcal) { position: relative; z-index: 1; }
+/* 重ねて出す画面（カレンダー .rcal・ワールドマップ .wm・見るだけの地図 .vw）は除く。除かないと position: fixed が relative に負けて、
+   ワールドマップが記録の下の方に並び、押しても開かないように見えた（2026-12-02 オーナー「ワールドマップ遷移できなくなってる」） */
+.rc > :not(.rc__scenery):not(.rcal):not(.wm):not(.vw) { position: relative; z-index: 1; }
 .rc > .rc__scenery { position: relative; z-index: 0; }
 .rc { display: flex; flex-direction: column; }
 .rc > * { flex: none; }
@@ -736,11 +738,6 @@
 .rc .rc__range { top: 14px; right: 14px; width: 54px; height: 54px; gap: 2px; border: 2px solid rgba(255, 255, 255, 0.9); background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink); }
 .rc .rc__range[aria-pressed='true'] { background: var(--wm-orange); color: #fff; }
 .rc .rc__range small { font-size: 12px; }
-.rc .rc__route {
-  position: absolute; z-index: 5; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 8px; box-sizing: border-box;
-  border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 999px; background: var(--wm-paper); box-shadow: var(--wm-shadow); color: var(--wm-ink); font-size: 14px; font-weight: 800;
-}
-.rc .rc__route[aria-pressed='false'] { opacity: 0.7; }
 
 /* この日に行ったお店 */
 .rc__today { margin: 0 0 10px; padding: 8px 8px 6px; }

@@ -14,7 +14,7 @@ const sync = vi.fn<Sync>(async () => {})
 vi.mock('../../towns/infra/townsApi.ts', () => ({ syncUntilSettled: (...a: Parameters<Sync>) => sync(...a) }))
 
 vi.mock('../../world/ui/WorldMap.tsx', () => ({ WorldMap: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>world-close</button> }))
-vi.mock('./RecordMap.tsx', () => ({ RecordMap: ({ route, showRoute }: { route: unknown; showRoute: boolean }) => <div data-testid="record-map" data-route={JSON.stringify(route)} data-show={String(showRoute)} /> }))
+vi.mock('./RecordMap.tsx', () => ({ RecordMap: () => <div data-testid="record-map" /> }))
 const mineReviews = vi.fn(async () => [] as unknown[])
 vi.mock('../../reviews/infra/reviewsApi.ts', () => ({ loadAllMine: () => mineReviews(), photoUrls: async () => new Map() }))
 
@@ -188,18 +188,15 @@ test('「カレンダー」ボタンでカレンダーの画面。行った日�
   expect(await screen.findByText('10/5（月）')).toBeInTheDocument()
 })
 
-test('この日のルート: その日のチェックインを時刻の順の点で地図へ渡す。ボタンで出す・隠す', async () => {
+test('「この日のルート」は出さない（2026-12-02 オーナー「この日のルート いらない」）。1 日に 2 軒行っても', async () => {
   const day3: VisitEntry[] = [
     { ...visits[1], shopId: 'hp:L', at: Date.parse('2026-11-03T08:00:00Z'), lat: 35.02, lng: 139.02 },
     { ...visits[1], shopId: 'hp:E', at: Date.parse('2026-11-03T02:00:00Z'), lat: 35.01, lng: 139.01 },
   ]
   load.mockResolvedValueOnce({ cells, visits: [visits[0], ...day3], towns: [] })
   render(<Record home={null} onClose={() => {}} />)
-  const map = await screen.findByTestId('record-map')
-  expect(JSON.parse(map.dataset.route as string)).toEqual([[139.01, 35.01], [139.02, 35.02]])
-  expect(map.dataset.show).toBe('true')
-  await userEvent.click(screen.getByRole('button', { name: /この日のルート/ }))
-  expect(screen.getByTestId('record-map').dataset.show).toBe('false')
+  await screen.findByTestId('record-map')
+  expect(screen.queryByRole('button', { name: /この日のルート/ })).not.toBeInTheDocument()
 })
 
 test('下の 3 つ: マップ達成数＝クリアした町、獲得バッジ＝実績、訪問回数＝その日のチェックイン数', async () => {

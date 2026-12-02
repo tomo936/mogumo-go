@@ -1,6 +1,6 @@
 // 数字を 300ms で数え上がらせる（日付を変えたとき）。「視差効果を減らす」がオンなら、すぐ目標の値にする。
 import { useEffect, useRef, useState } from 'react'
-import { countUpValue } from '../domain/route.ts'
+import { countUpValue } from '../domain/tiles.ts'
 
 export const COUNT_MS = 300
 export const reduceMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches

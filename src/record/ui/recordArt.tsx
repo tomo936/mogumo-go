@@ -19,13 +19,6 @@ export const TabPin = () => (
 export const TabStar = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l2.700 5.700 6.200.8-4.500 4.300 1.100 6.200L12 17l-5.500 3 1.100-6.200L3.100 9.500l6.200-.8z" /></svg>
 )
-export const RouteIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-    <circle cx="14" cy="14" r="12.500" fill="#fff3e0" stroke="#ff8a29" strokeWidth="2" />
-    <path d="M5.500 20l6-8 3.500 4 3-3.500 4.500 7.500z" fill="#7bbf6a" stroke="#4f9a4a" strokeWidth="1.400" strokeLinejoin="round" />
-    <circle cx="19" cy="9" r="2" fill="#ffb347" />
-  </svg>
-)
 export const ShopIcon = () => (
   <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
     <path d="M3 11l2.500-6.500h17L25 11z" fill="#ff9b3d" stroke="#d96a12" strokeWidth="1.800" strokeLinejoin="round" />
