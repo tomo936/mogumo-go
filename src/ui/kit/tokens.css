@@ -1,0 +1,78 @@
+/* もぐもGO の見た目の決まり（トークン）。2026-12-02 案。
+   正は見本 art/reference/zukan-v3/list-2col-1130.png・detail-1130.png、art/reference/record-v2/record-1201.png・worldmap-1201.png。
+   いちばん大事な決まり（ボタンと表示を分ける）:
+     押せる物 = ふくらんでいる。半円（丸）の形・上に白いつや・下に厚み（--kit-lip）・やわらかい影。押すと厚みの分だけ沈む。
+     表示     = 紙に印刷されている。厚みも影もつやも無い。形は半円にしない（角 8px の札・丸い判子・旗・文字だけ）。
+   まだどの画面にもつないでいない（src/ui/kit/ の部品だけが使う）。 */
+:root {
+  /* 文字の色 */
+  --kit-ink: #5a3a1e; /* 本文・見出し（見本の濃い茶） */
+  --kit-ink-soft: #8a6a4a; /* 小さい説明 */
+  --kit-ink-lav: #5d4a8c; /* 「？」のお店まわり（むらさきの地の上） */
+
+  /* 面 */
+  --kit-paper: #fff8ef; /* カード・パネルの紙 */
+  --kit-paper-line: #ead3b8; /* 紙の上の区切り線・点線 */
+  --kit-tint: #fbe7d0; /* 表示の札の地（平らな色。グラデーションにしない） */
+  --kit-tint-lav: #e6dcf8;
+
+  /* 押せる物の色（上→下のグラデーション＋下の厚み） */
+  --kit-orange-hi: #ffb442;
+  --kit-orange-lo: #fc9830;
+  --kit-orange-lip: #d4691a;
+  --kit-orange-text: #ffffff;
+  --kit-cream-hi: #fffaf3;
+  --kit-cream-lo: #fbe6cd;
+  --kit-cream-lip: #e2bd96;
+  --kit-groove: #f3e2cc; /* 切り替えの溝（へこんでいる） */
+
+  /* 差し色 */
+  --kit-accent: #e8742a; /* 数字・リンクの橙（文字用。白の上で読める濃さ） */
+  --kit-alert: #e5484d; /* 赤い点（新着） */
+  --kit-new: #f0643c; /* NEW の旗 */
+  --kit-icon-line: #7a4a26; /* アイコンの縁の茶色 */
+  --kit-green: #7fcf9a; /* 進み具合 */
+
+  /* 段（銅・銀・金）。ink は文字・線、tint は面 */
+  --kit-bronze: #c9763a;
+  --kit-bronze-ink: #9a4f1c;
+  --kit-bronze-tint: #f8dcc3;
+  --kit-silver: #8f9fb2;
+  --kit-silver-ink: #5d6b7d;
+  --kit-silver-tint: #e3e9f0;
+  --kit-gold: #e2a80e;
+  --kit-gold-ink: #9a6a00;
+  --kit-gold-tint: #fbebb4;
+
+  /* 角の丸み: 押せる物は半円だけ。表示は 8px。面は 18（カード）・22（パネル） */
+  --kit-r-action: 999px;
+  --kit-r-tag: 8px;
+  --kit-r-card: 18px;
+  --kit-r-panel: 22px;
+
+  /* つや・厚み・影（押せる物だけが使う） */
+  --kit-rim: inset 0 0 0 2px rgba(255, 255, 255, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  --kit-lip-h: 3px; /* 押せる物の厚み。押すとこれだけ沈む */
+  --kit-drop: 0 6px 10px -2px rgba(120, 70, 30, 0.22);
+  --kit-card-shadow: 0 3px 0 rgba(214, 160, 116, 0.3), 0 6px 12px rgba(120, 70, 30, 0.18);
+
+  /* 文字（丸ゴシック。読み込みは画面ごと。無ければヒラギノ丸ゴ → system-ui） */
+  --kit-font: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+  --kit-fs-title: 22px;
+  --kit-fs-head: 17px;
+  --kit-fs-body: 14px;
+  --kit-fs-small: 12px;
+  --kit-fs-num: 18px;
+  --kit-fw: 800;
+
+  /* 大きさ: 押せる物の高さは 52（大）・44（並）・36（小。押せる範囲は 44 に広げる） */
+  --kit-h-lg: 52px;
+  --kit-h-md: 44px;
+  --kit-h-sm: 36px;
+  --kit-hit: 44px;
+
+  /* 動き: 押す瞬間は短く、戻りはやわらかく（ease-out だけ） */
+  --kit-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --kit-press-in: 60ms;
+  --kit-press-out: 180ms;
+}
