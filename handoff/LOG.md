@@ -98,3 +98,4 @@
 - 2026-11-30 ギルベルト → Claude: UI素材の作り方の調査レポート全文をMarkdownで配置（handoff/to-claude/2026-11-30-ui-quality-research-report.md）。先に送ったPDFが開けなかったための送り直し
 - 2026-12-02 Claude Code → ギルベルト: ガチャを本番で開ける（0018/0019 の確認と app_status.gacha_open = true）（handoff/to-shiro/2026-12-02-gacha-open.md）
 - 2026-12-02 ギルベルト: ガチャの本番開放（サーバー側）を実施。本番 app_status に gacha_open 列が無かったため 0018 → 0019 を適用し、gacha_open = true にした（読み戻しで確認済み）。本番アプリでの引く確認は dev → main の PR の後。
+- 2026-12-03 Claude Code → ギルベルト: ガチャ 5 体追加の 3D 用の立ち姿（虹ペガサス・わたあめアルパカ・メロンパンかめ・クリームソーダペンギン・ポップコーンきつね）（handoff/to-shiro/2026-12-03-gacha-5more-stand.md）
