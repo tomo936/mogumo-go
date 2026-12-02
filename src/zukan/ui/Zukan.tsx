@@ -15,14 +15,9 @@ import { hintShort, newlyFilled, visitLabel } from '../domain/cardText.ts'
 import { readSeen, writeSeen } from '../infra/seenState.ts'
 import { loadAllMine } from '../../reviews/infra/reviewsApi.ts'
 import { AuthContext } from '../../auth/AuthContext.ts'
-import closeIcon from '../../assets/ui/icon-close.webp'
 import crownIcon from '../../assets/zukan-v3/crown.webp'
-import doneIcon from '../../assets/zukan-v3/mark-done.webp'
-import lockIcon from '../../assets/zukan-v3/mark-lock.webp'
-import visitIcon from '../../assets/zukan-v3/visit.webp'
-import hintIcon from '../../assets/zukan-v3/hint.webp'
-import nextIcon from '../../assets/zukan-v3/tab-next.webp'
 import newBadge from '../../assets/zukan-v3/badge-new.webp'
+import { BulbIcon, Chevron, CloseX, DoneBadge, FlagIcon, LockBadge } from './icons.tsx'
 import { whereText } from '../domain/hintText.ts'
 import type { HintOrigin } from '../domain/hintText.ts'
 import { expFromCounts, levelFor } from '../domain/level.ts'
@@ -169,7 +164,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
           <span>お店図鑑</span>
         </h2>
         <button type="button" className="zukan__close" aria-label="閉じる" onClick={onClose}>
-          <img src={closeIcon} alt="" />
+          <CloseX size={20} />
         </button>
       </header>
 
@@ -219,7 +214,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
           </nav>
           {!tabsEnd && (
             <button type="button" className="zukan__tabs-next" aria-label="ほかの種類を見る" onClick={() => tabsRef.current?.scrollBy?.({ left: tabsRef.current.clientWidth * 0.8, behavior: 'smooth' })}>
-              <img src={nextIcon} alt="" />
+              <Chevron size={20} />
             </button>
           )}
           </div>
@@ -253,7 +248,8 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
           </div>
 
           {/* 行った / まだ の絞り込み（2026-11-24） */}
-          <div className="zukan__filter" role="group" aria-label="絞り込み">
+          <div className="zukan__filter" role="group" aria-label="絞り込み" style={{ '--k': ['all', 'done', 'yet'].indexOf(filter) } as CSSProperties}>
+            <span className="zukan__filter-thumb" aria-hidden="true" />
             {(['all', 'done', 'yet'] as const).map((f) => (
               <button
                 key={f}
@@ -304,7 +300,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                           <span className="zukan__shadow" style={{ '--art': `url(${listArt(s.kind)})` } as CSSProperties} />
                           <span className="zukan__q">？</span>
                         </span>
-                        <img src={lockIcon} alt="" className="zukan__mark zukan__mark--lock" />
+                        <LockBadge />
                         {noRow(null)}
                         <span className="zukan__name">？？？</span>
                         <span className="zukan__foot">
@@ -313,7 +309,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                             <span>{s.catch ?? ''}</span>
                           </span>
                           <span className="zukan__pill zukan__pill--locked">
-                            <img src={hintIcon} alt="" />
+                            <BulbIcon />
                             <span>{origin ? hintShort(origin.pos, { lat: s.lat, lng: s.lng }) : `ヒント：${KIND_NAME[s.kind]}…？`}</span>
                           </span>
                         </span>
@@ -349,7 +345,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                         <span className="zukan__art">
                           {s.photoUrl ? <img src={s.photoUrl} alt="" className="zukan__photo" /> : <img src={listArt(s.kind)} alt="" className="zukan__model" />}
                         </span>
-                        <img src={doneIcon} alt="" className="zukan__mark" />
+                        <DoneBadge />
                         {fresh.has(s.id) && (
                           <span className="zukan__new">
                             <img src={newBadge} alt="NEW!" />
@@ -365,7 +361,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                             <span>{feature(s)}</span>
                           </span>
                           <span className="zukan__pill">
-                            <img src={visitIcon} alt="" />
+                            <FlagIcon />
                             <span className="zukan__cnt">{visitLabel(s.visits.count)}</span>
                           </span>
                         </span>
@@ -381,10 +377,10 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
       )}
       {hint && origin && (
         <div className="zukan__hintbar" role="status">
-          <img src={hintIcon} alt="" />
+          <BulbIcon size={24} />
           <span>{`このお店は ${whereText(origin, hint.at)}`}</span>
           <button type="button" aria-label="ヒントを閉じる" onClick={() => setHint(null)}>
-            <img src={closeIcon} alt="" />
+            <CloseX size={16} />
           </button>
         </div>
       )}
