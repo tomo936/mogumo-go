@@ -29,6 +29,16 @@ export function SecondaryButton({ size = 'md', wide, icon, className, children, 
   )
 }
 
+// 危険な操作の副ボタン（消す・退会など）。赤の輪郭だけで塗らない。主役は橙の「やめる」側に置く
+export function DangerButton({ size = 'md', wide, icon, className, children, ...rest }: BtnProps) {
+  return (
+    <button type="button" className={cls('kit-btn kit-btn--danger', `kit-btn--${size}`, wide && 'kit-btn--wide', className)} {...rest}>
+      {icon}
+      {children}
+    </button>
+  )
+}
+
 // 丸いアイコンボタン（閉じる・戻る・送る・地図の上の丸）。label は読み上げ用で必須
 type RoundProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & {
   label: string

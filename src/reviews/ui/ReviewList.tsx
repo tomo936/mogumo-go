@@ -6,6 +6,7 @@ import type { Review } from '../domain/review.ts'
 import { loadOthers, loadSummary, photoUrls, reportReview } from '../infra/reviewsApi.ts'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
+import { DangerButton, SecondaryButton, TextLink } from '../../ui/kit/Buttons.tsx'
 
 type Props = {
   shopId: string
@@ -49,12 +50,12 @@ function Item({ r, url, onZoom, report, canReport }: { r: Review; url: string | 
         {menu === 'confirm' && (
           <div className="rv-item__confirm">
             <span>この感想を通報しますか？</span>
-            <button type="button" className="rv-item__report" onClick={send}>
+            <DangerButton size="sm" onClick={send}>
               通報する
-            </button>
-            <button type="button" className="rv-item__cancel" onClick={() => setMenu('closed')}>
+            </DangerButton>
+            <SecondaryButton size="sm" onClick={() => setMenu('closed')}>
               やめる
-            </button>
+            </SecondaryButton>
           </div>
         )}
         {menu === 'sending' && <p className="rv-item__msg">送っています…</p>}
@@ -106,7 +107,7 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
   }, [shopId, page, load, photos])
 
   return (
-    <div className="zd-box">
+    <div className="zd-box kit-panel">
       <h3 className="zd-box__title">
         みんなの感想
         {sum && <small>{`${sum.count}件`}</small>}
@@ -128,9 +129,9 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
         </ul>
       )}
       {hasMore && (
-        <button type="button" className="zd-box__more" onClick={() => setPage(page + 1)}>
+        <TextLink className="zd-box__more" onClick={() => setPage(page + 1)}>
           もっと見る
-        </button>
+        </TextLink>
       )}
       {zoom && (
         <div className="rv-zoom" role="dialog" aria-label="写真">

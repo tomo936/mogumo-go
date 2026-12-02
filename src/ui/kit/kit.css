@@ -5,6 +5,7 @@
 /* ===== 押せる物 ===== */
 .kit-btn,
 .kit-round {
+  box-sizing: border-box;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -167,6 +168,59 @@
 .kit-link.is-pressed {
   opacity: 0.5;
   transition-duration: var(--kit-press-in);
+}
+
+/* ===== 面（押せない。カード・シート・パネルの地） ===== */
+/* 大きな面: 図鑑の一覧のカードと同じ作り（桃のふち＋やわらかい影 1 種類。太い縁・ベタ影はやめた） */
+.kit-panel {
+  position: relative;
+  border: 1px solid var(--kit-panel-line);
+  border-radius: var(--kit-r-card);
+  background: linear-gradient(rgb(254, 246, 237), rgb(252, 238, 222));
+  box-shadow: inset 0 0 0 2.5px var(--kit-panel-ring), inset 0 0 0 4px rgba(255, 255, 255, 0.7), var(--kit-card-shadow);
+  color: var(--kit-ink);
+  font-family: var(--kit-font);
+}
+.kit-panel--sheet {
+  border-radius: var(--kit-r-panel);
+}
+/* 面の中の平らな区画: 影なし・厚みなし・半円にしない */
+.kit-plate {
+  border: 1.5px solid var(--kit-paper-line);
+  border-radius: 14px;
+  background: var(--kit-paper);
+  color: var(--kit-ink);
+  font-family: var(--kit-font);
+}
+.kit-plate--tint {
+  border-color: transparent;
+  background: var(--kit-tint);
+}
+/* 見出し（面の中の小見出し）と注意の札 */
+.kit-heading {
+  margin: 0;
+  color: var(--kit-ink);
+  font-family: var(--kit-font);
+  font-size: var(--kit-fs-head);
+  font-weight: var(--kit-fw);
+}
+.kit-note {
+  margin: 0;
+  color: var(--kit-ink-soft);
+  font-family: var(--kit-font);
+  font-size: var(--kit-fs-small);
+  font-weight: 700;
+  line-height: 1.6;
+}
+/* 危険な操作の副ボタン: 赤の輪郭（塗らない）。主は「やめる」側の橙 */
+.kit-btn--danger {
+  --lip: #e8b8ad;
+  background: var(--kit-paper);
+  color: var(--kit-danger);
+  box-shadow: inset 0 0 0 2px var(--kit-danger), 0 var(--kit-lip-h) 0 var(--lip), var(--kit-drop);
+}
+.kit-btn--danger:active {
+  box-shadow: inset 0 0 0 2px var(--kit-danger), 0 0 0 var(--lip), 0 2px 4px -2px rgba(120, 70, 30, 0.22);
 }
 
 /* ===== 表示（押せない） ===== */

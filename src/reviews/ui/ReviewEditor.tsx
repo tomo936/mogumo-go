@@ -8,6 +8,9 @@ import { deleteReview, saveReview } from '../infra/reviewsApi.ts'
 import type { PhotoChange } from '../infra/reviewsApi.ts'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { DangerButton, PrimaryButton, SecondaryButton } from '../../ui/kit/Buttons.tsx'
+
+const LEFT_SHOW_UNDER = 50 // 残りがこれ以下になってから「あと〇文字」を出す
 
 type Props = {
   shopName: string
@@ -85,7 +88,7 @@ export function ReviewEditor({ shopName, shopId, checkinId, visitDay, existing, 
         </div>
       </header>
 
-      <div className="rv-ed__box">
+      <div className="rv-ed__box kit-panel">
         <div className="rv-ed__label">星</div>
         <div className="rv-ed__stars" role="radiogroup" aria-label="星">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -104,7 +107,7 @@ export function ReviewEditor({ shopName, shopId, checkinId, visitDay, existing, 
         </div>
       </div>
 
-      <div className="rv-ed__box">
+      <div className="rv-ed__box kit-panel">
         <label className="rv-ed__label" htmlFor="rv-ed-body">
           ひとこと
         </label>
@@ -112,15 +115,15 @@ export function ReviewEditor({ shopName, shopId, checkinId, visitDay, existing, 
         {tooLong ? (
           <p className="rv-ed__warn" role="alert">{`${REVIEW_BODY_MAX} 文字までです`}</p>
         ) : (
-          <p className="rv-ed__left">{`あと ${left} 文字`}</p>
+          left <= LEFT_SHOW_UNDER && <p className="rv-ed__left">{`あと ${left} 文字`}</p>
         )}
       </div>
 
-      <div className="rv-ed__box">
+      <div className="rv-ed__box kit-panel">
         <div className="rv-ed__label">写真</div>
         {preview && <img className="rv-ed__photo" src={preview} alt="選んだ写真" />}
         <div className="rv-ed__photo-row">
-          <label className="rv-ed__pick">
+          <label className="kit-btn kit-btn--secondary kit-btn--md rv-ed__pick">
             {hasPhoto ? '写真を替える' : '写真を選ぶ'}
             <input
               type="file"
@@ -134,16 +137,14 @@ export function ReviewEditor({ shopName, shopId, checkinId, visitDay, existing, 
             />
           </label>
           {hasPhoto && (
-            <button type="button" className="rv-ed__sub" onClick={() => setPhoto({ kind: 'remove' })}>
-              外す
-            </button>
+            <SecondaryButton onClick={() => setPhoto({ kind: 'remove' })}>外す</SecondaryButton>
           )}
         </div>
       </div>
 
-      <div className="rv-ed__box rv-ed__public">
+      <div className="rv-ed__box rv-ed__public kit-panel">
         <span id="rv-ed-public">みんなに見せる</span>
-        <span className="rv-ed__mode">{isPublic ? 'みんなが見られます' : '自分だけ'}</span>
+        {!isPublic && <span className="rv-ed__mode">自分だけ</span>}
         <button type="button" role="switch" aria-checked={isPublic} aria-labelledby="rv-ed-public" className={`rv-ed__switch${isPublic ? ' rv-ed__switch--on' : ''}`} onClick={() => (guest ? onNeedLink?.() : setIsPublic(!isPublic))}>
           <i />
         </button>
@@ -152,25 +153,27 @@ export function ReviewEditor({ shopName, shopId, checkinId, visitDay, existing, 
 
       {error && <p className="rv-ed__warn rv-ed__error" role="alert">{error}</p>}
 
-      <button type="button" className="rv-ed__save" disabled={!check.ok || busy} onClick={onSave}>
+      <PrimaryButton wide className="rv-ed__save" disabled={!check.ok || busy} onClick={onSave}>
         {busy ? '保存しています…' : '保存'}
-      </button>
+      </PrimaryButton>
 
       {existing &&
         (confirmDelete ? (
           <div className="rv-ed__confirm">
             <p>この感想を消しますか？写真も消えます。</p>
-            <button type="button" className="rv-ed__danger" disabled={busy} onClick={onDelete}>
-              消す
-            </button>
-            <button type="button" className="rv-ed__sub" disabled={busy} onClick={() => setConfirmDelete(false)}>
-              やめる
-            </button>
+            <div className="rv-ed__confirm-row">
+              <DangerButton disabled={busy} onClick={onDelete}>
+                消す
+              </DangerButton>
+              <SecondaryButton disabled={busy} onClick={() => setConfirmDelete(false)}>
+                やめる
+              </SecondaryButton>
+            </div>
           </div>
         ) : (
-          <button type="button" className="rv-ed__delete" disabled={busy} onClick={() => setConfirmDelete(true)}>
+          <DangerButton wide className="rv-ed__delete" disabled={busy} onClick={() => setConfirmDelete(true)}>
             この感想を消す
-          </button>
+          </DangerButton>
         ))}
     </section>
   )

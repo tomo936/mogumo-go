@@ -1,8 +1,9 @@
-/* 週ミッション（気配のシートの下のチケット3枚）。手帳風: 茶色の線・平らな色 */
+/* 週ミッション（気配のシートの下のチケット 3 枚）。2026-12-03 段 1: キットの面・札・色（旧「旅の手帳」の茶の縁・緑・赤みをやめる）。
+   むずかしさは橙の濃さ（薄・中・濃）の 3 段 */
 .mission {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1.5px dashed #c9b896;
+  border-top: 1.5px dashed var(--kit-paper-line);
 }
 .mission__head {
   display: flex;
@@ -12,23 +13,24 @@
 }
 .mission__head h3 {
   margin: 0;
-  font-size: 15px;
-  color: #4a3b2c;
+  font-size: var(--kit-fs-head);
+  color: var(--kit-ink);
 }
 .mission__head span,
 .mission__note {
-  font-size: 11px;
-  color: #7a6450;
+  font-size: var(--kit-fs-small);
+  font-weight: 700;
+  color: var(--kit-ink-soft);
 }
 .mission__note {
-  margin: 6px 2px 0;
+  margin: 8px 2px 0;
 }
 .mission__error {
   text-align: center;
 }
 .mission__strip {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -45,36 +47,38 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 9px 5px 8px;
-  border: 1.5px solid #8a6a48;
-  border-radius: 10px;
-  background: #fffdf7;
-  color: #4a3b2c;
+  padding: 10px 5px 9px;
+  border: 1.5px solid var(--kit-paper-line);
+  border-radius: 12px;
+  background: var(--kit-paper);
+  color: var(--kit-ink);
   font: inherit;
   text-align: center;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .mission-ticket.is-open {
-  box-shadow: 0 0 0 2px #c2652a;
+  border-color: var(--kit-accent);
+  box-shadow: 0 0 0 1.5px var(--kit-accent);
 }
 .mission-ticket.is-done {
-  background: #f7f0e1;
+  border-color: transparent;
+  background: var(--kit-gold-tint);
 }
 .mission-ticket__level {
   padding: 2px 8px;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 11px; /* 10px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
+  border-radius: var(--kit-r-tag);
+  font-size: 11px;
   font-weight: 800;
 }
-.mission-ticket--easy .mission-ticket__level { background: #e8a050; }
-.mission-ticket--normal .mission-ticket__level { background: #c2652a; }
-.mission-ticket--hard .mission-ticket__level { background: #8a4a3a; }
+.mission-ticket--easy .mission-ticket__level { background: #fde0b8; color: #7a3f0e; }
+.mission-ticket--normal .mission-ticket__level { background: #f7a74a; color: #4a2a0c; }
+.mission-ticket--hard .mission-ticket__level { background: var(--kit-orange-lip); color: #fff; }
 .mission-ticket__title {
   min-height: 2.6em;
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--kit-fs-small);
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -82,50 +86,54 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 18px;
+  font-size: var(--kit-fs-num);
   font-weight: 800;
-  color: #a87a00;
+  color: var(--kit-gold-ink);
   font-variant-numeric: tabular-nums;
 }
 .mission-ticket__gauge {
   width: 80%;
-  height: 5px;
-  border-radius: 3px;
-  background: #efe6d2;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--kit-groove);
   overflow: hidden;
 }
 .mission-ticket__gauge i {
   display: block;
   height: 100%;
-  background: #c2652a;
+  border-radius: 99px;
+  background: var(--kit-orange-lo);
 }
 .mission-ticket small {
-  font-size: 11px; /* 10px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
-  color: #7a6450;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--kit-ink-soft);
   font-variant-numeric: tabular-nums;
 }
+/* 達成は金の判子 */
 .mission-ticket__stamp {
   position: absolute;
   top: -8px;
   right: -5px;
-  background: #fffdf7;
-  padding: 0 3px;
-  border: 1.5px solid #c2652a;
+  background: var(--kit-paper);
+  padding: 0 4px;
+  border: 1.5px solid var(--kit-gold);
   border-radius: 4px;
-  color: #c2652a;
-  font-size: 11px; /* 10px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
+  color: var(--kit-gold-ink);
+  font-size: 11px;
   font-weight: 800;
   transform: rotate(-8deg);
 }
 .mission__detail {
   margin: 8px 2px 0;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: #fffdf7;
-  border: 1px solid #c9b896;
-  font-size: 12px;
-  color: #4a3b2c;
+  padding: 8px 10px;
+  border-radius: var(--kit-r-tag);
+  background: var(--kit-tint);
+  font-size: var(--kit-fs-small);
+  font-weight: 700;
+  color: var(--kit-ink);
+  text-wrap: pretty;
 }
 .mission-banner::before {
-  background: #dba400;
+  background: var(--kit-gold);
 }

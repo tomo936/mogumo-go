@@ -29,6 +29,7 @@
   /* 差し色 */
   --kit-accent: #e8742a; /* 数字・リンクの橙（文字用。白の上で読める濃さ） */
   --kit-alert: #e5484d; /* 赤い点（新着） */
+  --kit-danger: #b5462f; /* 消す・やめるなど危険な操作の文字と輪郭（煉瓦の赤） */
   --kit-new: #f0643c; /* NEW の旗 */
   --kit-icon-line: #7a4a26; /* アイコンの縁の茶色 */
   --kit-green: #7fcf9a; /* 進み具合 */
@@ -54,6 +55,8 @@
   --kit-rim: inset 0 0 0 2px rgba(255, 255, 255, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.9);
   --kit-lip-h: 3px; /* 押せる物の厚み。押すとこれだけ沈む */
   --kit-drop: 0 6px 10px -2px rgba(120, 70, 30, 0.22);
+  --kit-panel-line: #dba077; /* 面（.kit-panel）の外の線 */
+  --kit-panel-ring: #ffd2b0; /* 面のふちの桃の帯 */
   --kit-card-shadow: 0 3px 0 rgba(214, 160, 116, 0.3), 0 6px 12px rgba(120, 70, 30, 0.18);
 
   /* 文字（丸ゴシック。読み込みは画面ごと。無ければヒラギノ丸ゴ → system-ui） */

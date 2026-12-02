@@ -25,3 +25,12 @@ test('やっぱりやめるで戻れる。失敗したら知らせて onDeleted 
   expect(await screen.findByRole('alert')).toHaveTextContent('消せませんでした')
   expect(onDeleted).not.toHaveBeenCalled()
 })
+
+test('主役は安全な「やめない」（橙）、消すほうは赤の輪郭の副ボタン。やめないは onClose', async () => {
+  const onClose = vi.fn()
+  render(<DeleteAccount remove={async () => true} onDeleted={vi.fn()} onClose={onClose} />)
+  expect(screen.getByRole('button', { name: 'やめない' })).toHaveClass('kit-btn--primary')
+  expect(screen.getByRole('button', { name: '消してやめる' })).toHaveClass('kit-btn--danger')
+  await userEvent.click(screen.getByRole('button', { name: 'やめない' }))
+  expect(onClose).toHaveBeenCalledTimes(1)
+})

@@ -721,15 +721,16 @@ button.zukan__card:active {
   .zukan__hintbar { animation-duration: 1ms; }
 }
 
-/* ---------- 詳細 ---------- */
+/* ---------- 詳細（2026-12-03 段 1: 旧「旅の手帳」の太い縁・ベタ影をやめ、キットの面。見本 art/reference/zukan-v3/detail-1130.png） ---------- */
 .zd {
   position: fixed;
   inset: 0;
   z-index: 31;
   overflow-y: auto;
   padding: env(safe-area-inset-top) 0 calc(26px + env(safe-area-inset-bottom));
-  color: #5a3a1e;
-  background: #fff6e4 repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255, 200, 140, 0.12) 14px 28px);
+  color: var(--kit-ink);
+  /* 一覧と同じ町の絵（スクロールしても動かない） */
+  background: #f6e7cf url('../../assets/zukan-v3/bg-town.webp') center top / cover no-repeat fixed;
 }
 .zd__bar {
   display: flex;
@@ -738,35 +739,26 @@ button.zukan__card:active {
   padding: 14px 16px 6px;
   font-weight: 800;
 }
+.zd__bar > span {
+  padding: 2px 10px;
+  border-radius: var(--kit-r-tag);
+  background: rgba(255, 248, 239, 0.85);
+  font-size: var(--kit-fs-body);
+  font-variant-numeric: tabular-nums;
+}
 .zd__hero {
-  --m: #d98a4e;
-  --hi: #f3b685;
-  --lo: #a65a28;
-  position: relative;
-  margin: 4px 18px 0;
-  padding: 12px 12px 14px;
-  border: 3px solid #4a2f18;
-  border-radius: 22px;
-  background: linear-gradient(118deg, var(--m) 0 60%, var(--hi) 60% 67%, var(--m) 67% 72%, var(--hi) 72% 75%, var(--m) 75%);
-  box-shadow: inset -6px -6px 0 var(--lo), 5px 5px 0 #4a2f18;
+  margin: 4px 16px 0;
+  padding: 14px 14px 16px;
+  text-align: center;
 }
-.zd__hero--silver {
-  --m: #c3cdd8;
-  --hi: #eef3f8;
-  --lo: #8d9cad;
-}
-.zd__hero--gold {
-  --m: #f5c330;
-  --hi: #ffe68a;
-  --lo: #c98a00;
-}
+/* 回転する 3D の場所（あとで作る）。今は絵のまま。段の色を細い輪で見せる */
 .zd__art {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 14px;
-  background: #fffaf0;
-  border: 2.5px solid #4a2f18;
+  background: var(--kit-paper);
+  box-shadow: 0 0 0 3px var(--t), 0 0 0 4px rgba(255, 255, 255, 0.7);
 }
 .zd__art img {
   display: block;
@@ -782,128 +774,94 @@ button.zukan__card:active {
   left: 8px;
   bottom: 8px;
   padding: 2px 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.9);
-  font-size: 11px; /* 10px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
+  border-radius: var(--kit-r-tag);
+  background: rgba(255, 248, 239, 0.92);
+  font-size: 11px;
   font-weight: 800;
 }
 .zd__name {
-  margin: 10px 0 8px;
-  padding: 6px;
-  border: 2.5px solid #4a2f18;
-  border-radius: 12px;
-  background: #fff;
-  color: #4a2f18;
-  text-align: center;
-  font-size: 20px;
-  font-weight: 800;
+  margin: 16px 0 10px;
+  color: var(--kit-ink);
+  font-size: var(--kit-fs-title);
+  font-weight: 900;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 .zd__chips {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.zd__chip {
-  display: flex;
   align-items: center;
-  gap: 3px;
-  height: 26px;
-  padding: 0 10px;
-  border: 2px solid #4a2f18;
-  border-radius: 99px;
-  background: #fff;
-  color: #4a2f18;
-  font-size: 12px;
-  font-weight: 800;
-}
-.zd__chip img {
-  width: 20px;
-  height: 20px;
-  margin-left: -5px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .zd__chip--tier {
-  background: #4a2f18;
-  color: #ffe68a;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--kit-r-tag);
+  background: var(--t-tint);
+  color: var(--t-ink);
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
 }
 .zd__catch {
-  margin: 10px 4px 0;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #4a2f18;
+  margin: 12px 4px 0;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--kit-paper-line);
+  font-size: var(--kit-fs-body);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--kit-ink);
+  text-wrap: pretty;
 }
 /* 訪問のしおり（上のふちから下がる。色は枠の段） */
 .zd__ribbon {
   position: absolute;
-  right: 18px;
-  top: -3px;
-  filter: drop-shadow(0 2px 2px rgba(90, 50, 20, 0.25));
+  right: 20px;
+  top: -1px;
   pointer-events: none;
 }
 .zd__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 18px 18px 0;
+  margin: 14px 16px 0;
+  padding: 12px 0;
+  background: var(--kit-paper);
 }
 .zd__stats div {
-  padding: 10px 4px;
+  padding: 0 4px;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--kit-fs-small);
   font-weight: 800;
-  background: #fff;
-  border: 2.5px solid #4a2f18;
-  border-radius: 16px;
-  box-shadow: 3px 3px 0 #4a2f18;
+  color: var(--kit-ink-soft);
+}
+.zd__stats div + div {
+  border-left: 1.5px dashed var(--kit-paper-line);
 }
 .zd__stats b {
   display: block;
-  font-size: 19px;
-  font-weight: 800;
-  color: #e8782f;
+  margin-bottom: 2px;
+  font-size: var(--kit-fs-num);
+  font-weight: 900;
+  color: var(--kit-ink);
+  font-variant-numeric: tabular-nums;
 }
 .zd__stats small {
-  font-size: 11px;
+  font-size: var(--kit-fs-small);
 }
-.zd__locate {
-  display: block;
-  width: calc(100% - 36px);
-  height: 52px;
-  margin: 18px auto 0;
-  border: 2.5px solid #8a5a32;
-  border-radius: 99px;
-  background: #e8782f;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  box-shadow: 0 4px 0 #8a5a32;
-}
-
-/* 共有する（2026-11-24 B-19）。「地図で見る」の下に、同じ形の白いボタン（主役は地図で見る） */
-.zd__share {
-  display: block;
-  width: calc(100% - 36px);
-  height: 48px;
-  margin: 14px auto 0;
-  border: 2.5px solid #8a5a32;
-  border-radius: 99px;
-  background: #fff;
-  color: #8a5a32;
-  font-size: 15px;
-  font-weight: 800;
-  box-shadow: 0 4px 0 #8a5a32;
-}
-.zd__share:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #8a5a32;
+.zd__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 16px 0;
 }
 .zd__share-msg {
   margin: 10px 0 0;
   text-align: center;
   font-size: 13px;
   font-weight: 700;
-  color: #8a5a32;
+  color: var(--kit-ink-soft);
 }
 
 

@@ -15,10 +15,12 @@ import { shareOut, shareImage } from '../../share/infra/share.ts'
 import { drawShareCard } from '../../share/infra/shareCard.ts'
 import { loadMine, photoUrls } from '../../reviews/infra/reviewsApi.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
-import { VisitRibbon } from '../../ui/kit/Status.tsx'
+import { KindLabel, VisitRibbon } from '../../ui/kit/Status.tsx'
+import { PrimaryButton, SecondaryButton } from '../../ui/kit/Buttons.tsx'
 
 // 段の呼び名は 銅（1〜2 回）・銀（3〜9 回）・金（10 回〜）。2026-11-12 オーナー「金銀銅」
 const TIER_CHIP = { normal: '銅の枠', silver: '銀の枠', gold: '金の枠' } as const
+const TIER_NAME = { normal: 'bronze', silver: 'silver', gold: 'gold' } as const
 
 // '2026-11-03' → '2026.11.03'、'11.03'
 const dotted = (day: string) => day.replaceAll('-', '.')
@@ -76,19 +78,16 @@ export function ZukanDetail({ shop, no, onBack, onLocate }: Props) {
         {no && <span>{no}</span>}
       </header>
 
-      <div className={`zd__hero zd__hero--${tier}`}>
+      <div className={`zd__hero kit-panel kit-tier--${TIER_NAME[tier]}`}>
         <div className="zd__art">
           {shop.photoUrl ? <img src={shop.photoUrl} alt="" /> : <img src={cardUrl(shop.kind)} alt="" className="zd__model" />}
           {shop.photoUrl && <span className="zd__label">公式の写真</span>}
         </div>
         <h2 className="zd__name">{v ? shop.name : '？？？'}</h2>
         <div className="zd__chips">
-          <span className="zd__chip">
-            <img src={kindIcon(shop.kind)} alt="" />
-            {KIND_LABEL[shop.kind]}
-          </span>
-          {shop.budgetName && <span className="zd__chip">{shop.budgetName}</span>}
-          <span className="zd__chip zd__chip--tier">{TIER_CHIP[tier]}</span>
+          <KindLabel icon={kindIcon(shop.kind)}>{KIND_LABEL[shop.kind]}</KindLabel>
+          {shop.budgetName && <KindLabel bare>{shop.budgetName}</KindLabel>}
+          <span className="zd__chip--tier">{TIER_CHIP[tier]}</span>
         </div>
         {shop.catch && <p className="zd__catch">{shop.catch}</p>}
         {v && (
@@ -100,7 +99,7 @@ export function ZukanDetail({ shop, no, onBack, onLocate }: Props) {
 
       {v && (
         <>
-          <div className="zd__stats">
+          <div className="zd__stats kit-plate">
             <div>
               <b>
                 {v.count}
@@ -119,12 +118,14 @@ export function ZukanDetail({ shop, no, onBack, onLocate }: Props) {
           </div>
           <MyReviews shopId={shop.id} shopName={shop.name} />
           <ReviewList shopId={shop.id} />
-          <button type="button" className="zd__locate" onClick={onLocate}>
-            地図で見る
-          </button>
-          <button type="button" className="zd__share" disabled={sharing || card === null} onClick={() => void share()}>
-            {card === null ? '共有の画像を作っています…' : '共有する'}
-          </button>
+          <div className="zd__actions">
+            <PrimaryButton wide onClick={onLocate}>
+              地図で見る
+            </PrimaryButton>
+            <SecondaryButton wide disabled={sharing || card === null} onClick={() => void share()}>
+              {card === null ? '共有の画像を作っています…' : '共有する'}
+            </SecondaryButton>
+          </div>
           {shareMsg && (
             <p className="zd__share-msg" role="status">
               {shareMsg}

@@ -117,3 +117,11 @@ test('ゲストは「自分だけ」で保存。公開のスイッチを押す�
   await userEvent.click(screen.getByRole('button', { name: '保存' }))
   expect(p.save).toHaveBeenCalledWith(expect.objectContaining({ isPublic: false }))
 })
+
+test('まだ文が少ないうちは文字数を出さず、残り 50 文字を切ったら出す。公開のときは「自分だけ」の札を出さない', () => {
+  show()
+  expect(screen.queryByText(/あと \d+ 文字/)).toBeNull()
+  expect(screen.queryByText('自分だけ')).toBeNull()
+  fireEvent.change(screen.getByLabelText('ひとこと'), { target: { value: 'あ'.repeat(460) } })
+  expect(screen.getByText('あと 40 文字')).toBeInTheDocument()
+})

@@ -7,21 +7,22 @@ import type { Review, VisitRef } from '../domain/review.ts'
 import { loadMine, photoUrls } from '../infra/reviewsApi.ts'
 import { ReviewEditor } from './ReviewEditor.tsx'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
+import { PrimaryButton, SecondaryButton } from '../../ui/kit/Buttons.tsx'
 
 type Props = { shopId: string; shopName: string; load?: typeof loadMine; photos?: typeof photoUrls }
 
 
 function MyReview({ r, url, visitDay, onEdit }: { r: Review; url: string | undefined; visitDay: string; onEdit: () => void }) {
   return (
-    <div className="rv-mine">
+    <div className="rv-mine kit-plate">
       <div className="rv-mine__row">
         <span className="rv-mine__stars"><StarRow value={r.stars} size={16} /></span>
         {!r.isPublic && <span className="rv-mine__private"><KitIcon name="lock" size={14} />自分だけ</span>}
         <span className="rv-mine__day">{visitDay.replaceAll('-', '.')}</span>
       </div>
-      <button type="button" className="rv-mine__edit" aria-label={`${visitDay.replaceAll('-', '.')} の感想を編集`} onClick={onEdit}>
+      <SecondaryButton size="sm" className="rv-mine__edit" aria-label={`${visitDay.replaceAll('-', '.')} の感想を編集`} onClick={onEdit}>
         編集
-      </button>
+      </SecondaryButton>
       {r.body && <p className="rv-mine__memo">{r.body}</p>}
       {r.photoPath && url && (
         <div className="rv-polaroid">
@@ -67,15 +68,15 @@ export function MyReviews({ shopId, shopName, load = loadMine, photos = photoUrl
   const [first, ...older] = ordered
 
   return (
-    <div className="zd-box">
+    <div className="zd-box kit-panel">
       <h3 className="zd-box__title">
         わたしの感想
         {/* 「書く」= 新しい感想（いちばん新しい訪問の分）。書いた感想は、それぞれの「編集」で直す（2026-11-13 オーナー）。
-            いちばん新しい訪問がもう書いてあるときは、灰色で押せなくして下に理由を出す（感想は訪問 1 回に 1 つ。2026-11-16 オーナー） */}
-        {target && (
-          <button type="button" className="rv-write" aria-label="書く" disabled={!!target.existing} onClick={writeLatest}>
-            <KitIcon name="pencil" size={16} tone="mono" />書く
-          </button>
+            いちばん新しい訪問がもう書いてあるときは、押せないボタンは出さず「次の訪問で書けます」の札だけ（感想は訪問 1 回に 1 つ。2026-12-03 段 1 監査 #6） */}
+        {target && !target.existing && (
+          <PrimaryButton size="sm" className="rv-write" aria-label="書く" icon={<KitIcon name="pencil" size={16} tone="mono" />} onClick={writeLatest}>
+            書く
+          </PrimaryButton>
         )}
       </h3>
       {target?.existing && <p className="rv-write__note">次に行った日に、新しい感想を書けます</p>}

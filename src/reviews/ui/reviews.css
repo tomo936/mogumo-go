@@ -1,6 +1,4 @@
-/* 感想の画面（案B の茶色の線と橙のボタン。2026-11-12） */
-@import '@fontsource/m-plus-rounded-1c/500.css';
-@import '@fontsource/m-plus-rounded-1c/800.css';
+/* 感想の画面。2026-12-03 段 1: 旧「旅の手帳」の太い縁・ベタ影をやめ、キットの面・ボタン・札（src/ui/kit/）に */
 
 .rv-ed {
   position: fixed;
@@ -9,8 +7,8 @@
   overflow-y: auto;
   padding: calc(8px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
   font-family: var(--font);
-  color: #5a3a1e;
-  background: #fff6e4 repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255, 200, 140, 0.12) 14px 28px);
+  color: var(--kit-ink);
+  background: #f6e7cf url('../../assets/zukan-v3/bg-town.webp') center top / cover no-repeat;
 }
 .rv-ed *,
 .rv-ed *::before {
@@ -36,6 +34,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--kit-paper); /* 町の絵の上でも読めるように */
 }
 .rv-ed__head b {
   font-size: 18px;
@@ -51,16 +52,12 @@
 }
 .rv-ed__box {
   margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #fff;
-  border: 2.5px solid #4a2f18;
-  box-shadow: 3px 3px 0 #4a2f18;
+  padding: 14px;
 }
 .rv-ed__label {
   display: block;
-  margin-bottom: 6px;
-  font-size: 14px;
+  margin-bottom: 8px;
+  font-size: var(--kit-fs-body);
   font-weight: 800;
 }
 .rv-ed__stars {
@@ -89,27 +86,32 @@
 .rv-ed__body {
   width: 100%;
   padding: 10px;
-  border: 2px solid #e6cdb1;
+  border: 1.5px solid var(--kit-paper-line);
   border-radius: 12px;
-  background: #fffaf2;
+  background: var(--kit-paper);
   color: inherit;
   font-size: 16px; /* iPhone で拡大されないように 16px */
   font-weight: 500;
   line-height: 1.6;
-  resize: vertical;
+  resize: none;
+}
+.rv-ed__body:focus-visible {
+  outline: 2px solid var(--kit-accent);
+  outline-offset: 1px;
 }
 .rv-ed__left {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   text-align: right;
-  font-size: 11px;
-  font-weight: 500;
-  opacity: 0.7;
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
+  color: var(--kit-accent);
+  font-variant-numeric: tabular-nums;
 }
 .rv-ed__warn {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
-  color: #d23b2a;
+  color: var(--kit-danger);
 }
 .rv-ed__error {
   margin-top: 14px;
@@ -133,15 +135,6 @@
 }
 .rv-ed__pick {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 99px;
-  background: #fff1de;
-  color: #8a5a32;
-  font-size: 14px;
-  font-weight: 800;
   overflow: hidden;
 }
 .rv-ed__pick input {
@@ -149,22 +142,12 @@
   inset: 0;
   opacity: 0;
 }
-.rv-ed__sub {
-  height: 38px;
-  padding: 0 16px;
-  border: 2px solid #d9b48f;
-  border-radius: 99px;
-  background: #fff;
-  color: #8a5a32;
-  font-size: 14px;
-  font-weight: 800;
-}
 .rv-ed__note {
   flex-basis: 100%;
   margin: 0;
-  font-size: 11.5px;
-  font-weight: 500;
-  opacity: 0.75;
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
+  font-weight: 700;
 }
 .rv-ed__public {
   display: flex;
@@ -175,154 +158,116 @@
   font-size: 14px;
 }
 .rv-ed__mode {
-  flex: 1;
-  font-size: 11.5px;
-  font-weight: 500;
-  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--kit-r-tag);
+  background: var(--kit-tint);
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
 }
+.rv-ed__public > span:first-child {
+  flex: 1;
+}
+/* 切り替え: 溝（へこみ）の中をつまみが動く。入のとき橙 */
 .rv-ed__switch {
   position: relative;
   flex: none;
-  width: 52px;
-  height: 30px;
+  width: 56px;
+  height: 32px;
+  padding: 0;
   border: 0;
   border-radius: 99px;
-  background: #d8c6b2;
+  background: var(--kit-groove);
+  box-shadow: inset 0 2px 3px rgba(150, 100, 50, 0.25);
+  transition: background-color var(--kit-press-out) var(--kit-ease);
+}
+.rv-ed__switch::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px; /* 押せる範囲は 44px に */
 }
 .rv-ed__switch i {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: #fff;
-  transition: left 0.15s;
+  background: linear-gradient(var(--kit-cream-hi), var(--kit-cream-lo));
+  box-shadow: var(--kit-rim), 0 2px 3px rgba(120, 70, 30, 0.3);
+  transition: left var(--kit-press-out) var(--kit-ease);
 }
 .rv-ed__switch--on {
-  background: #e8782f;
+  background: linear-gradient(var(--kit-orange-hi), var(--kit-orange-lo));
+  box-shadow: inset 0 2px 3px rgba(170, 70, 0, 0.3);
 }
 .rv-ed__switch--on i {
-  left: 25px;
+  left: 27px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-ed__switch, .rv-ed__switch i { transition-duration: 1ms; }
 }
 .rv-ed__save {
-  display: block;
-  width: 100%;
-  height: 52px;
-  margin-top: 18px;
-  border: 2.5px solid #8a5a32;
-  border-radius: 99px;
-  background: #e8782f;
-  color: #fff;
-  font-size: 17px;
-  font-weight: 800;
-  box-shadow: 0 4px 0 #8a5a32;
-}
-.rv-ed__save:disabled {
-  opacity: 0.45;
+  margin-top: 20px;
 }
 .rv-ed__delete {
-  display: block;
-  margin: 18px auto 0;
-  border: 0;
-  background: none;
-  color: #b0442f;
-  font-size: 13px;
-  font-weight: 800;
-  text-decoration: underline;
+  margin-top: 14px;
 }
 .rv-ed__confirm {
   margin-top: 16px;
   text-align: center;
 }
 .rv-ed__confirm p {
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0 0 10px;
+  font-size: var(--kit-fs-body);
   font-weight: 800;
 }
-.rv-ed__danger {
-  height: 38px;
-  margin-right: 8px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 99px;
-  background: #d23b2a;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
+.rv-ed__confirm-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
 }
 
 /* ---------- 図鑑の詳細の欄（わたしの感想・みんなの感想） ---------- */
 .zd-box {
-  margin: 14px 18px 0;
-  padding: 14px;
-  border-radius: 16px;
-  background: #fff;
-  border: 2.5px solid #4a2f18;
-  box-shadow: 3px 3px 0 #4a2f18;
+  margin: 12px 16px 0;
+  padding: 16px 14px;
 }
 .zd-box__title {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0 0 8px;
-  font-size: 15px;
+  min-height: 36px;
+  font-size: var(--kit-fs-head);
   font-weight: 800;
 }
 .zd-box__title small {
-  font-size: 11px;
-  opacity: 0.7;
-}
-.zd-box__ed {
-  margin-left: auto;
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 99px;
-  background: #e8782f;
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 800;
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
 }
 .zd-box__avg {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   margin-left: auto;
-  color: var(--accent-deep, #c2652a);
-  font-size: 14px;
+  color: var(--kit-ink);
+  font-size: var(--kit-fs-body);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 .zd-box__note {
   margin: 6px 0;
-  font-size: 13px;
-  font-weight: 500;
-  opacity: 0.8;
-}
-.zd-box__empty {
-  text-align: center;
-}
-.zd-box__write {
-  height: 40px;
-  margin-top: 4px;
-  padding: 0 18px;
-  border: 2.5px solid #8a5a32;
-  border-radius: 99px;
-  background: #e8782f;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 3px 0 #8a5a32;
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-body);
+  font-weight: 700;
 }
 .zd-box__more {
-  display: block;
-  margin: 6px auto 0;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 99px;
-  background: #fff1de;
-  color: #8a5a32;
-  font-size: 12.5px;
-  font-weight: 800;
+  display: flex;
+  margin: 4px auto 0;
 }
 .rv-mine__row {
   display: flex;
@@ -338,22 +283,25 @@
   align-items: center;
   gap: 3px;
   padding: 1px 8px;
-  border-radius: 99px;
-  background: #f1e6d8;
-  font-size: 11px; /* 10.5px → 11px（Apple の最小 11pt。2026-11-24 B-23） */
+  border-radius: var(--kit-r-tag);
+  background: var(--kit-tint);
+  color: var(--kit-ink-soft);
+  font-size: 11px;
   font-weight: 800;
 }
 .rv-mine__day {
   margin-left: auto;
-  font-size: 11px;
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
   font-weight: 800;
-  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
 }
 .rv-mine__memo {
-  margin: 6px 0 10px;
-  font-size: 13.5px;
+  margin: 8px 0 10px;
+  font-size: var(--kit-fs-body);
   font-weight: 500;
   line-height: 1.7;
+  text-wrap: pretty;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -385,17 +333,20 @@
 }
 .rv-older {
   margin-top: 8px;
-  border-top: 1.5px dashed rgba(138, 90, 50, 0.25);
+  border-top: 1.5px dashed var(--kit-paper-line);
   padding-top: 8px;
 }
 .rv-older summary {
-  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--kit-fs-small);
   font-weight: 800;
-  color: #8a5a32;
+  color: var(--kit-ink-soft);
 }
 /* わたしの感想の写真: カードの右の「編集」の分（左 12px・右 76px）だけずらして、カードの真ん中に（2026-11-16 オーナー） */
 .rv-mine .rv-polaroid {
-  transform: translateX(32px) rotate(-3deg);
+  transform: translateX(36px) rotate(-3deg);
 }
 .rv-older .rv-mine {
   padding-top: 10px;
@@ -412,7 +363,7 @@
   padding: 10px 0;
 }
 .rv-item + .rv-item {
-  border-top: 1.5px dashed rgba(138, 90, 50, 0.25);
+  border-top: 1.5px dashed var(--kit-paper-line);
 }
 .rv-item__av {
   flex: none;
@@ -429,19 +380,18 @@
   min-width: 0;
 }
 .rv-item__name {
-  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--kit-fs-small);
   font-weight: 800;
-}
-.rv-item__name span {
-  margin-left: 6px;
-  color: #ffaa22;
-  font-size: 11px;
 }
 .rv-item__body p {
   margin: 3px 0 0;
-  font-size: 12.5px;
+  font-size: var(--kit-fs-body);
   font-weight: 500;
-  line-height: 1.55;
+  line-height: 1.6;
+  text-wrap: pretty;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -462,13 +412,13 @@
 }
 .rv-item__more {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px 0 0;
   border: 0;
   background: none;
-  color: #8a5a32;
+  color: var(--kit-ink-soft);
   font-size: 18px;
-  opacity: 0.6;
 }
 .rv-item__confirm {
   display: flex;
@@ -476,34 +426,16 @@
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--kit-fs-small);
   font-weight: 800;
 }
 .rv-item__confirm span {
   width: 100%;
 }
-.rv-item__report,
-.rv-item__cancel {
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 800;
-}
-.rv-item__report {
-  border: 0;
-  background: #d23b2a;
-  color: #fff;
-}
-.rv-item__cancel {
-  border: 2px solid #d9b48f;
-  background: #fff;
-  color: #8a5a32;
-}
 .rv-item__msg {
   font-size: 12px !important;
   font-weight: 800 !important;
-  color: #8a5a32;
+  color: var(--kit-ink-soft);
 }
 .rv-zoom {
   position: fixed;
@@ -525,72 +457,33 @@
   right: 16px;
 }
 
-/* 「書く」: 見出しの右の橙の丸いボタン（まだ書いていないときだけ）。2026-11-13 オーナー */
+/* 「書く」: 見出しの右の橙のボタン（まだ書いていないときだけ。キットの主ボタン・小） */
 .rv-write {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   margin-left: auto;
-  height: 40px;
-  padding: 0 16px 0 10px !important;
-  border: 2.5px solid #8a5a32;
-  border-radius: 99px;
-  background: #e8782f;
-  box-shadow: 0 3px 0 #8a5a32;
-  color: #fff !important;
-  font-size: 14px;
+}
+/* 書けないとき（いちばん新しい訪問はもう書いた）: 押せないボタンは出さず、表示の札で理由だけ */
+.rv-write__note {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 6px;
+  padding: 0 8px;
+  border-radius: var(--kit-r-tag);
+  background: var(--kit-tint);
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
   font-weight: 800;
 }
-.rv-write span {
-  font-size: 18px;
-  line-height: 1;
-}
-.rv-write:not(:disabled):active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #8a5a32;
-}
-/* 書けないとき（いちばん新しい訪問はもう書いた）: 灰色で押せない。理由は見出しの下に小さく */
-.rv-write:disabled {
-  border-color: #b9ada0 !important;
-  background: #ddd5cb !important;
-  box-shadow: 0 3px 0 #b9ada0;
-  color: #fff !important;
-  cursor: default;
-}
-.rv-write__note {
-  margin: -2px 0 4px;
-  color: #8a6a4e;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-align: right;
-}
-/* 書いた感想は 1 件ずつカード。右上の丸い ✎ で直す */
+/* 書いた感想は 1 件ずつの平らな区画。右上の「編集」（キットの副ボタン・小）で直す */
 .rv-mine {
   position: relative;
   margin-top: 8px;
-  padding: 12px 76px 12px 12px;
-  border: 2px solid #ead7bf;
-  border-radius: 14px;
-  background: #fffaf3;
+  padding: 12px 84px 12px 12px;
 }
 .rv-mine__edit {
-  /* 「書く」と同じ橙の丸いボタン（2026-11-13 オーナー「合わせるべき」「編集だけでいい」） */
   position: absolute;
-  top: 10px;
-  right: 10px;
-  height: 40px;
-  padding: 0 14px !important;
-  border: 2.5px solid #8a5a32;
-  border-radius: 99px;
-  background: #e8782f;
-  box-shadow: 0 3px 0 #8a5a32;
-  color: #fff !important;
-  font-size: 13px;
-  font-weight: 800;
-}
-.rv-mine__edit:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #8a5a32;
+  top: 8px;
+  right: 8px;
 }
 .rv-mine .rv-mine__row {
   flex-wrap: wrap;

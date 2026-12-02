@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import './account.css'
 import { SubPage } from '../../settings/ui/SubPage.tsx'
+import { DangerButton, PrimaryButton } from '../../ui/kit/Buttons.tsx'
 
 type Props = {
   remove: () => Promise<boolean> // 消す（サーバーと端末）。消せたら true
@@ -26,7 +27,7 @@ export function DeleteAccount({ remove, onDeleted, onClose }: Props) {
 
   return (
     <SubPage title="データを消してやめる" onBack={onClose}>
-      <div className="ac">
+      <div className="ac kit-panel">
         <p>退会すると、次のものが<b>すべて消え、元に戻せません</b>。</p>
         <ul>
           <li>アカウント（ニックネーム・キャラクター）</li>
@@ -45,22 +46,23 @@ export function DeleteAccount({ remove, onDeleted, onClose }: Props) {
 
         {step === 'explain' ? (
           <>
-            <button type="button" className="ac__danger" onClick={() => setStep('confirm')}>
-              消してやめる
-            </button>
-            <button type="button" className="ac__cancel" onClick={onClose}>
+            {/* 主役は安全な「やめない」（橙）。消すほうは赤の輪郭の副ボタン */}
+            <PrimaryButton wide className="ac__cancel" onClick={onClose}>
               やめない
-            </button>
+            </PrimaryButton>
+            <DangerButton wide className="ac__danger" onClick={() => setStep('confirm')}>
+              消してやめる
+            </DangerButton>
           </>
         ) : (
           <div className="ac__confirm" role="alertdialog" aria-label="本当に消しますか">
             <b>本当に消しますか？</b>
-            <button type="button" className="ac__danger" disabled={busy} onClick={() => void run()}>
-              {busy ? '消しています…' : 'すべて消す'}
-            </button>
-            <button type="button" className="ac__cancel" disabled={busy} onClick={() => setStep('explain')}>
+            <PrimaryButton wide className="ac__cancel" disabled={busy} onClick={() => setStep('explain')}>
               やっぱりやめる
-            </button>
+            </PrimaryButton>
+            <DangerButton wide className="ac__danger" disabled={busy} onClick={() => void run()}>
+              {busy ? '消しています…' : 'すべて消す'}
+            </DangerButton>
           </div>
         )}
       </div>

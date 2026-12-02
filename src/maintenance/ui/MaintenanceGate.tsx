@@ -8,6 +8,7 @@ import { CHECK_EVERY_MS, canPassMaintenance, endsLabel } from '../domain/mainten
 import type { MaintenanceStatus } from '../domain/maintenance.ts'
 import { loadMaintenance } from '../infra/maintenanceApi.ts'
 import { debugOn } from '../../map/ui/debugOverlay.ts'
+import { PrimaryButton } from '../../ui/kit/Buttons.tsx'
 import pokoStill from '../../assets/guide/poko.webp'
 
 type Props = { children: ReactNode; load?: () => Promise<MaintenanceStatus | null> }
@@ -38,14 +39,14 @@ export function MaintenanceGate({ children, load = loadMaintenance }: Props) {
   return (
     <main className="maint" aria-label="メンテナンス中">
       <img className="maint__poko" src={pokoStill} alt="" />
-      <div className="maint__box">
+      <div className="maint__box kit-panel kit-panel--sheet">
         <h1>ただいまメンテナンス中ポコ！</h1>
         {status.message && <p className="maint__msg">{status.message}</p>}
         {ends && <p className="maint__ends">{ends}</p>}
         <p className="maint__sub">終わるまで、もう少しだけ待っててポコ〜</p>
-        <button type="button" className="maint__retry" disabled={checking} onClick={() => void check()}>
+        <PrimaryButton wide disabled={checking} onClick={() => void check()}>
           {checking ? '確かめています…' : 'もう一度確かめる'}
-        </button>
+        </PrimaryButton>
       </div>
     </main>
   )
