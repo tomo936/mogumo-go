@@ -2,6 +2,7 @@
 // 色は ★ の数で決まる（★1 クリーム … ★5 虹）。取れていないものは灰色、ひみつは「？？？」。
 // 見本: art/prototypes/badge-medal.html（2026-11-10 オーナー確認）。正式な絵はミシェーラに依頼予定。
 import { useId } from 'react'
+import './badges.css'
 import { IconGlyph } from '../../ui/Icon.tsx'
 import { tierOf, type BadgeState, type Tier } from '../domain/types.ts'
 

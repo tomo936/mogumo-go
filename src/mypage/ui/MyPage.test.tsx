@@ -26,7 +26,7 @@ beforeEach(() => {
 })
 
 const show = (o: Partial<Parameters<typeof MyPage>[0]> = {}) => {
-  const p = { userId: 'u1', nickname: 'もぐたろう', starterId: 101 as const, home: null, onNicknameChanged: vi.fn(), onOpenBadges: vi.fn(), onClose: vi.fn(), ...o }
+  const p = { userId: 'u1', nickname: 'もぐたろう', characterId: 101, home: null, onNicknameChanged: vi.fn(), onOpenBadges: vi.fn(), onOpenCharacters: vi.fn(), onClose: vi.fn(), ...o }
   render(<MyPage {...p} />)
   return p
 }

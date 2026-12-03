@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './mypage.css'
 import { Icon } from '../../ui/Icon.tsx'
 import { checkNickname, NICKNAME_MAX } from '../../setup/domain/nickname.ts'
-import { profileRepo, type StarterId } from '../../setup/infra/profileRepo.ts'
+import { profileRepo } from '../../setup/infra/profileRepo.ts'
 import { expFromShopIds, levelFor } from '../../zukan/domain/level.ts'
 import { loadRecord } from '../../record/infra/recordApi.ts'
 import type { ClearedCell, VisitEntry } from '../../record/domain/timeline.ts'
@@ -17,19 +17,22 @@ import { loadCoins } from '../infra/coins.ts'
 import { ChangeHome } from './ChangeHome.tsx'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { PrimaryButton, RoundButton, SecondaryButton } from '../../ui/kit/Buttons.tsx'
+import { CoinIcon } from '../../ui/CoinIcon.tsx'
+import { MedalIcon, ShopIcon, SneakerIcon } from '../../record/ui/recordArt.tsx'
+import { standArtUrl } from '../../gacha/infra/gachaApi.ts'
+import pedestalUrl from '../../assets/gacha/ui/03-stage.webp'
 import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
-
-const CHARACTERS = import.meta.glob<string>('../../assets/characters/starter-*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>
-const characterUrl = (id: StarterId) => CHARACTERS[id === 102 ? '../../assets/characters/starter-girl.webp' : '../../assets/characters/starter-boy.webp']
 
 type Data = { cells: ClearedCell[]; visits: VisitEntry[]; towns: ClearedTown[]; coins: number | null }
 type Props = {
   userId: string
   nickname: string | null
-  starterId: StarterId
+  characterId: number // いま使っているキャラ（無ければ最初のキャラ）
   home: LatLng | null
   onNicknameChanged: (nickname: string) => void
   onOpenBadges: () => void
+  onOpenCharacters: () => void // キャラ一覧（左上のキャラを押したときと同じ画面）
   onClose: () => void
 }
 
@@ -98,20 +101,23 @@ export function MyPage(p: Props) {
       </header>
 
       <div className="mp__hero">
-        <img src={characterUrl(p.starterId)} alt="" />
+        <button type="button" className="mp__stage" aria-label="キャラ一覧を開く" onClick={p.onOpenCharacters}>
+          <img className="mp__pedestal" src={pedestalUrl} alt="" />
+          <img className="mp__char" src={standArtUrl(p.characterId)} alt="" />
+        </button>
         <div className="mp__who">
           {editing ? (
             <div className="mp__edit">
               <input aria-label="ニックネーム" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={NICKNAME_MAX * 2} />
-              <button type="button" onClick={() => void save()} disabled={saving}>{saving ? '保存中…' : '保存'}</button>
-              <button type="button" className="mp__cancel" onClick={() => setEditing(false)}>やめる</button>
+              <PrimaryButton size="sm" onClick={() => void save()} disabled={saving}>{saving ? '保存中…' : '保存'}</PrimaryButton>
+              <SecondaryButton size="sm" onClick={() => setEditing(false)}>やめる</SecondaryButton>
             </div>
           ) : (
             <div className="mp__name">
               <b>{p.nickname ?? 'あなた'}</b>
-              <button type="button" aria-label="ニックネームを変える" onClick={startEdit}>
-                <Icon name="pencil" size={18} />
-              </button>
+              <RoundButton label="ニックネームを変える" onClick={startEdit}>
+                <KitIcon name="pencil" size={22} />
+              </RoundButton>
             </div>
           )}
           {saveError && <p className="mp__error" role="alert">{saveError}</p>}
@@ -137,10 +143,10 @@ export function MyPage(p: Props) {
       {data && (
         <>
           <div className="mp__cards">
-            <div><b>{visited}</b><span>行ったお店</span></div>
-            <div><b>{(area ? areaKm2At(area, Infinity) : 0).toFixed(2)}</b><span>晴れた広さ（km²）</span></div>
-            <div><b>{earnedCount}</b><span>実績</span></div>
-            <div><b>{data.coins ?? '—'}</b><span>グルメコイン</span></div>
+            <div className="mp__card"><ShopIcon /><span>行ったお店</span><b>{visited}</b></div>
+            <div className="mp__card"><SneakerIcon /><span>晴れた広さ（km²）</span><b>{(area ? areaKm2At(area, Infinity) : 0).toFixed(2)}</b></div>
+            <div className="mp__card"><MedalIcon /><span>実績</span><b>{earnedCount}</b></div>
+            <div className="mp__card"><CoinIcon size={32} /><span>グルメコイン</span><b>{data.coins ?? '—'}</b></div>
           </div>
 
           <div className="mp__head">

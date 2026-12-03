@@ -846,12 +846,17 @@ export function MapPage() {
         <MyPage
           userId={userId}
           nickname={profile?.nickname ?? null}
-          starterId={profile?.starterId ?? 101}
+          characterId={profile?.characterId ?? profile?.starterId ?? 101}
           home={home}
           onNicknameChanged={(nickname) => setProfile((p) => (p ? { ...p, nickname } : p))}
           onOpenBadges={() => {
             setMyPageOpen(false)
             setRecordTab('badges')
+          }}
+          onOpenCharacters={() => {
+            setMyPageOpen(false)
+            refreshGacha()
+            setCharListOpen(true)
           }}
           onClose={() => setMyPageOpen(false)}
         />
