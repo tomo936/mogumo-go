@@ -1,6 +1,7 @@
 // 地図の上に重ねる部品: 左上のキャラ札（Lv）、上の真ん中の気配、下の真ん中のメニュー（扇で5つ）。
 // 2026-11-10 オーナー決定の配置。メニュー・気配の絵はミシェーラの完成形（2026-11-12、丸と枠まで絵に入っている）。
 import { useEffect, useRef, useState } from 'react'
+import filterIcon from '../../assets/ui/icon-filter.webp'
 import { fanPositions } from '../domain/menuFan.ts'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import { RoundButton } from '../../ui/kit/Buttons.tsx'
@@ -83,11 +84,9 @@ export function MapHud(p: Props) {
         {p.inboxDot && <i className="hud-inbox__dot" aria-hidden="true" />}
       </button>
 
-      {/* 地図の絞り込み（F-2。キットの丸ボタン。絞り込み中は橙） */}
+      {/* 地図の絞り込み（F-2。キットの丸ボタン。絞り込み中は橙。じょうごの絵は 2026-12-03 オーナー指定 art/ui/menu/icon-filter.png） */}
       <RoundButton className="hud-filter" size="lg" label="地図の絞り込み" on={p.filterOn} onClick={p.onFilter}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" />
-        </svg>
+        <img className="hud-filter__icon" src={filterIcon} alt="" />
       </RoundButton>
 
       <button type="button" className="hud-hint" aria-label="気配" aria-expanded={p.hintOpen} onClick={p.onHintTap}>

@@ -342,6 +342,12 @@
 }
 
 /* 地図の絞り込みのボタン（お知らせの下。F-2。キットの丸ボタン 56px） */
+.map-overlay .hud-filter__icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
 .map-overlay .hud-filter {
   position: absolute;
   right: 13px;
