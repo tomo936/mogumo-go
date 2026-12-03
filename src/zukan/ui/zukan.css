@@ -503,10 +503,6 @@ button.zukan__card:active {
   font-size: 12px;
   font-weight: 800;
 }
-.zukan__crown {
-  width: 18px;
-  height: 15px;
-}
 .zukan__stars {
   display: inline-flex;
   margin-left: 3px;
@@ -582,7 +578,7 @@ button.zukan__card:active {
   right: 10px;
   top: -2px;
   z-index: 3;
-  filter: drop-shadow(0 2px 2px rgba(90, 50, 20, 0.25));
+  filter: drop-shadow(0 3px 3px rgba(90, 50, 20, 0.32)) drop-shadow(0 0 1px rgba(100, 62, 28, 0.85));
   pointer-events: none;
 }
 .zukan__card--unknown .zukan__feat {

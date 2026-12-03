@@ -20,6 +20,7 @@ import { hintLines } from '../../hints/domain/hint.ts'
 import { Icon } from '../../ui/Icon.tsx'
 import type { DailyHint } from '../../hints/domain/hint.ts'
 import { BackButton, CloseButton } from '../../ui/kit/NavButtons.tsx'
+import { RoundButton } from '../../ui/kit/Buttons.tsx'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 
 export type CheckinError = 'too_far' | 'network' | 'not_found' | 'no_profile' | 'already_today'
@@ -90,6 +91,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
   const photo = masked ? null : (d?.photoUrl ?? null)
   const hpUrl = masked ? null : hotpepperPageUrl(shop.id)
   const showRecord = recordReady ?? visits !== null
+  const showWant = !!onWant && showRecord && !viewOnly && !masked
   const count = visits?.count ?? 0
   const tier = frameTier(count)
   const next = nextTier(count)
@@ -272,6 +274,12 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
         onClick={() => settle(expanded ? 'small' : 'full')}
       />
       <CloseButton className="shop-sheet__close" onClick={onClose} />
+      {/* 行きたい（F-1）: 行ったお店にもまだのお店にも。× のとなりの旗の丸ボタン。押すと入る／外れる */}
+      {showWant && (
+        <RoundButton label={wanted ? '行きたいから外す' : '行きたいに入れる'} className="shop-sheet__want" aria-pressed={wanted} onClick={onWant}>
+          {wanted ? <KitIcon name="flag" size={26} /> : <KitIcon name="flag" size={22} tone="mono" />}
+        </RoundButton>
+      )}
       {onBack && (
         <div className="shop-sheet__back">
           <BackButton label={`${backLabel ?? 'このビル'}へ戻る`} onClick={onBack} />
@@ -280,7 +288,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
       )}
       <div className="shop-sheet__stage">
         {progress < 0.5 && (
-          <div className="shop-sheet__head" style={{ opacity: 1 - progress * 2 }}>
+          <div className={`shop-sheet__head${showWant ? ' shop-sheet__head--want' : ''}`} style={{ opacity: 1 - progress * 2 }}>
             {sticker(false)}
             <div>
               <h2 className="shop-sheet__name">{name}</h2>
@@ -397,15 +405,6 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             {button}
             <button type="button" className="shop-sheet__review" aria-label="感想を書く" onClick={onReview}>
               感想
-            </button>
-          </div>
-        ) : onWant && showRecord && !visits && !masked ? (
-          // まだ行っていないお店は、感想の場所に「行きたい」（行ったら外れて感想に替わる）
-          <div className="shop-sheet__actions">
-            {button}
-            <button type="button" className={`shop-sheet__review shop-sheet__want${wanted ? ' is-on' : ''}`} aria-pressed={wanted} onClick={onWant}>
-              <KitIcon name="flag" size={18} />
-              {wanted ? '登録済み' : '行きたい'}
             </button>
           </div>
         ) : (

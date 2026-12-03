@@ -282,14 +282,13 @@ test('v3: カードの色の段は 1〜2 回 銅・3〜9 回 銀・10 回〜 金
 })
 
 // ---- 行きたい（F-1） ----
-test('行きたいの絞り込み: まだ行っていない行きたいの店だけ並び、名前と旗が出る。件数も出す', async () => {
+test('行きたいの絞り込み: 行きたいの店だけ並ぶ（行った店も含む。2026-12-03 オーナー B-40）。件数も出す', async () => {
   const other: ZukanShop = { ...unknown, id: 'hp:C', name: '別のラーメン屋', catch: null }
   load.mockResolvedValueOnce([visited, unknown, other])
-  render(<Zukan onLocate={() => {}} onClose={() => {}} wantIds={new Set(['hp:B', 'hp:A'])} />) // A は行った店なので数えない
+  render(<Zukan onLocate={() => {}} onClose={() => {}} wantIds={new Set(['hp:B', 'hp:A'])} />) // A（行った店）も B（まだ）も数える
   await screen.findByLabelText('1/3 訪問済み')
   const tab = screen.getByRole('button', { name: /^行きたい/ })
-  expect(tab).toHaveTextContent('1')
-  expect(screen.getAllByRole('img', { name: '行きたい' })).toHaveLength(1) // 全部のタブでも「？」のカードに旗
+  expect(tab).toHaveTextContent('2')
   await userEvent.click(tab)
   expect(screen.getByText('秘密のラーメン屋')).toBeInTheDocument()
   expect(screen.queryByText('別のラーメン屋')).not.toBeInTheDocument()

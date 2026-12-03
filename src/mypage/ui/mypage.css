@@ -44,6 +44,13 @@
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
+.mp__scene {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+/* 台は幅 78%（絵の縦横比 900:311 → 高さ 27cqw）。立ち絵の足の下端を、台の上の面（絵の高さの 68% の所）に置く。
+   足元の高さ = 台の下 4px + 台の高さ × (311-100)/311 ≒ 4px + 18.3cqw。絵は下端そろえ（余白は絵の外） */
 .mp__pedestal {
   position: absolute;
   left: 50%;
@@ -54,10 +61,11 @@
 .mp__char {
   position: absolute;
   left: 50%;
-  bottom: 30px;
-  height: calc(100% - 38px);
+  bottom: calc(4px + 18.3cqw);
+  height: calc(100% - 12px - 18.3cqw);
   max-width: 90%;
   object-fit: contain;
+  object-position: center bottom;
   transform: translateX(-50%);
 }
 .mp__who {

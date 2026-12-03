@@ -102,8 +102,10 @@ export function MyPage(p: Props) {
 
       <div className="mp__hero">
         <button type="button" className="mp__stage" aria-label="キャラ一覧を開く" onClick={p.onOpenCharacters}>
-          <img className="mp__pedestal" src={pedestalUrl} alt="" />
-          <img className="mp__char" src={standArtUrl(p.characterId)} alt="" />
+          <span className="mp__scene">
+            <img className="mp__pedestal" src={pedestalUrl} alt="" />
+            <img className="mp__char" src={standArtUrl(p.characterId)} alt="" />
+          </span>
         </button>
         <div className="mp__who">
           {editing ? (

@@ -375,35 +375,60 @@
   font-size: 12px;
 }
 
-/* 訪問 案C: しおりのリボン（上のふちから下がる。✓ と回数をひとつに） */
+/* 訪問 案C: しおりのリボン（上のふちから下がる。✓ と回数をひとつに）。枠と同じ金属のつや（金・銀・銅）
+   上: 細い光の線、左右: ふちの光と影、斜めのつや、下: 切れ込みへ向けて少し暗く（折り目） */
+.kit-tier--bronze { --rb-a: #f6b27a; --rb-b: #e08a48; --rb-c: #b9622c; --rb-rim: #fde0c4; --rb-edge: #8f4318; --rb-ink: #4a210a; }
+.kit-tier--silver { --rb-a: #fbfdff; --rb-b: #d6e0ee; --rb-c: #a3b4cf; --rb-rim: #ffffff; --rb-edge: #7f8fa9; --rb-ink: #34415c; }
+.kit-tier--gold { --rb-a: #fff0a0; --rb-b: #fbc928; --rb-c: #e49a08; --rb-rim: #fff8c8; --rb-edge: #a8680a; --rb-ink: #5a3500; }
 .kit-ribbon {
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  width: 36px;
-  padding: 7px 0 13px;
-  background: var(--t);
-  color: #fff;
+  gap: 2px;
+  width: 44px;
+  padding: 9px 0 19px;
+  box-sizing: border-box;
+  background:
+    linear-gradient(104deg, transparent 22%, rgba(255, 255, 255, 0.6) 38%, transparent 54%),
+    linear-gradient(var(--rb-a), var(--rb-b) 46%, var(--rb-c));
+  color: var(--rb-ink);
   font-family: var(--kit-font);
   font-weight: 900;
   line-height: 1;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
 }
-/* ふちにかかる折り返し（上 4px を濃く） */
+/* ふちの光（左右）と上の細い光 */
 .kit-ribbon::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--t-ink);
-  opacity: 0.55;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--rb-rim) 0 2px, transparent 2px calc(100% - 2px), var(--rb-edge) calc(100% - 2px)),
+    linear-gradient(var(--rb-rim) 0 2px, transparent 2px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* 下の折り目: 切れ込みに向けて暗く */
+.kit-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  background: linear-gradient(to top, rgba(70, 30, 0, 0.3), rgba(70, 30, 0, 0) 85%);
+  pointer-events: none;
+}
+.kit-ribbon__check {
+  position: relative;
+  z-index: 1;
+  flex: none;
 }
 .kit-ribbon__num {
-  font-size: 12px;
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 0 var(--t-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

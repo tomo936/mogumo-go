@@ -428,7 +428,7 @@ test('気配のシートを開くと、出題つきで週ミッションを読�
 test('週ミッションが読めなければ「もう一度」。気配のシートは出たまま', async () => {
   renderPage()
   await userEvent.click(screen.getByRole('button', { name: '気配' }))
-  expect(await screen.findByText('ミッションを読み込めませんでした')).toBeInTheDocument()
+  expect(await screen.findByText('ミッションを読めませんでした')).toBeInTheDocument()
   syncMissions.mockResolvedValue(week())
   await userEvent.click(screen.getAllByRole('button', { name: 'もう一度' }).at(-1)!)
   expect(await screen.findByRole('button', { name: /かんたん 気配をたどって/ })).toBeInTheDocument()

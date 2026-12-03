@@ -297,25 +297,29 @@ test('行ったお店は、くわしく見るの「わたしの記録」から�
 })
 
 // ---- 行きたい（F-1） ----
-test('まだ行っていないお店はチェックインのとなりに「行きたい」。押すと onWant', async () => {
+test('まだ行っていないお店も、シートの右上の旗の丸ボタンで「行きたいに入れる」。押すと onWant', async () => {
   const props = setup({ recordReady: true, visits: null, onWant: vi.fn(), wanted: false })
-  const btn = screen.getByRole('button', { name: '行きたい' })
+  const btn = screen.getByRole('button', { name: '行きたいに入れる' })
   expect(btn).toHaveAttribute('aria-pressed', 'false')
   await userEvent.click(btn)
   expect(props.onWant).toHaveBeenCalledTimes(1)
 })
 
-test('行きたいに入れたお店は「登録済み」で押された形', () => {
+test('行きたいに入れたお店は「行きたいから外す」で押された形', () => {
   setup({ recordReady: true, visits: null, onWant: vi.fn(), wanted: true })
-  expect(screen.getByRole('button', { name: '登録済み' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: '行きたいから外す' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('行ったお店には出さない（感想のボタンが入る）。記録を読み中・見るだけ・伏せた気配・onWant なしでも出さない', () => {
+test('行ったお店にも旗が出る。チェックインのとなりは「感想」のまま', async () => {
   const visits = { count: 2, firstDay: '2026-11-01', lastDay: '2026-11-05' }
-  const { unmount } = render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} recordReady visits={visits} onWant={vi.fn()} onReview={vi.fn()} />)
-  expect(screen.queryByRole('button', { name: /行きたい/ })).not.toBeInTheDocument()
+  const onWant = vi.fn()
+  render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} recordReady visits={visits} onWant={onWant} onReview={vi.fn()} />)
   expect(screen.getByRole('button', { name: '感想を書く' })).toBeInTheDocument()
-  unmount()
+  await userEvent.click(screen.getByRole('button', { name: '行きたいに入れる' }))
+  expect(onWant).toHaveBeenCalledTimes(1)
+})
+
+test('記録を読み中・見るだけ・伏せた気配・onWant なしでは旗を出さない', () => {
   for (const p of [{ recordReady: false }, { recordReady: true, viewOnly: true }, { recordReady: true, masked: true }, { recordReady: true, onWant: undefined }] as const) {
     const r = render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} visits={null} onWant={vi.fn()} {...p} />)
     expect(screen.queryByRole('button', { name: /行きたい/ })).not.toBeInTheDocument()

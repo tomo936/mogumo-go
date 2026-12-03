@@ -64,11 +64,14 @@ export function VisitLine({ count, tier }: { count: number; tier: Tier }) {
   )
 }
 
-// 訪問 案C: しおりのリボン（済みの ✓ と回数をひとつに）
+// 訪問 案C: しおりのリボン（済みの ✓ と回数をひとつに）。金・銀・銅の金属のつや
 export function VisitRibbon({ count, tier }: { count: number; tier: Tier }) {
   return (
     <span className={`kit-ribbon kit-tier--${tier}`} role="img" aria-label={`${count}回 訪問`}>
-      <KitIcon name="check" size={16} tone="mono" />
+      <svg className="kit-ribbon__check" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="rgba(255,255,255,0.55)" stroke="var(--rb-ink)" strokeWidth="1.8" />
+        <path d="M7.2 12.4l3.3 3.3 6.3-7" fill="none" stroke="var(--rb-ink)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <span className="kit-ribbon__num">{`${count}回`}</span>
     </span>
   )

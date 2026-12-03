@@ -1083,22 +1083,21 @@
   height: 46px;
 }
 
-/* 行きたい（F-1）。感想と同じ形のまま、文字が長いので幅だけ広げる。入れたあとは橙の淡い色で「押された」形 */
-.shop-sheet__review.shop-sheet__want {
-  width: auto;
-  min-width: 112px;
-  padding-inline: 10px;
-  font-size: 15px;
-  white-space: nowrap;
+/* 行きたい（F-1）。× のとなりの旗の丸ボタン（44px）。入れたあとは橙で塗る（kit-round--on） */
+.shop-sheet__want {
+  position: absolute;
+  top: 4px;
+  right: 60px;
+  z-index: 3;
 }
-.shop-sheet__review.shop-sheet__want.is-on {
-  background: #ffe2bf;
-  border-color: #c9660f;
-  box-shadow: 0 4px 0 #c9660f;
-  color: #8a3f08;
+.shop-sheet--full .shop-sheet__want {
+  top: calc(4px + env(safe-area-inset-top));
 }
-.shop-sheet__review.shop-sheet__want.is-on:active {
-  box-shadow: 0 1px 0 #c9660f;
+.shop-sheet__want[aria-pressed='true'] {
+  background: linear-gradient(#fff1de, #ffd9ae);
+}
+.shop-sheet__head--want {
+  padding-right: 108px;
 }
 
 /* ボタンの文字が少し下に寄って見える（丸ゴシックの字体の上下の余白の差）ので、真ん中に置いてから 3px 上げる。

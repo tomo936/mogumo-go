@@ -41,7 +41,7 @@ export function BuildingSheet({ shops, checkedIds, maskedIds, hintIds, wantIds, 
               <img className="bldg-sheet__pin" src={isMasked(s.id) ? mysteryPin : PIN_ICON[s.kind]} alt="" />
               <span className="bldg-sheet__name">{isMasked(s.id) ? '？？？' : s.name}</span>
               {hintIds?.has(s.id) && !checkedIds.has(s.id) && <span className="hint-tag">気配の店 +10</span>}
-              {wantIds && !checkedIds.has(s.id) && !isMasked(s.id) && isWanted(wantIds, s) && (
+              {wantIds && !isMasked(s.id) && isWanted(wantIds, s) && (
                 <span className="bldg-sheet__want" role="img" aria-label="行きたい">
                   <KitIcon name="flag" size={20} />
                 </span>

@@ -15,7 +15,6 @@ import { hintShort, newlyFilled } from '../domain/cardText.ts'
 import { readSeen, writeSeen } from '../infra/seenState.ts'
 import { loadAllMine } from '../../reviews/infra/reviewsApi.ts'
 import { AuthContext } from '../../auth/AuthContext.ts'
-import crownIcon from '../../assets/zukan-v3/crown.webp'
 import newBadge from '../../assets/zukan-v3/badge-new.webp'
 import { BulbIcon, Chevron, LockBadge } from './icons.tsx'
 import { whereText } from '../domain/hintText.ts'
@@ -147,7 +146,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
   const filters = (wantIds ? ['all', 'done', 'yet', 'want'] : ['all', 'done', 'yet']) as ('all' | 'done' | 'yet' | 'want')[]
   const kindList = kind === 'all' ? all : byKind?.get(kind) ?? []
   // 行きたい（F-1）: まだ行っていない店だけ（行ったら行きたいは外れる）
-  const wantOf = (s: ZukanShop) => !s.visits && !!wantIds && isWanted(wantIds, s)
+  const wantOf = (s: ZukanShop) => !!wantIds && isWanted(wantIds, s)
   const wantCount = kindList.filter(wantOf).length
   const list = filter === 'all' ? kindList : filter === 'want' ? kindList.filter(wantOf) : kindList.filter((s) => (filter === 'done') === (s.visits !== null))
   // 2026-11-30 オーナー「カードの部分だけスクロールか、ページ遷移があるなら最初から出すべき」→ ページ送りをやめ、上（題・タブ・札・絞り込み）は止めてカードだけを 1 本のスクロールで全部出す
@@ -306,7 +305,6 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
                   const order = { '--i': i } as CSSProperties
                   const noRow = (stars: number | null) => (
                     <span className="zukan__no-row">
-                      <img src={crownIcon} alt="" className="zukan__crown" />
                       <span className="zukan__no">{no}</span>
                       {stars !== null && (
                         <span className="zukan__stars" role="img" aria-label={`わたしの感想 星${stars}`}>
