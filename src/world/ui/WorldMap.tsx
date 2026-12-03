@@ -95,6 +95,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
   const flagsRef = useRef(flags)
   flagsRef.current = flags
   const [far, setFar] = useState(true) // 引いて見ている（町名の札を隠す）
+  const [overview, setOverview] = useState(true) // 日本全体の最初の見え方のまま（このときだけ沖縄の小さい枠を出す）
   const [listOpen, setListOpen] = useState(false) // 行った町の一覧
   const [mode, setMode] = useState<'japan' | 'area'>('japan') // 日本全体｜エリア別
   const [help, setHelp] = useState(false) // 「？」の見かた
@@ -263,6 +264,19 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
       draw()
     })
     map.on('zoomend', () => setFar(map.getZoom() < NAME_ZOOM))
+    // 沖縄の小さい枠は、日本全体を最初の大きさで見ているときだけ出す（2026-12-03 オーナー「ズーム・移動したら沖縄どうする」）。
+    // 寄せたり動かしたりしたら消す（本当の沖縄は地図を南へ動かせば見える。二重に出さない）。「日本全体」を押し直すと戻る
+    map.on('load', () => {
+      const z0 = map.getZoom()
+      const c0 = map.getCenter()
+      const check = () => {
+        const c = map.getCenter()
+        const near = map.getZoom() <= z0 + 0.3 && Math.abs(c.lat - c0.lat) < 1.2 && Math.abs(c.lng - c0.lng) < 1.6
+        const okinawaShown = map.getBounds().getSouth() < 27.2 // 本体に本当の沖縄が入ったら枠は要らない
+        setOverview(near && !okinawaShown)
+      }
+      map.on('move', check)
+    })
     return () => {
       alive = false
       clearTimeout(tipTimer)
@@ -327,7 +341,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
         {mode === 'japan' && <SeaDecor />}
         <div ref={ref} className={`wm-map ${mode === 'area' ? 'is-away' : ''}`} />
         {/* 沖縄県の小さい枠（日本地図の決まり。左上の日本海の上）。押すと、ほかの県と同じ */}
-        <div ref={insetRef} className={`wm-inset ${mode === 'area' ? 'is-away' : ''}`} role="group" aria-label="沖縄県" />
+        <div ref={insetRef} className={`wm-inset ${mode === 'area' || !overview ? 'is-away' : ''}`} role="group" aria-label="沖縄県" />
         {mode === 'japan' && (
           <>
             <p className="wm-legend"><i aria-hidden="true" />行った県<i className="off" aria-hidden="true" />まだ</p>
