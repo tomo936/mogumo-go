@@ -15,6 +15,7 @@ import { HOME_CLEAR_RADIUS_M } from '../../fog/config.ts'
 import '../../map/ui/map.css'
 import './setup.css'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { saveFakePos } from '../../map/infra/fakeWalk.ts' // DEVTOOLS
 
 type Locate = { status: Exclude<LocationStatus, 'waiting'>; start: Home | null }
 
@@ -94,6 +95,11 @@ export function HomePage() {
           }}
           onReload={() => window.location.reload()}
         />
+        {import.meta.env.VITE_DEVTOOLS === '1' && !locate.start && locate.status !== 'searching' && ( // DEVTOOLS: 位置情報を渡せないブラウザでも先へ進める（開発の組み立てだけ。2026-12-03 ギルベルト）
+          <button type="button" className="hs__devhome" onClick={() => { const p = { lat: 35.6485, lng: 139.6366 }; saveFakePos(p); setLocate({ status: 'tracking', start: p }) }}>
+            開発用: 仮の場所（経堂駅）で進む
+          </button>
+        )}
         {locate.start && (
           <button type="button" className="hs__here" onClick={() => setRecenter((n) => n + 1)}>
             <Icon name="compass" size={18} />

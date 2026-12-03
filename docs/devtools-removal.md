@@ -9,6 +9,7 @@
    - `src/routes/router.tsx`: `/dev/gallery` の道 1 行
    - `src/map/ui/MapView.tsx`: 地図を `window.__mogumoMap` に置く 1 行（長押しで飛ぶ用）
    - `src/vite-env.d.ts`: `ImportMetaEnv` の 1 行
+   - `src/setup/ui/HomePage.tsx`: 「開発用: 仮の場所で進む」のボタンのかたまりと `saveFakePos` の import 1 行、`src/setup/ui/setup.css` の末尾の `.hs__devhome`（2026-12-03 追加）
    - `src/map/infra/fakeWalk.ts`: `// DEVTOOLS` の印のある行と、末尾の「DEVTOOLS: 遊び場が場所を外から変える口」のかたまり（任意。残しても `VITE_DEVTOOLS` が無ければ何もしない）。消すなら `fakeWalk.devtools.test.ts` も消す。
 3. `VITE_DEVTOOLS` を消す（Vercel の試しのサイトの環境変数、`package.json` の `check:devtools`、`scripts/devtools/`）。
 4. 必要なら、試しのサイト（Vercel の dev のプロジェクト）を止める。

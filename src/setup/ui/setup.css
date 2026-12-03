@@ -372,3 +372,20 @@
 .nm__next {
   margin-top: auto;
 }
+
+/* DEVTOOLS: 開発の組み立てだけに出る「仮の場所で進む」（位置情報オフの案内の上に重ねる） */
+.hs__devhome {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 30;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px dashed #8a4f27;
+  border-radius: 999px;
+  background: #fff8ee;
+  color: #6b3a1c;
+  font: inherit;
+  font-weight: 700;
+}
