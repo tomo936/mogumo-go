@@ -5,7 +5,8 @@
   z-index: 30;
   overflow-y: auto;
   padding: calc(10px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
-  background: linear-gradient(#bfe2f6 0, #dcefee 190px, #fbf0dc 460px, #fbf0dc);
+  /* 図鑑と同じ町の絵（2026-12-03 オーナー「記録画面の背景は図鑑と同じに」）。スクロールしても絵は動かない */
+  background: #f6e7cf url('../../assets/zukan-v3/bg-town.webp') center top / cover no-repeat;
   color: #6d3106;
   --wm-ink: #6d3106;
   --wm-ink-soft: #8a5a32;
@@ -756,3 +757,6 @@
   .rc-pin__body--pop { animation: none; }
   .rc-home__ring { animation: none; }
 }
+
+/* 町の絵に家並みがあるので、下の家並みの飾りは出さない */
+.rc > .rc__scenery { display: none; }
