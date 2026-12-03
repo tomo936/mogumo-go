@@ -196,7 +196,7 @@ test('同じ建物に2軒あれば、ビル1つ（model building・id bldg:a・s
   // 建物の真ん中（自宅から北 16m）
   expect((out[0].lat - home.lat) * M).toBeCloseTo(16, 0)
   expect((out[0].lng - home.lng) * LNG_M).toBeCloseTo(0, 0)
-  expect(pinsUpdate).toHaveBeenLastCalledWith([{ placed: out[0], shops: [a, b], facility: false, topM: 14 * 1.3, spots: [], label: null }], expect.any(Set))
+  expect(pinsUpdate).toHaveBeenLastCalledWith([{ placed: out[0], shops: [a, b], facility: false, topM: 14 * 1.3, spots: [], label: null }], expect.any(Set), expect.any(Set))
 })
 
 test('組の片方が霧の中なら、見えている1軒はふつうの店', async () => {

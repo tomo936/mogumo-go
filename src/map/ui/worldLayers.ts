@@ -537,7 +537,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
     }
     const visibleShops = hintedIds.size === 0 ? placed : placed.filter((s) => !s.shopIds.some((id) => hintedIds.has(id)))
     if (shownFrom) shopPins.update(visibleShops, shownInFog, shownFrom, done, want) // 1軒の店の ✓ はピンの絵の右上
-    buildingPins.update(blds, done)
+    buildingPins.update(blds, done, want)
     shopPins.setClusterInput(clusterFeatures(
       placed,
       blds.map((b) => ({ id: b.placed.id, lat: b.placed.lat, lng: b.placed.lng, topM: b.topM, facility: b.facility, shops: b.shops })),

@@ -45,7 +45,7 @@ const FAR_BIG_CLASS = 'pins-far-big' // もっと引いている（施設・駅�
 const SCATTER_SIZE_M = 16 // 散らばったピンの大きさを決める目安の幅（2026-11-09 本人「施設の中のピンも小さい」で 10→16）
 
 // お店のピン。icon があればシロのピンの絵（先が下の真ん中）、無ければ白い丸（まとめたピン）
-function pin(icon: string | null, label: string, onClick: () => void): HTMLButtonElement {
+function pin(icon: string | null, label: string, onClick: () => void, want = false): HTMLButtonElement {
   const b = document.createElement('button')
   b.type = 'button'
   b.className = icon ? 'bldg-pin bldg-pin--icon' : 'bldg-pin'
@@ -66,6 +66,16 @@ function pin(icon: string | null, label: string, onClick: () => void): HTMLButto
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><circle cx="12" cy="12" r="10.1" fill="#e2a80e"/>' +
         '<path d="M7.4 12.2l3.6 3.6 6-6.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
       b.appendChild(mark)
+    }
+    if (want) {
+      // 行きたい店の印（F-1）。1つのお店のピン（checkBadge.ts の wantBadgeImage）と同じ: 左上の角に白いふちの橙の丸と白い旗
+      const flag = document.createElement('span')
+      flag.className = 'bldg-pin__want'
+      flag.setAttribute('aria-label', '行きたい')
+      flag.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><circle cx="12" cy="12" r="10.1" fill="#ff8a3c"/>' +
+        '<path d="M9 6.5v11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M9 6.5l7.5 3-7.5 3z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+      b.appendChild(flag)
     }
   } else {
     b.innerHTML = '<span class="bldg-pin__head"><span class="bldg-pin__label"></span></span>'
@@ -99,6 +109,7 @@ export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) 
   let markers: Shown[] = []
   let buildings: PinnedBuilding[] = []
   let checked: ReadonlySet<string> = new Set()
+  let wanted: ReadonlySet<string> = new Set() // 行きたいに入れた店（F-1）
   let shownKey = ''
 
   // 作り直しが要るか: まとめ方が変わった・散らばりモードでズームが変わった（塊の分け方が変わる）
@@ -211,7 +222,7 @@ export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) 
   const row = (shops: Shop[], xs: { x: number; y: number }[]) => (el: HTMLElement) => {
     xs.forEach((at, i) => {
       const s = shops[i]
-      const p = pin(PIN_ICON[s.kind], checked.has(s.id) ? '✓' : '', () => onTap([s.id]))
+      const p = pin(PIN_ICON[s.kind], checked.has(s.id) ? '✓' : '', () => onTap([s.id]), wanted.has(s.id) && !checked.has(s.id))
       p.style.transform = `translate(${at.x}px, ${at.y}px)`
       if (checked.has(s.id)) p.classList.add('bldg-pin--done')
       el.appendChild(p)
@@ -281,9 +292,10 @@ export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) 
   farClass()
 
   return {
-    update(next: PinnedBuilding[], nextChecked: ReadonlySet<string>) {
+    update(next: PinnedBuilding[], nextChecked: ReadonlySet<string>, nextWanted: ReadonlySet<string> = new Set()) {
       buildings = next
       checked = nextChecked
+      wanted = nextWanted
       render()
     },
     debugRows,

@@ -239,3 +239,14 @@ test('地面の端（--cut）より上の札は隠し、端が無ければ出す
   moved!()
   expect(shown().every((v) => v === '')).toBe(true)
 })
+
+test('行きたいの店のピンに旗（行った店には出さない。渡さなければ出ない）', () => {
+  const pins = createBuildingPins(map, vi.fn())
+  pins.update([bldg(['a', 'b', 'c'])], new Set(['b']), new Set(['a', 'b']))
+  const ps = live()[0].el.querySelectorAll('.bldg-pin')
+  expect(ps[0].querySelector('.bldg-pin__want[aria-label="行きたい"] svg')).not.toBeNull()
+  expect(ps[1].querySelector('.bldg-pin__want')).toBeNull() // 行った店
+  expect(ps[2].querySelector('.bldg-pin__want')).toBeNull()
+  pins.update([bldg(['a', 'b', 'c'])], new Set())
+  expect(live()[0].el.querySelector('.bldg-pin__want')).toBeNull()
+})

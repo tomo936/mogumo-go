@@ -246,6 +246,16 @@
   height: 34%;
   pointer-events: none;
 }
+.bldg-pin__want {
+  /* 行きたい店の印（F-1）。済みの印の反対側（左上の角の内側 2%）。同じ大きさ */
+  position: absolute;
+  top: 2%;
+  left: 2%;
+  width: 34%;
+  height: 34%;
+  pointer-events: none;
+}
+.bldg-pin__want svg,
 .bldg-pin__mark svg {
   display: block;
   width: 100%;
