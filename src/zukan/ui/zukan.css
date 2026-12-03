@@ -95,6 +95,10 @@
 .zukan__tabs-next:active {
   transform: scale(0.96);
 }
+/* 何もないとき・失敗も、この札の中に入れる（街の絵の上で文字が溶けないように。段 2） */
+.zukan__loading {
+  margin: 12px 16px;
+}
 .zukan__note {
   margin: 16px 16px;
   padding: 12px 14px;

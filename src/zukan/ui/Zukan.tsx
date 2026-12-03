@@ -177,7 +177,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
         <CloseButton className="zukan__close" onClick={onClose} />
       </header>
 
-      {state.status === 'loading' && <LoadingList rows={4} label="図鑑を開いています" />}
+      {state.status === 'loading' && <div className="zukan__loading"><LoadingList rows={4} label="図鑑を開いています" /></div>}
       {missing && (
         <p className="zukan__note" role="status">
           このお店のカードは、まだ図鑑に入っていません。少しあとで開き直してください
@@ -185,6 +185,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
       )}
       {state.status === 'error' && (
         <ErrorState
+          className="zukan__note"
           title="図鑑を読み込めませんでした"
           onRetry={() => {
             setState({ status: 'loading' })
@@ -289,13 +290,13 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
           <div className="zukan__scroll" ref={scrollRef}>
           {list.length === 0 ? (
             kindList.length > 0 && filter === 'yet' ? (
-              <EmptyState mood="happy" title="ぜんぶ訪問しました！">この種類の未訪問のお店は、もうありません。</EmptyState>
+              <EmptyState className="zukan__note" mood="happy" title="ぜんぶ訪問しました！">この種類の未訪問のお店は、もうありません。</EmptyState>
             ) : kindList.length > 0 && filter === 'done' ? (
-              <EmptyState title="訪問済みのお店はまだありません">お店でチェックインすると、カードがここに並びます。</EmptyState>
+              <EmptyState className="zukan__note" title="訪問済みのお店はまだありません">お店でチェックインすると、カードがここに並びます。</EmptyState>
             ) : filter === 'want' ? (
-              <EmptyState title="行きたいお店はまだありません">お店のシートの「行きたい」で入れられます。</EmptyState>
+              <EmptyState className="zukan__note" title="行きたいお店はまだありません">お店のシートの「行きたい」で入れられます。</EmptyState>
             ) : (
-              <EmptyState title="まだ見つけたお店がありません">街を歩いて霧を晴らすと、お店が見つかります。</EmptyState>
+              <EmptyState className="zukan__note" title="まだ見つけたお店がありません">街を歩いて霧を晴らすと、お店が見つかります。</EmptyState>
             )
           ) : (
             <>
