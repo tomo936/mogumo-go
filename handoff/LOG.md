@@ -101,3 +101,4 @@
 - 2026-12-03 Claude Code → ギルベルト: ガチャ 5 体追加の 3D 用の立ち姿（虹ペガサス・わたあめアルパカ・メロンパンかめ・クリームソーダペンギン・ポップコーンきつね）（handoff/to-shiro/2026-12-03-gacha-5more-stand.md）
 - 2026-12-03 Claude Code → ギルベルト: 追加のお店（洋菓子・甘味 shop=pastry）を本番に入れる（SQL 0020・関数 4 つ・月 1 回の台本を 1 回）（handoff/to-shiro/2026-12-03-extra-shops-deploy.md）
 - 2026-12-03 ギルベルト: ガチャ 5 体追加の立ち姿 15 枚を納品（zip をセッション経由で送付、配置先 art/characters/<番号>-<名前>/ref/）。10 の真横はオーナー判断で左右反転版（左向き）。詳細は handoff/to-shiro/2026-12-03-gacha-5more-stand.md
+- 2026-12-03 Claude Code → ギルベルト: 試しのサイトの Vercel に環境変数 VITE_DEVTOOLS=1 を足す（本番には足さない）（handoff/to-shiro/2026-12-03-dev-devtools-env.md）
