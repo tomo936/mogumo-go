@@ -15,8 +15,8 @@ test('countUpValue: 0 から目標まで 300ms で数え上がる（最後はぴ
   expect(countUpValue(4, 2, 300, 300)).toBe(2)
 })
 
-test('tileValues: 町の数・実績の数・その日のチェックイン数', () => {
+test('tileValues: 町の数・実績の数・これまでのチェックインの合計', () => {
   const list = [v('A', '2026-11-06 09:00'), v('A', '2026-11-06 10:00'), v('B', '2026-11-05 09:00')]
-  expect(tileValues({ clearedTowns: 4, badges: 1, visits: list, at: jst('2026-11-06 12:00') })).toEqual({ towns: 4, badges: 1, visits: 2 })
-  expect(tileValues({ clearedTowns: 4, badges: 1, visits: list, at: jst('2026-11-07 12:00') }).visits).toBe(0)
+  expect(tileValues({ clearedTowns: 4, badges: 1, visits: list })).toEqual({ towns: 4, badges: 1, visits: 3 })
+  expect(tileValues({ clearedTowns: 4, badges: 1, visits: [] }).visits).toBe(0)
 })

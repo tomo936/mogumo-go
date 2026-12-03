@@ -199,10 +199,10 @@ test('「この日のルート」は出さない（2026-12-02 オーナー「こ
   expect(screen.queryByRole('button', { name: /この日のルート/ })).not.toBeInTheDocument()
 })
 
-test('下の 3 つ: マップ達成数＝クリアした町、獲得バッジ＝実績、訪問回数＝その日のチェックイン数', async () => {
+test('下の 3 つ: マップ達成数＝クリアした町、獲得バッジ＝実績、訪問回数＝これまでのチェックインの合計', async () => {
   load.mockResolvedValueOnce({ cells, visits, towns: [farTown] })
   render(<Record home={null} onClose={() => {}} />)
   expect(await screen.findByLabelText('マップ達成数 1')).toBeInTheDocument()
   expect(screen.getByLabelText(/^獲得バッジ \d+$/)).toBeInTheDocument()
-  expect(screen.getByLabelText('訪問回数 1')).toBeInTheDocument() // 11/3 は 1 軒
+  expect(screen.getByLabelText(`訪問回数 ${visits.length}`)).toBeInTheDocument() // 日付によらず合計
 })
