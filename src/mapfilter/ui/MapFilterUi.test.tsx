@@ -20,12 +20,13 @@ describe('FilterChip', () => {
 })
 
 describe('FilterSheet', () => {
-  it('種類を押すと入る。行きたいは出ない（F-1 まで）', () => {
+  it('種類を押すと入る。行きたいも選べる（F-1）', () => {
     const onChange = vi.fn()
     render(<FilterSheet filter={DEFAULT_FILTER} onChange={onChange} onReset={() => {}} onClose={() => {}} />)
     fireEvent.click(screen.getByText('ラーメン'))
     expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_FILTER, kinds: ['ramen'] })
-    expect(screen.queryByText('行きたい')).toBeNull()
+    fireEvent.click(screen.getByText('行きたい'))
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_FILTER, visit: 'want' })
   })
   it('営業中・行ったかどうか', () => {
     const onChange = vi.fn()

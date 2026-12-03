@@ -127,7 +127,7 @@ test('お店のピンは 1 つの層でいちばん上に入れ、1軒の店を�
   world.onPosition(home)
   expect(pinsApi.attach).toHaveBeenCalledWith() // ピンは 1 つの層でいちばん上（2026-11-16）
   await flush()
-  expect(pinsApi.update).toHaveBeenLastCalledWith([expect.objectContaining({ id: 's1', model: 'ramen' })], expect.any(Set), expect.anything(), expect.any(Set))
+  expect(pinsApi.update).toHaveBeenLastCalledWith([expect.objectContaining({ id: 's1', model: 'ramen' })], expect.any(Set), expect.anything(), expect.any(Set), expect.any(Set))
   pinsApi.pick.mockReturnValueOnce(['s1'] as never)
   expect(world.pick({ x: 1, y: 1 })).toEqual(['s1'])
   expect(shopLayer.pick).not.toHaveBeenCalled()
@@ -218,7 +218,7 @@ test('ビルに入った済みの店は buildingPins に渡り、1軒用のピ�
   world.onPosition(home)
   await flush()
   await flush()
-  expect(pinsApi.update).toHaveBeenLastCalledWith([], expect.anything(), expect.anything(), expect.any(Set))
+  expect(pinsApi.update).toHaveBeenLastCalledWith([], expect.anything(), expect.anything(), expect.any(Set), expect.any(Set))
   const [blds, checked] = pinsUpdate.mock.lastCall!
   expect(blds).toHaveLength(1)
   expect((checked as Set<string>).has('a')).toBe(true)

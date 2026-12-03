@@ -32,6 +32,8 @@ const ERROR_TEXT: Record<CheckinError, string> = {
   already_today: 'このお店は今日もうチェックインしました。また明日来てね',
 }
 
+const WANT_NOTE = { full: '行きたいリストがいっぱいです（500軒まで）。どれかを外してね', error: '行きたいを変えられませんでした。通信を確かめてもう一度' } as const
+
 const TIER_NAME: Record<FrameTier, string> = { normal: 'ふつう', silver: '銀', gold: '金' }
 const MOVE_PX = 6 // これより動いたら「引いている」（それまではボタンのタップとして扱う）
 const SETTLE_MS = 280 // 指を離してから段に収まるまで（CSS の transition と同じ）
@@ -63,10 +65,13 @@ type Props = {
   reviews?: { summary: { avg: number; count: number } | null; latest: Review[] } | null // みんなの感想（読み中・読めないは null）
   onReview?: () => void // 行ったお店の「感想を書く」（チェックインのとなり。2026-11-13 オーナー）
   onZukan?: () => void // 行ったお店の「図鑑のカードを見る」（わたしの記録の中。2026-11-24 B-19「お店から図鑑へ」）
+  onWant?: () => void // まだ行っていないお店の「行きたい」（チェックインのとなり。F-1）。無ければボタンを出さない
+  wanted?: boolean // 行きたいに入れている
+  wantNote?: 'full' | 'error' | null // 「行きたい」が入れられなかった理由（上限・通信）
   viewOnly?: boolean // 見るだけ（ワールドマップから飛んだ先）。チェックインのボタンと誤りの文を出さない
 }
 
-export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, masked = false, visits = null, recordReady, busy, error, onCheckin, onClose, onLocate, backLabel = null, onBack, viewOnly = false, reviews = null, onReview, onZukan }: Props) {
+export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, masked = false, visits = null, recordReady, busy, error, onCheckin, onClose, onLocate, backLabel = null, onBack, viewOnly = false, reviews = null, onReview, onZukan, onWant, wanted = false, wantNote = null }: Props) {
   const [expanded, setExpanded] = useState(false) // 止まっている段（全画面か）
   const [openedAt] = useState(() => new Date()) // 営業中かは、シートを開いた時刻で決める
   const [height, setHeight] = useState<number | null>(null) // 引いている間・全画面の高さ（px）。小さい段で止まっているときは null（中身の高さ）
@@ -238,6 +243,11 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
       {doneToday ? '今日はチェックイン済み' : busy ? 'チェックイン中…' : inRange ? 'チェックイン' : `あと ${Math.ceil(distanceM - CHECKIN_M)}m 近づくとチェックイン`}
     </button>
   )
+  const wantRow = wantNote && (
+    <p className="shop-sheet__error" role="alert">
+      {WANT_NOTE[wantNote]}
+    </p>
+  )
   const errorRow = error && (
     <p className="shop-sheet__error" role="alert">
       {ERROR_TEXT[error]}
@@ -381,11 +391,21 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
       {/* チェックインのボタンは段が変わっても下に置いたまま */}
       <div className="shop-sheet__foot">
         {!viewOnly && errorRow}
+        {!viewOnly && wantRow}
         {!viewOnly && (onReview && visits && !masked ? (
           <div className="shop-sheet__actions">
             {button}
             <button type="button" className="shop-sheet__review" aria-label="感想を書く" onClick={onReview}>
               感想
+            </button>
+          </div>
+        ) : onWant && showRecord && !visits && !masked ? (
+          // まだ行っていないお店は、感想の場所に「行きたい」（行ったら外れて感想に替わる）
+          <div className="shop-sheet__actions">
+            {button}
+            <button type="button" className={`shop-sheet__review shop-sheet__want${wanted ? ' is-on' : ''}`} aria-pressed={wanted} onClick={onWant}>
+              <KitIcon name="flag" size={18} />
+              {wanted ? '行きたい済み' : '行きたい'}
             </button>
           </div>
         ) : (

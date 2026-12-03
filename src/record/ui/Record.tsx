@@ -37,6 +37,9 @@ import type { Shop } from '../../shops/domain/shop.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 import { RoundButton } from '../../ui/kit/Buttons.tsx'
+import { WantList } from '../../wanttogo/ui/WantList.tsx'
+import { itemToShop } from '../../wanttogo/domain/wantToGo.ts'
+import type { WantApi } from '../../wanttogo/ui/useWantToGo.ts'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; cells: ClearedCell[]; visits: VisitEntry[]; towns: ClearedTown[] }
 
@@ -66,10 +69,12 @@ type Props = {
   onClose: () => void
   onLocate?: (shop: Shop) => void // ワールドマップの「見るだけの地図」で「地図で見る」を押した: 記録を閉じて、いつもの地図でそのお店へ
   initialTab?: RecordTab
+  want?: WantApi // 行きたいリスト（F-1）。渡したときだけ「行きたいリスト」を出す
+  me?: LatLng | null // いまの場所（行きたいリストの距離）
   onTownSync?: (s: TownSync) => void // 開いているあいだに町をクリア・コンプリートしたとき（地図の画面が帯と霧に使う）
 }
 
-export function Record({ home, onClose, initialTab = 'record', onTownSync, onLocate }: Props) {
+export function Record({ home, onClose, initialTab = 'record', onTownSync, onLocate, want, me = null }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [townState, setTownState] = useState<TownListState>({ status: 'loading' })
   const [gained, setGained] = useState<ClearedTown[]>(NO_TOWNS) // 開いているあいだに新しくクリアした町
@@ -320,6 +325,21 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
 
           <h3 className="rc__h">町のクリア・コンプリート</h3>
           <TownList state={townState} />
+
+          {want && (
+            <>
+              <h3 className="rc__h">行きたいリスト</h3>
+              <WantList
+                items={want.items}
+                me={me}
+                loading={want.status === 'loading'}
+                failed={want.status === 'error'}
+                onPick={onLocate ? (i) => onLocate(itemToShop(i)) : undefined}
+                onRemove={want.remove}
+                onRestore={(i) => want.toggle(itemToShop(i))}
+              />
+            </>
+          )}
 
           <h3 className="rc__h">行ったお店</h3>
           {history.length === 0 ? (

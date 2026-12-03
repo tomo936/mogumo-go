@@ -6,18 +6,21 @@ import mysteryPin from '../../assets/pins/mystery.png'
 import { DoneMark } from '../../ui/DoneMark.tsx'
 import type { Shop } from '../../shops/domain/shop.ts'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { isWanted } from '../../wanttogo/domain/wantToGo.ts'
 
 type Props = {
   shops: Shop[]
   title?: string | null // 施設・駅の名前（無ければ「このビルのお店」）
   checkedIds: ReadonlySet<string>
   maskedIds?: ReadonlySet<string> // 気配の正体をまだ明かしていない店（名前を「？？？」にして最後に並べる）
+  wantIds?: ReadonlySet<string> // 行きたいに入れている店（行の右に小さな旗。F-1）
   hintIds?: ReadonlySet<string> // 今日の気配の店（「気配の店 +10」の札）
   onPick: (shop: Shop) => void
   onClose: () => void
 }
 
-export function BuildingSheet({ shops, checkedIds, maskedIds, hintIds, title, onPick, onClose }: Props) {
+export function BuildingSheet({ shops, checkedIds, maskedIds, hintIds, wantIds, title, onPick, onClose }: Props) {
   // 同じ建物なので距離はほぼ同じ。名前の順に並べる
   // 伏せた店は最後に（名前の順で並べると、名前が推測できてしまう）
   const isMasked = (id: string) => maskedIds?.has(id) ?? false
@@ -38,6 +41,11 @@ export function BuildingSheet({ shops, checkedIds, maskedIds, hintIds, title, on
               <img className="bldg-sheet__pin" src={isMasked(s.id) ? mysteryPin : PIN_ICON[s.kind]} alt="" />
               <span className="bldg-sheet__name">{isMasked(s.id) ? '？？？' : s.name}</span>
               {hintIds?.has(s.id) && !checkedIds.has(s.id) && <span className="hint-tag">気配の店 +10</span>}
+              {wantIds && !checkedIds.has(s.id) && !isMasked(s.id) && isWanted(wantIds, s) && (
+                <span className="bldg-sheet__want" role="img" aria-label="行きたい">
+                  <KitIcon name="flag" size={20} />
+                </span>
+              )}
               {checkedIds.has(s.id) && (
                 <span className="bldg-sheet__check">
                   <DoneMark size={24} />

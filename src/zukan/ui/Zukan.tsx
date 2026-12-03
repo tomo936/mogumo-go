@@ -24,6 +24,8 @@ import { expFromCounts, levelFor } from '../domain/level.ts'
 import { KIND_LABEL } from '../../shops/domain/kindLabel.ts'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 import { VisitRibbon } from '../../ui/kit/Status.tsx'
+import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { isWanted } from '../../wanttogo/domain/wantToGo.ts'
 
 const KIND_NAME = KIND_LABEL
 
@@ -58,16 +60,17 @@ type Props = {
   mapShops?: readonly Shop[] // 今の地図のお店（shops に書く前でもすぐ「？」を出す）
   cleared?: ReadonlySet<string> // 地図の晴れたマス（自宅のまわり・町のクリアも入る）
   origin?: HintOrigin | null // 「？」のヒントをどこから測るか（今いる場所・無ければ自宅）。無ければヒントは出さない
+  wantIds?: ReadonlySet<string> // 行きたいに入れた店（F-1。絞り込みの「行きたい」と、「？」のカードの旗）
   initialShopId?: string | null // 開いたらこのお店のカードの詳細を出す（お店のシートの「図鑑のカードを見る」。2026-11-24 B-19）
 }
 
-export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, initialShopId = null }: Props) {
+export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wantIds, initialShopId = null }: Props) {
   const [detail, setDetail] = useState<{ shop: ZukanShop; no: string } | null>(null)
   const [state, setState] = useState<{ status: 'loading' } | { status: 'error' } | { status: 'ready'; shops: ZukanShop[] }>({ status: 'loading' })
   // 'all' = すべての種類（2026-11-24 図鑑の充実）
   const [kind, setKind] = useState<ShopKind | 'all'>('all') // 開いたら「すべて」（2026-11-24 オーナー「必ずラーメン始まりになっている」）
   // 行った / まだ の絞り込み（2026-11-24 図鑑の充実）
-  const [filter, setFilter] = useState<'all' | 'done' | 'yet'>('all')
+  const [filter, setFilter] = useState<'all' | 'done' | 'yet' | 'want'>('all')
   const [hint, setHint] = useState<{ id: string; at: { lat: number; lng: number } } | null>(null) // 押した「？」のカード（文は今の位置から毎回測る）
   const [opened] = useState({ mapShops, cleared }) // 開いたときの地図のお店と晴れたマス（開いている間は読み直さない）
   const auth = useContext(AuthContext)
@@ -139,8 +142,12 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
     all.forEach((s, i) => m.set(s.id, cardNo(i)))
     return m
   }, [all])
+  const filters = (wantIds ? ['all', 'done', 'yet', 'want'] : ['all', 'done', 'yet']) as ('all' | 'done' | 'yet' | 'want')[]
   const kindList = kind === 'all' ? all : byKind?.get(kind) ?? []
-  const list = filter === 'all' ? kindList : kindList.filter((s) => (filter === 'done') === (s.visits !== null))
+  // 行きたい（F-1）: まだ行っていない店だけ（行ったら行きたいは外れる）
+  const wantOf = (s: ZukanShop) => !s.visits && !!wantIds && isWanted(wantIds, s)
+  const wantCount = kindList.filter(wantOf).length
+  const list = filter === 'all' ? kindList : filter === 'want' ? kindList.filter(wantOf) : kindList.filter((s) => (filter === 'done') === (s.visits !== null))
   // 2026-11-30 オーナー「カードの部分だけスクロールか、ページ遷移があるなら最初から出すべき」→ ページ送りをやめ、上（題・タブ・札・絞り込み）は止めてカードだけを 1 本のスクロールで全部出す
   const shown = list
   const total = all.length
@@ -246,9 +253,9 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
           </div>
 
           {/* 行った / まだ の絞り込み（2026-11-24） */}
-          <div className="zukan__filter" role="group" aria-label="絞り込み" style={{ '--k': ['all', 'done', 'yet'].indexOf(filter) } as CSSProperties}>
+          <div className="zukan__filter" role="group" aria-label="絞り込み" style={{ '--k': filters.indexOf(filter), '--n': filters.length } as CSSProperties}>
             <span className="zukan__filter-thumb" aria-hidden="true" />
-            {(['all', 'done', 'yet'] as const).map((f) => (
+            {filters.map((f) => (
               <button
                 key={f}
                 type="button"
@@ -261,8 +268,8 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                 }}
               >
                 {/* 図鑑の言葉（カードの「訪問済み」の札）にそろえ、件数も出す（2026-11-24 オーナー「雑すぎ」） */}
-                {f === 'all' ? '全部' : f === 'done' ? '訪問済み' : '未訪問'}
-                <small>{f === 'all' ? kindList.length : f === 'done' ? kindFilled : kindList.length - kindFilled}</small>
+                {f === 'all' ? '全部' : f === 'done' ? '訪問済み' : f === 'yet' ? '未訪問' : '行きたい'}
+                <small>{f === 'all' ? kindList.length : f === 'done' ? kindFilled : f === 'yet' ? kindList.length - kindFilled : wantCount}</small>
               </button>
             ))}
           </div>
@@ -270,7 +277,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
           <div className="zukan__scroll" ref={scrollRef}>
           {list.length === 0 ? (
             <p className="zukan__note">
-              {kindList.length > 0 && filter === 'done' ? '訪問済みのお店はまだありません' : kindList.length > 0 && filter === 'yet' ? '未訪問のお店はありません。ぜんぶ訪問しました！' : 'まだ見つけたお店がありません。街を歩いて探してみてね'}
+              {kindList.length > 0 && filter === 'done' ? '訪問済みのお店はまだありません' : kindList.length > 0 && filter === 'yet' ? '未訪問のお店はありません。ぜんぶ訪問しました！' : filter === 'want' ? '行きたいお店はまだありません。お店のシートの「行きたい」で入れられます' : 'まだ見つけたお店がありません。街を歩いて探してみてね'}
             </p>
           ) : (
             <>
@@ -292,6 +299,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                     </span>
                   )
                   if (!s.visits) {
+                    const wanted = wantOf(s) // 行きたいに入れた店は、自分で選んだので名前を出す
                     const back = (
                       <>
                         <span className="zukan__art">
@@ -299,8 +307,13 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, ini
                           <span className="zukan__q">？</span>
                         </span>
                         <LockBadge />
+                        {wanted && (
+                          <span className="zukan__wantmark" role="img" aria-label="行きたい">
+                            <KitIcon name="flag" size={26} />
+                          </span>
+                        )}
                         {noRow(null)}
-                        <span className="zukan__name">？？？</span>
+                        <span className="zukan__name">{wanted ? s.name : '？？？'}</span>
                         <span className="zukan__foot">
                           <span className="zukan__feat">
                             <img src={kindIcon(s.kind)} alt="" />

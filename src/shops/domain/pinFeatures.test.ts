@@ -40,3 +40,9 @@ test('liftM と高さの段を持たせる（ラーメンは謎より高い）',
 test('sizeM が無くても liftM が入る', () => {
   expect(pinFeatures([at('a', 10)], new Set(), me)[0].properties.liftM).toBeGreaterThan(0)
 })
+
+test('行きたいの店は want が true（済みの店は入れていても false。既定は false）', () => {
+  expect(pinFeatures([at('a', 10)], new Set(), me)[0].properties.want).toBe(false)
+  const [a, b, c] = pinFeatures([at('a', 10), at('b', 20), at('c', 30)], new Set(), me, new Set(['c']), new Set(['b', 'c']))
+  expect([a.properties.want, b.properties.want, c.properties.want]).toEqual([false, true, false])
+})

@@ -113,7 +113,7 @@ type World = {
   setHintedShops(ids: ReadonlySet<string>): void // 気配の店（正体がまだ分からない店）。その店の1軒ピンは出さない（気配のピンと重なるため）
   setHintPins(pins: readonly HintPin[]): void // 気配の「？」のピン（ほかのピンと同じ層に描く。2026-11-16）
   bounceHint(id: string): void // 気配のピンをぽんと弾ませる
-  setFilter(filter: MapFilter, wantIds?: ReadonlySet<string>): void // 地図の絞り込み（F-2）。ピン（1軒・まとめ・ビル）だけ絞る。3D の模型・気配のピンはそのまま
+  setFilter(filter: MapFilter, wantIds?: ReadonlySet<string>): void // 地図の絞り込み（F-2）と行きたいの店（F-1。ピンの旗）。ピン（1軒・まとめ・ビル）だけ絞る。3D の模型・気配のピンはそのまま
   setPinsVisible(visible: boolean): void // 店のピン（1軒・ビル・施設）と名前の札を出す・出さない（気配のピンは別）
   shopsReady(): boolean // お店の読み込み（3つ）がそろったか
   dispose(): void
@@ -135,7 +135,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   const debugOverlay = debugOn(window.location.search) ? createDebugOverlay(map, buildingPins.debugRows) : null // ?debug のときだけ
   let hintedIds: ReadonlySet<string> = new Set() // 気配の店の id（1軒ピンを隠す）
   let filter: MapFilter = DEFAULT_FILTER // 地図の絞り込み（F-2）
-  let wantIds: ReadonlySet<string> = new Set() // 行きたい店の id（F-1 ができたら渡す）
+  let wantIds: ReadonlySet<string> = new Set() // 行きたい店の id（F-1。MapView から渡る）
   let shownCount = -1 // 絞り込みで残った数（最後に知らせた値）
   let shownPlaced: PlacedShop[] = [] // いま層に渡している置き方（1軒の店だけ。ピン用）
   let shownInFog: ReadonlySet<string> = new Set() // そのうち霧の中の近い店（ピンを雲の上に描く）
@@ -158,6 +158,13 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   const checkedNow = (): Set<string> => {
     const s = new Set(checkedIds)
     for (const shop of shops) if (shop.mapId && checkedIds.has(shop.mapId)) s.add(shop.id)
+    return s
+  }
+  // 行きたいの店。合体した店は、hp: でも osm: でも入っていれば、店の id も地図の点の id も入れる（F-1）
+  const wantNow = (): ReadonlySet<string> => {
+    if (wantIds.size === 0) return wantIds
+    const s = new Set(wantIds)
+    for (const shop of shops) if (wantIds.has(shop.id) || (shop.mapId && wantIds.has(shop.mapId))) s.add(shop.id)
     return s
   }
   const thinShown = new Map<string, number>() // 店ごとの、いま見せている薄さ
@@ -499,6 +506,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   // 1軒の店のピン（✓ は絵の右上）とビルのピンを、済みの一覧に合わせて出し直す
   const updateMarks = () => {
     const done = checkedNow()
+    const want = wantNow()
     // 絞り込み（F-2）: ピンに渡す一覧だけ絞る（3D の模型・データの読み込みはそのまま）。ビルは中の店が 1 軒でも残れば出し、残った店だけ並べる
     const active = filterActive(filter)
     let placed = shownPlaced
@@ -508,7 +516,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       const byId = new Map(shops.map((s) => [s.id, s]))
       const pass = (id: string, kind: string) => {
         const sh = byId.get(id)
-        return matchesFilter(filter, { kind: (sh?.kind ?? kind) as Shop['kind'], open: sh?.details?.open ?? null, done: done.has(id), want: wantIds.has(id) }, now)
+        return matchesFilter(filter, { kind: (sh?.kind ?? kind) as Shop['kind'], open: sh?.details?.open ?? null, done: done.has(id), want: want.has(id) }, now)
       }
       placed = shownPlaced.filter((s) => s.shopIds.some((id) => pass(id, s.model)))
       blds = []
@@ -523,7 +531,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       }
     }
     const visibleShops = hintedIds.size === 0 ? placed : placed.filter((s) => !s.shopIds.some((id) => hintedIds.has(id)))
-    if (shownFrom) shopPins.update(visibleShops, shownInFog, shownFrom, done) // 1軒の店の ✓ はピンの絵の右上
+    if (shownFrom) shopPins.update(visibleShops, shownInFog, shownFrom, done, want) // 1軒の店の ✓ はピンの絵の右上
     buildingPins.update(blds, done)
     shopPins.setClusterInput(clusterFeatures(
       placed,

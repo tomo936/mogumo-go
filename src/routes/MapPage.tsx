@@ -44,6 +44,7 @@ import { guideShops, hintPosition, matchesShop } from '../hints/domain/hint.ts'
 import { ExploreSheet } from '../hints/ui/ExploreSheet.tsx'
 import { directionName } from '../hints/domain/sheetText.ts'
 import { Zukan } from '../zukan/ui/Zukan.tsx'
+import { useWantToGo } from '../wanttogo/ui/useWantToGo.ts'
 import { zukanToShop } from '../zukan/domain/zukan.ts'
 import { HintSheet } from '../hints/ui/HintSheet.tsx'
 import { RevealBanner } from '../hints/ui/RevealBanner.tsx'
@@ -143,6 +144,8 @@ export function MapPage() {
   const [selected, setSelected] = useState<Shop | null>(null)
   const [building, setBuilding] = useState<{ shops: Shop[]; checked: ReadonlySet<string>; title: string | null } | null>(null)
   const [me, setMe] = useState<LatLng | null>(null)
+  const want = useWantToGo(userId) // 行きたいリスト（F-1）
+  const [wantNote, setWantNote] = useState<'full' | 'error' | null>(null)
   const [busy, setBusy] = useState(false)
   const [checkinError, setCheckinError] = useState<CheckinError | null>(null)
   const [effect, setEffect] = useState<{ coins: 0 | 30 | 40; reveal: string | null; key: number; exp: number; levelUp: number | null } | null>(null)
@@ -357,6 +360,7 @@ export function MapPage() {
     setDoneToday(shop ? (mapRef.current?.isCheckedToday(shop) ?? false) : false)
     setRecord({ visits: shop ? (mapRef.current?.visitsFor(shop) ?? null) : null, ready: mapRef.current?.progressReady() ?? false })
     setCheckinError(null)
+    setWantNote(null)
     if (!shop) mapRef.current?.unfocus() // 板を閉じたらカメラを自分に戻す
   }, [closeHintSheet])
 
@@ -583,6 +587,7 @@ export function MapPage() {
       setEffect({ coins: result.coins, reveal: maskedBefore ? posted.name : null, key: ++effectSeq.current, exp: gain, levelUp: after > before ? after : null })
       if (result.wasHint) hints.markCompleted(posted)
       mapRef.current?.checkin(posted, result.newCells)
+      want.dropVisited(new Set([posted.id, ...(posted.mapId ? [posted.mapId] : [])])) // 行きたいリストから外す（行ったので）
       // ビルの一覧から来ていても、お店 1 軒のときと同じく全部閉じて、地図の演出を見せる（2026-11-18 オーナー「複合施設もお店単体と同じ動きに。メニューを戻して出すのではなく」）
       setBuilding(null)
       syncOsm() // チェックインで霧が晴れた
@@ -657,6 +662,7 @@ export function MapPage() {
         }}
         pinsHidden={pinsHidden}
         filter={mapFilter}
+        wantIds={want.ids}
         onFilterCount={setFilterCount}
         paused={recordTab !== null || zukanOpen || myPageOpen || settingsOpen || gachaOpen || charListOpen}
       />
@@ -666,6 +672,7 @@ export function MapPage() {
           checkedIds={building.checked}
           maskedIds={new Set(building.shops.filter((x) => hints.isMasked(x)).map((x) => x.id))}
           hintIds={new Set(building.shops.filter((x) => hints.hintFor(x)).map((x) => x.id))}
+          wantIds={want.ids}
           title={building.title}
           onPick={(shop) => select(shop) /* ビルの一覧は残しておき、お店のシートの「‹ ビル名」で戻れる */}
           onClose={() => {
@@ -686,6 +693,9 @@ export function MapPage() {
           masked={hints.isMasked(selected)}
           onReview={() => void openReview(selected)}
           onZukan={() => openZukan(selected.id)}
+          onWant={want.status === 'ready' ? () => void want.toggle(selected).then((r) => setWantNote(r === 'full' || r === 'error' ? r : null)) : undefined}
+          wanted={want.has(selected)}
+          wantNote={wantNote}
           reviews={sheetReviews?.shopId === selected.id ? sheetReviews : null}
           busy={busy}
           error={checkinError}
@@ -735,6 +745,7 @@ export function MapPage() {
           cleared={zukanInput?.cleared}
           origin={hintOrigin}
           initialShopId={zukanShopId}
+          wantIds={want.ids}
           onLocate={(z) => {
             setZukanOpen(false)
             mapRef.current?.focusAt(z) // 詳細の「地図で見る」: 視点をお店へ寄せて、シートを開く
@@ -796,6 +807,8 @@ export function MapPage() {
         <Record
           home={home}
           initialTab={recordTab}
+          want={want}
+          me={me}
           onTownSync={onTownSync}
           onClose={() => setRecordTab(null)}
           onLocate={(shop) => {

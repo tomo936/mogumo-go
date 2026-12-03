@@ -4,7 +4,7 @@ import { iconSizeAt, liftOffsetAt, createShopPins, pinLayerFeatures, PIN_LAYER, 
 import type { ClusterFeature } from '../domain/cluster.ts'
 import { pinFeatures } from '../domain/pinFeatures.ts'
 
-vi.mock('./checkBadge.ts', () => ({ checkBadgeImage: () => ({ width: 1, height: 1 }), revealBadgeImage: () => ({ width: 1, height: 1 }) }))
+vi.mock('./checkBadge.ts', () => ({ checkBadgeImage: () => ({ width: 1, height: 1 }), revealBadgeImage: () => ({ width: 1, height: 1 }), wantBadgeImage: () => ({ width: 1, height: 1 }) }))
 vi.mock('./shopClusters.ts', () => ({ createClusterImages: () => ({ dispose: vi.fn() }) }))
 const me = { lat: 35, lng: 139 }
 const shop = { id: 'a', model: 'ramen', lat: 35, lng: 139 }
@@ -48,6 +48,7 @@ test('attach で source と 1 つの層をいちばん上に入れ、18 種＋�
   await Promise.resolve()
   expect(map.addImage).toHaveBeenCalledWith('pin-ramen', expect.anything())
   expect(map.addImage).toHaveBeenCalledWith('pin-ramen-done', expect.anything())
+  expect(map.addImage).toHaveBeenCalledWith('pin-ramen-want', expect.anything())
   expect(map.addImage).toHaveBeenCalledWith('hint', expect.anything())
   expect(map.addImage).toHaveBeenCalledWith('hint-revealed', expect.anything())
   pins.attach() // 2回目は何もしない
@@ -195,4 +196,24 @@ test('setVisible・setMoving で層を切りかえ、隠している間は pick 
   expect(map.setLayoutProperty).toHaveBeenLastCalledWith(PIN_LAYER, 'visibility', 'visible')
   pins.setMoving(true)
   expect(map.setLayoutProperty).toHaveBeenLastCalledWith(PIN_LAYER, 'visibility', 'none')
+})
+
+// ---- 行きたい（F-1） ----
+test('寄り: 行きたいに入れた店は want が true、済みの店は（入れていても）false。update で渡す', () => {
+  const { setData, m } = fake(17.9)
+  const pins = createShopPins(m)
+  pins.attach()
+  pins.update([shop, { ...shop, id: 'b' }, { ...shop, id: 'c' }], new Set(), me, new Set(['c']), new Set(['a', 'c']))
+  const f = lastData(setData).filter((x) => x.properties.t === 'shop')
+  expect(Object.fromEntries(f.map((x) => [x.properties.id, x.properties.want]))).toEqual({ a: true, b: false, c: false })
+})
+
+test('引き: まとめの結果が 2 軒の 1 本ずつのピンにも旗（ビルの 2 本並びも）', () => {
+  const pair = [cf('p', 0), cf('q', 0.0002)]
+  const f = pinLayerFeatures(16.5, [], pair, [], new Map(), new Set(['q']))
+  expect(f.map((x) => [x.properties.id, x.properties.want]).sort()).toEqual([['p', false], ['q', true]])
+  const b = cf('bld', 0.05)
+  const lone2 = { ...b, properties: { ...b.properties, id: 'bld', n: 2, ids: 'x,y', done: 0, kinds: 'sushi,cafe', dones: '1,0' } }
+  const g = pinLayerFeatures(17.3, [], [lone2], [], new Map(), new Set(['x', 'y']))
+  expect(g.map((x) => [x.properties.id, x.properties.want])).toEqual([['x', false], ['y', true]]) // x は済みなので旗なし
 })

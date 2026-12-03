@@ -206,3 +206,24 @@ test('下の 3 つ: マップ達成数＝クリアした町、獲得バッジ＝
   expect(screen.getByLabelText(/^獲得バッジ \d+$/)).toBeInTheDocument()
   expect(screen.getByLabelText(`訪問回数 ${visits.length}`)).toBeInTheDocument() // 日付によらず合計
 })
+
+// ---- 行きたいリスト（F-1） ----
+test('want を渡すと「行きたいリスト」が出て、行を押すと onLocate にお店が渡る。渡さなければ出ない', async () => {
+  load.mockResolvedValue({ cells, visits, towns: [] })
+  const want = {
+    status: 'ready' as const,
+    items: [{ shopId: 'hp:W', name: '行きたいの店', kind: 'cafe' as const, lat: 35.1, lng: 139.1, createdAt: '2026-12-02T00:00:00Z' }],
+    ids: new Set(['hp:W']), has: () => true, toggle: vi.fn(async () => 'added' as const), remove: vi.fn(async () => true), dropVisited: vi.fn(),
+  }
+  const onLocate = vi.fn()
+  const { unmount } = render(<Record home={null} onClose={() => {}} want={want} me={{ lat: 35.1, lng: 139.1 }} onLocate={onLocate} />)
+  expect(await screen.findByRole('heading', { name: '行きたいリスト' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: '行きたいの店 を地図で見る' }))
+  expect(onLocate).toHaveBeenCalledWith(expect.objectContaining({ id: 'hp:W', name: '行きたいの店', kind: 'cafe' }))
+  await userEvent.click(screen.getByRole('button', { name: '行きたいの店 を行きたいから外す' }))
+  expect(want.remove).toHaveBeenCalledWith('hp:W')
+  unmount()
+  render(<Record home={null} onClose={() => {}} />)
+  await screen.findByText('2026年11月')
+  expect(screen.queryByRole('heading', { name: '行きたいリスト' })).not.toBeInTheDocument()
+})

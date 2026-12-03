@@ -295,3 +295,38 @@ test('行ったお店は、くわしく見るの「わたしの記録」から�
   await expand()
   expect(screen.queryByRole('button', { name: '図鑑のカードを見る' })).not.toBeInTheDocument()
 })
+
+// ---- 行きたい（F-1） ----
+test('まだ行っていないお店はチェックインのとなりに「行きたい」。押すと onWant', async () => {
+  const props = setup({ recordReady: true, visits: null, onWant: vi.fn(), wanted: false })
+  const btn = screen.getByRole('button', { name: '行きたい' })
+  expect(btn).toHaveAttribute('aria-pressed', 'false')
+  await userEvent.click(btn)
+  expect(props.onWant).toHaveBeenCalledTimes(1)
+})
+
+test('行きたいに入れたお店は「行きたい済み」で押された形', () => {
+  setup({ recordReady: true, visits: null, onWant: vi.fn(), wanted: true })
+  expect(screen.getByRole('button', { name: '行きたい済み' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('行ったお店には出さない（感想のボタンが入る）。記録を読み中・見るだけ・伏せた気配・onWant なしでも出さない', () => {
+  const visits = { count: 2, firstDay: '2026-11-01', lastDay: '2026-11-05' }
+  const { unmount } = render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} recordReady visits={visits} onWant={vi.fn()} onReview={vi.fn()} />)
+  expect(screen.queryByRole('button', { name: /行きたい/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '感想を書く' })).toBeInTheDocument()
+  unmount()
+  for (const p of [{ recordReady: false }, { recordReady: true, viewOnly: true }, { recordReady: true, masked: true }, { recordReady: true, onWant: undefined }] as const) {
+    const r = render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} visits={null} onWant={vi.fn()} {...p} />)
+    expect(screen.queryByRole('button', { name: /行きたい/ })).not.toBeInTheDocument()
+    r.unmount()
+  }
+})
+
+test('「行きたい」を変えられなかったときは理由を出す（上限・通信）', () => {
+  const { unmount } = render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} recordReady visits={null} onWant={vi.fn()} wantNote="full" />)
+  expect(screen.getByRole('alert')).toHaveTextContent('いっぱい')
+  unmount()
+  render(<ShopSheet shop={hp} distanceM={32} busy={false} error={null} onCheckin={vi.fn()} onClose={vi.fn()} recordReady visits={null} onWant={vi.fn()} wantNote="error" />)
+  expect(screen.getByRole('alert')).toHaveTextContent('通信')
+})

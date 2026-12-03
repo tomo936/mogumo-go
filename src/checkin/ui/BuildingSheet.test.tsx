@@ -53,3 +53,16 @@ test('maskedIds の店は「？？？」で最後に並ぶ（並びで名前が�
   const rows = screen.getAllByRole('button').filter((b) => b.className.includes('bldg-sheet__row'))
   expect(rows.map((r) => r.textContent)).toEqual(['いろは', 'うどん屋', '？？？気配の店 +10'])
 })
+
+test('行きたいの店の行に旗（行った店・伏せた店には出さない。合体した店は地図の番号でも）', () => {
+  const list: Shop[] = [
+    { id: 'hp:A', name: 'あ店', lat: 35, lng: 139, kind: 'cafe', details: null, mapId: 'osm:1' },
+    { id: 'hp:B', name: 'い店', lat: 35, lng: 139, kind: 'cafe', details: null, mapId: null },
+    { id: 'hp:C', name: 'う店', lat: 35, lng: 139, kind: 'cafe', details: null, mapId: null },
+    { id: 'hp:D', name: 'え店', lat: 35, lng: 139, kind: 'cafe', details: null, mapId: null },
+  ]
+  render(<BuildingSheet shops={list} checkedIds={new Set(['hp:B'])} maskedIds={new Set(['hp:D'])} wantIds={new Set(['osm:1', 'hp:B', 'hp:D'])} onPick={vi.fn()} onClose={vi.fn()} />)
+  expect(within(screen.getByRole('button', { name: /あ店/ })).getByRole('img', { name: '行きたい' })).toBeInTheDocument()
+  expect(within(screen.getByRole('button', { name: /い店/ })).queryByRole('img', { name: '行きたい' })).toBeNull()
+  expect(screen.getAllByRole('img', { name: '行きたい' })).toHaveLength(1)
+})

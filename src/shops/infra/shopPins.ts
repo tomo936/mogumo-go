@@ -16,7 +16,7 @@ import { CLUSTER_MIN_POINTS, clusterScale, clusterStage, FACILITY_CLUSTER_UNTIL_
 import type { ClusterFeature } from '../domain/cluster.ts'
 import { createClusterImages } from './shopClusters.ts'
 import { LIFT_TIERS } from '../domain/pinLift.ts'
-import { checkBadgeImage, revealBadgeImage } from './checkBadge.ts'
+import { checkBadgeImage, revealBadgeImage, wantBadgeImage } from './checkBadge.ts'
 import { PIN_ICON } from './pinIcons.ts'
 
 export const PIN_SOURCE = 'shop-pins'
@@ -99,7 +99,7 @@ const IMAGE_ALL = [
   'match', ['get', 't'],
   'cluster', ['concat', 'cl-', ['to-string', ['get', 'n']]],
   'hint', ['case', ['get', 'revealed'], 'hint-revealed', 'hint'],
-  ['concat', 'pin-', ['get', 'kind'], ['case', ['get', 'done'], '-done', '']], // 済みの店は右上に ✓ の付いた絵
+  ['concat', 'pin-', ['get', 'kind'], ['case', ['get', 'done'], '-done', ['get', 'want'], '-want', '']], // 済みの店は右上に ✓、行きたい店は左上に旗の付いた絵
 ] as const
 
 type Out = { type: 'Feature'; geometry: { type: 'Point'; coordinates: [number, number] }; properties: Record<string, unknown> }
@@ -112,6 +112,7 @@ export function pinLayerFeatures(
   clusterInput: readonly ClusterFeature[],
   hints: readonly HintPin[],
   bounce: ReadonlyMap<string, number> = new Map(),
+  wanted: ReadonlySet<string> = new Set(), // 行きたいに入れた店（F-1。引いたときのまとめの中から出る 1 軒ピンに旗を付ける）
 ): Out[] {
   const out: Out[] = []
   const stage = clusterStage(zoom)
@@ -137,7 +138,7 @@ export function pinLayerFeatures(
       const [lng, lat] = f.geometry.coordinates
       const p = f.properties as Record<string, unknown>
       const shopOf = (q: Record<string, unknown>, at: [number, number]) =>
-        point(at[0], at[1], { t: 'shop', id: q.id, ids: q.ids, kind: q.kind, done: Number(q.done) > 0, liftTier: q.liftTier })
+        point(at[0], at[1], { t: 'shop', id: q.id, ids: q.ids, kind: q.kind, done: Number(q.done) > 0, want: Number(q.done) === 0 && wanted.has(String(q.id)), liftTier: q.liftTier })
       if (p.cluster && Number(p.n) === 2) {
         // まとめた結果が 2 軒なら、数字ではなく 2 本のピン（それぞれの場所。2026-11-16 オーナー「2 なら個別でいい」）
         for (const leaf of index.getLeaves(Number(p.cluster_id), Infinity)) out.push(shopOf(leaf.properties as Record<string, unknown>, leaf.geometry.coordinates as [number, number]))
@@ -147,7 +148,7 @@ export function pinLayerFeatures(
         const ids = String(p.ids).split(',')
         const kinds = p.kinds.split(',')
         const dones = String(p.dones ?? '').split(',')
-        ids.forEach((sid, i) => out.push(point(lng, lat, { t: 'shop', id: sid, ids: sid, kind: kinds[i], done: dones[i] === '1', liftTier: p.liftTier, side: i === 0 ? 'l' : 'r' })))
+        ids.forEach((sid, i) => out.push(point(lng, lat, { t: 'shop', id: sid, ids: sid, kind: kinds[i], done: dones[i] === '1', want: dones[i] !== '1' && wanted.has(sid), liftTier: p.liftTier, side: i === 0 ? 'l' : 'r' })))
       }
       // 近くに何もないビル（3 軒以上の 1 つの点）は、そのビルの数のまとめのピン（押すと寄ってほどける）
       else if (Number(p.n) > 2) out.push(point(lng, lat, { t: 'cluster', id: `bld:${String(p.id)}`, n: p.n, lt: p.lt }))
@@ -170,13 +171,14 @@ export function createShopPins(map: MapLibreMap) {
   let singles: PinFeature[] = []
   let clusterInput: readonly ClusterFeature[] = []
   let hints: readonly HintPin[] = []
+  let wanted: ReadonlySet<string> = new Set() // 行きたいに入れた店（F-1）
   const bounce = new Map<string, number>()
   const stageKey = () => clusterStage(map.getZoom())?.zoom ?? 'all'
   let shownStage = stageKey()
 
   const data = (): GeoJSON.FeatureCollection => ({
     type: 'FeatureCollection',
-    features: pinLayerFeatures(map.getZoom(), singles, clusterInput, hints, bounce) as unknown as GeoJSON.Feature[],
+    features: pinLayerFeatures(map.getZoom(), singles, clusterInput, hints, bounce, wanted) as unknown as GeoJSON.Feature[],
   })
   const push = () => {
     if (attached) (map.getSource(PIN_SOURCE) as GeoJSONSource | undefined)?.setData(data())
@@ -225,6 +227,8 @@ export function createShopPins(map: MapLibreMap) {
             if (!map.hasImage(`pin-${kind}`)) map.addImage(`pin-${kind}`, img)
             const done = checkBadgeImage(img) // 右上に緑の ✓ を重ねた絵（作れない環境では済みでも ✓ なし）
             if (done && !map.hasImage(`pin-${kind}-done`)) map.addImage(`pin-${kind}-done`, done)
+            const want = wantBadgeImage(img) // 左上に橙の旗を重ねた絵（行きたい店。作れない環境では旗なしの同じ絵で、ピンが消えないように）
+            if (!map.hasImage(`pin-${kind}-want`)) map.addImage(`pin-${kind}-want`, want ?? img)
           })
           .catch(() => {}) // 絵が読めない店は、ピンだけ出ない
       }
@@ -240,8 +244,9 @@ export function createShopPins(map: MapLibreMap) {
         .catch(() => {})
     },
     // 1 軒ずつのピン（晴れた所・霧の中の近い店）。寄ったときと、引いたときの霧の中の近い店に使う
-    update(shops: readonly Placed[], inFog: ReadonlySet<string>, me: LatLng, checked: ReadonlySet<string> = new Set()) {
-      singles = pinFeatures(shops, inFog, me, checked)
+    update(shops: readonly Placed[], inFog: ReadonlySet<string>, me: LatLng, checked: ReadonlySet<string> = new Set(), want: ReadonlySet<string> = new Set()) {
+      wanted = want
+      singles = pinFeatures(shops, inFog, me, checked, want)
       push()
     },
     // 引いたときにまとめる点（晴れた所のお店。ビル・施設の中のお店も 1 軒ずつ）
@@ -302,7 +307,7 @@ export function createShopPins(map: MapLibreMap) {
       clusterImages.dispose()
       if (map.getLayer(PIN_LAYER)) map.removeLayer(PIN_LAYER)
       if (map.getSource(PIN_SOURCE)) map.removeSource(PIN_SOURCE)
-      for (const kind of Object.keys(PIN_ICON)) for (const id of [`pin-${kind}`, `pin-${kind}-done`]) if (map.hasImage(id)) map.removeImage(id)
+      for (const kind of Object.keys(PIN_ICON)) for (const id of [`pin-${kind}`, `pin-${kind}-done`, `pin-${kind}-want`]) if (map.hasImage(id)) map.removeImage(id)
       for (const id of ['hint', 'hint-revealed']) if (map.hasImage(id)) map.removeImage(id)
     },
   }
