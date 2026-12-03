@@ -264,6 +264,7 @@ export function MapView({ onStatus, home, onShopsError, onSelectShop, onSelectBu
     })
     map.touchZoomRotate.disableRotation()
     mapRef.current = map
+    if (import.meta.env.VITE_DEVTOOLS === '1') (window as unknown as { __mogumoMap?: unknown }).__mogumoMap = map // DEVTOOLS: 遊び場の「長押しで飛ぶ」が座標を出すため
     // 昼と夜が切り替わったら、地図を作り直さずに色だけ替える（A14）
     const stopPhase = onPhase(() => {
       if (map.isStyleLoaded()) recolor(map, currentTheme(window.location.search, MAP_THEME))

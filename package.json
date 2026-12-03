@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:devtools": "npm run build && node scripts/devtools/check-dist.mjs out && VITE_DEVTOOLS=1 npm run build && node scripts/devtools/check-dist.mjs in"
   },
   "dependencies": {
     "@fontsource/m-plus-rounded-1c": "^5.3.0",

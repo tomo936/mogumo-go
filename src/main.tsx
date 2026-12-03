@@ -10,6 +10,8 @@ debugOn(window.location.search)
 // ボタンを押したら「ぽこっ」（A6）
 installTapSound()
 
+if (import.meta.env.VITE_DEVTOOLS === '1') void import('./devtools/mount.ts').then((m) => m.mount()) // DEVTOOLS: 開発の遊び場（本番の組み立てには入らない）
+
 void boot(
   createRoot(document.getElementById('root')!),
   import.meta.env.VITE_SUPABASE_URL,

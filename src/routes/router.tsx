@@ -14,6 +14,7 @@ export const routes: RouteObject[] = [
   // ログインしていなくても読める（ログイン画面からつなぐ）
   { path: '/privacy', element: <LegalPage kind="privacy" /> },
   { path: '/terms', element: <LegalPage kind="terms" /> },
+  ...(import.meta.env.VITE_DEVTOOLS === '1' ? [{ path: '/dev/gallery', lazy: async () => ({ Component: (await import('../devtools/ui/Gallery.tsx')).Gallery }) }] : []), // DEVTOOLS
   {
     element: <RequireAuth />,
     children: [
