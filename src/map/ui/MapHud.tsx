@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fanPositions } from '../domain/menuFan.ts'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
+import { RoundButton } from '../../ui/kit/Buttons.tsx'
 
 import { charArtUrl } from '../../gacha/infra/gachaApi.ts'
 
@@ -30,6 +31,8 @@ type Props = {
   onNearby: () => void // 右上の方位磁針の下: 近くのお店の一覧（A11）
   onInbox: () => void // 近くのお店の下: お知らせ・プレゼント（A7）
   inboxDot: boolean // 未読のお知らせか受け取っていないプレゼントがある
+  onFilter: () => void // お知らせの下: 地図の絞り込み（F-2）
+  filterOn: boolean // 絞り込み中（丸が橙になる）
   onRecord: () => void
   onMyPage: () => void
   onSettings: () => void
@@ -79,6 +82,13 @@ export function MapHud(p: Props) {
         <img src={art('btn-inbox')} alt="" />
         {p.inboxDot && <i className="hud-inbox__dot" aria-hidden="true" />}
       </button>
+
+      {/* 地図の絞り込み（F-2。キットの丸ボタン。絞り込み中は橙） */}
+      <RoundButton className="hud-filter" size="lg" label="地図の絞り込み" on={p.filterOn} onClick={p.onFilter}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" />
+        </svg>
+      </RoundButton>
 
       <button type="button" className="hud-hint" aria-label="気配" aria-expanded={p.hintOpen} onClick={p.onHintTap}>
         <img src={art('kehai-cloud')} alt="" />

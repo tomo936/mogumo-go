@@ -340,6 +340,15 @@
   background: #e5484d;
 }
 
+/* 地図の絞り込みのボタン（お知らせの下。F-2。キットの丸ボタン 56px） */
+.map-overlay .hud-filter {
+  position: absolute;
+  right: 13px;
+  top: 202px;
+  z-index: 5;
+  margin: 0;
+}
+
 /* 準備中のものを押したときの短いお知らせ（ガチャ。2026-11-17） */
 .hud-soon {
   position: absolute;

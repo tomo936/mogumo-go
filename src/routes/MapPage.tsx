@@ -1,4 +1,9 @@
 import { createPortal } from 'react-dom'
+import { DEFAULT_FILTER, filterActive } from '../mapfilter/domain/filter.ts'
+import type { MapFilter } from '../mapfilter/domain/filter.ts'
+import { loadFilter, saveFilter } from '../mapfilter/infra/filterStore.ts'
+import { FilterChip } from '../mapfilter/ui/FilterChip.tsx'
+import { FilterSheet } from '../mapfilter/ui/FilterSheet.tsx'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { loading, LOADING_MAX_WAIT_MS } from '../credits/loadingGate.ts'
 import { isGuest, useAuth } from '../auth/AuthContext.ts'
@@ -114,6 +119,15 @@ export function MapPage() {
   const [status, dispatch] = useReducer(nextStatus, 'searching')
   const [attempt, setAttempt] = useState(0)
   const [pinsHidden, setPinsHidden] = useState(loadPinsHidden)
+  // 地図の絞り込み（F-2）。ユーザーごとに端末へ保存
+  const [mapFilter, setMapFilterState] = useState<MapFilter>(() => (userId ? loadFilter(userId) : DEFAULT_FILTER))
+  const [filterCount, setFilterCount] = useState<number | null>(null)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const setMapFilter = (next: MapFilter) => {
+    setMapFilterState(next)
+    setFilterCount(null)
+    if (userId) saveFilter(userId, next)
+  }
   const togglePins = () => {
     const next = !pinsHidden
     setPinsHidden(next)
@@ -642,6 +656,8 @@ export function MapPage() {
           pickHint(id)
         }}
         pinsHidden={pinsHidden}
+        filter={mapFilter}
+        onFilterCount={setFilterCount}
         paused={recordTab !== null || zukanOpen || myPageOpen || settingsOpen || gachaOpen || charListOpen}
       />
       {building && !selected && (
@@ -879,6 +895,8 @@ export function MapPage() {
       <div className="map-overlay">
         <LocationOverlay status={status} onRetry={retry} onReload={() => window.location.reload()} />
         {shopsError && <p className="location-banner">お店を読み込めませんでした</p>}
+        <FilterChip filter={mapFilter} count={filterCount} onOpen={() => setFilterOpen(true)} onReset={() => setMapFilter(DEFAULT_FILTER)} />
+        {filterOpen && <FilterSheet filter={mapFilter} onChange={setMapFilter} onReset={() => setMapFilter(DEFAULT_FILTER)} onClose={() => setFilterOpen(false)} />}
         <MapHud
           nickname={profile?.nickname ?? null}
           characterId={profile?.characterId ?? 101}
@@ -902,6 +920,11 @@ export function MapPage() {
             closeExplore()
             setInboxOpen(true)
           }}
+          onFilter={() => {
+            closeExplore()
+            setFilterOpen(true)
+          }}
+          filterOn={filterActive(mapFilter)}
           inboxDot={hasDot(inbox.notices, readIds, inbox.presents)}
           onRecord={() => {
             closeExplore()

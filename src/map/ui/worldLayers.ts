@@ -33,6 +33,8 @@ import type { PinnedBuilding } from '../../shops/infra/buildingPins.ts'
 import { createShopPins } from '../../shops/infra/shopPins.ts'
 import type { HintPin } from '../../shops/infra/shopPins.ts'
 import { clusterFeatures } from '../../shops/domain/cluster.ts'
+import { DEFAULT_FILTER, filterActive, matchesFilter } from '../../mapfilter/domain/filter.ts'
+import type { MapFilter } from '../../mapfilter/domain/filter.ts'
 import { createShopLayer } from '../../shops/infra/shopLayer.ts'
 import type { PlacedShop } from '../../shops/infra/shopLayer.ts'
 import { retainNear } from '../../shops/domain/retain.ts'
@@ -53,6 +55,7 @@ type Deps = {
   onPinTap: (shopIds: string[]) => void // ビルの上のピンが押された（1軒ならその店、まとめたピンなら全員）
   onShopsReady?: () => void // ホットペッパー・地図のお店・進み具合の3つがそろった最初の1回
   loadTowns?: () => Promise<ClearedTown[]> // クリアした町（形つき）。読めなければ町なしのまま
+  onFilterCount?: (shown: number) => void // 絞り込みで残ったお店の数（絞り込み中、ピンを出し直すたびに。値が変わったときだけ）
 }
 
 const THIN_EASE_PER_S = 3 // 薄さが目標に近づく速さ（1秒あたり）
@@ -110,6 +113,7 @@ type World = {
   setHintedShops(ids: ReadonlySet<string>): void // 気配の店（正体がまだ分からない店）。その店の1軒ピンは出さない（気配のピンと重なるため）
   setHintPins(pins: readonly HintPin[]): void // 気配の「？」のピン（ほかのピンと同じ層に描く。2026-11-16）
   bounceHint(id: string): void // 気配のピンをぽんと弾ませる
+  setFilter(filter: MapFilter, wantIds?: ReadonlySet<string>): void // 地図の絞り込み（F-2）。ピン（1軒・まとめ・ビル）だけ絞る。3D の模型・気配のピンはそのまま
   setPinsVisible(visible: boolean): void // 店のピン（1軒・ビル・施設）と名前の札を出す・出さない（気配のピンは別）
   shopsReady(): boolean // お店の読み込み（3つ）がそろったか
   dispose(): void
@@ -130,6 +134,9 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   })
   const debugOverlay = debugOn(window.location.search) ? createDebugOverlay(map, buildingPins.debugRows) : null // ?debug のときだけ
   let hintedIds: ReadonlySet<string> = new Set() // 気配の店の id（1軒ピンを隠す）
+  let filter: MapFilter = DEFAULT_FILTER // 地図の絞り込み（F-2）
+  let wantIds: ReadonlySet<string> = new Set() // 行きたい店の id（F-1 ができたら渡す）
+  let shownCount = -1 // 絞り込みで残った数（最後に知らせた値）
   let shownPlaced: PlacedShop[] = [] // いま層に渡している置き方（1軒の店だけ。ピン用）
   let shownInFog: ReadonlySet<string> = new Set() // そのうち霧の中の近い店（ピンを雲の上に描く）
   let shownFrom: LatLng | null = null // 距離順（ピンの優先）の基準にした現在地
@@ -492,15 +499,43 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   // 1軒の店のピン（✓ は絵の右上）とビルのピンを、済みの一覧に合わせて出し直す
   const updateMarks = () => {
     const done = checkedNow()
-    if (shownFrom) shopPins.update(hintedIds.size === 0 ? shownPlaced : shownPlaced.filter((s) => !s.shopIds.some((id) => hintedIds.has(id))), shownInFog, shownFrom, done) // 1軒の店の ✓ はピンの絵の右上
-    buildingPins.update(shownBuildings, done)
+    // 絞り込み（F-2）: ピンに渡す一覧だけ絞る（3D の模型・データの読み込みはそのまま）。ビルは中の店が 1 軒でも残れば出し、残った店だけ並べる
+    const active = filterActive(filter)
+    let placed = shownPlaced
+    let blds = shownBuildings
+    if (active) {
+      const now = new Date()
+      const byId = new Map(shops.map((s) => [s.id, s]))
+      const pass = (id: string, kind: string) => {
+        const sh = byId.get(id)
+        return matchesFilter(filter, { kind: (sh?.kind ?? kind) as Shop['kind'], open: sh?.details?.open ?? null, done: done.has(id), want: wantIds.has(id) }, now)
+      }
+      placed = shownPlaced.filter((s) => s.shopIds.some((id) => pass(id, s.model)))
+      blds = []
+      for (const b of shownBuildings) {
+        const kept = b.shops.filter((sh) => pass(sh.id, sh.kind))
+        if (kept.length === 0) continue
+        if (kept.length === b.shops.length) blds.push(b)
+        else {
+          const ids = new Set(kept.map((sh) => sh.id))
+          blds.push({ ...b, shops: kept, spots: b.spots.filter((sp) => ids.has(sp.id)) })
+        }
+      }
+    }
+    const visibleShops = hintedIds.size === 0 ? placed : placed.filter((s) => !s.shopIds.some((id) => hintedIds.has(id)))
+    if (shownFrom) shopPins.update(visibleShops, shownInFog, shownFrom, done) // 1軒の店の ✓ はピンの絵の右上
+    buildingPins.update(blds, done)
     shopPins.setClusterInput(clusterFeatures(
-      shownPlaced,
-      shownBuildings.map((b) => ({ id: b.placed.id, lat: b.placed.lat, lng: b.placed.lng, topM: b.topM, facility: b.facility, shops: b.shops })),
+      placed,
+      blds.map((b) => ({ id: b.placed.id, lat: b.placed.lat, lng: b.placed.lng, topM: b.topM, facility: b.facility, shops: b.shops })),
       shownInFog,
       hintedIds,
       done,
     ))
+    if (active && shownFrom) {
+      const n = visibleShops.length + blds.reduce((a, b) => a + b.shops.filter((sh) => !hintedIds.has(sh.id)).length, 0)
+      if (n !== shownCount) deps.onFilterCount?.((shownCount = n))
+    } else if (!active) shownCount = -1
   }
 
   // クリアした町は全部晴れ。町の形から、雲を置く場所のまわり（TOWN_FILL_HALF_M）だけをセルにして足す。
@@ -770,6 +805,12 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
     hintInputs: () => ({ shops, near, cleared, checked: checkedNow() }),
     setHintedShops(ids) {
       hintedIds = ids
+      updateMarks()
+    },
+    setFilter(next, want = new Set()) {
+      filter = next
+      wantIds = want
+      shownCount = -1
       updateMarks()
     },
     setHintPins: (pins) => shopPins.setHints(pins),
