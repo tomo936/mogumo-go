@@ -9,7 +9,7 @@ import type { MaintenanceStatus } from '../domain/maintenance.ts'
 import { loadMaintenance } from '../infra/maintenanceApi.ts'
 import { debugOn } from '../../map/ui/debugOverlay.ts'
 import { PrimaryButton } from '../../ui/kit/Buttons.tsx'
-import pokoStill from '../../assets/guide/poko.webp'
+import pokoStill from '../../assets/poko/sleepy.webp'
 
 type Props = { children: ReactNode; load?: () => Promise<MaintenanceStatus | null> }
 

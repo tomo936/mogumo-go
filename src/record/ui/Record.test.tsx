@@ -30,7 +30,7 @@ const visits: VisitEntry[] = [
 test('読み込み中の文を出し、読めたら数字と履歴を出す（いちばん新しい日で）', async () => {
   load.mockResolvedValueOnce({ cells, visits, towns: [] })
   render(<Record home={null} onClose={() => {}} />)
-  expect(screen.getByText('記録を開いています…')).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: '記録を開いています' })).toBeInTheDocument()
   // 1600 マス = 1km²
   expect(await screen.findByText('1.00')).toBeInTheDocument()
   expect(screen.getByText('麺屋A')).toBeInTheDocument()

@@ -8,6 +8,7 @@ import { Icon } from '../../ui/Icon.tsx'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import { sound } from '../../sound/infra/sound.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { EmptyState } from '../../ui/kit/States.tsx'
 
 type Props = {
   notices: readonly Notice[]
@@ -58,7 +59,7 @@ export function Inbox({ notices, presents, read, onSeenNotices, onClaim, onClose
       <div className="ib__list" role="tabpanel">
         {tab === 'notices' ? (
           notices.length === 0 ? (
-            <p className="ib__empty">お知らせはありません</p>
+            <EmptyState title="お知らせはまだありません">運営からの連絡が届くと、ここに出ます。</EmptyState>
           ) : (
             notices.map((n) => (
               <article key={n.id} className="ib__card">
@@ -72,7 +73,7 @@ export function Inbox({ notices, presents, read, onSeenNotices, onClaim, onClose
             ))
           )
         ) : presents.length === 0 ? (
-          <p className="ib__empty">プレゼントはありません</p>
+          <EmptyState mood="happy" title="プレゼントはまだありません">イベントのごほうびが届くと、ここで受け取れます。</EmptyState>
         ) : (
           presents.map((p) => <PresentCard key={p.id} present={p} onClaim={onClaim} />)
         )}

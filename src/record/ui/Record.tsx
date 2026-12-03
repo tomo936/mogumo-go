@@ -40,6 +40,7 @@ import { RoundButton } from '../../ui/kit/Buttons.tsx'
 import { WantList } from '../../wanttogo/ui/WantList.tsx'
 import { itemToShop } from '../../wanttogo/domain/wantToGo.ts'
 import type { WantApi } from '../../wanttogo/ui/useWantToGo.ts'
+import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; cells: ClearedCell[]; visits: VisitEntry[]; towns: ClearedTown[] }
 
@@ -85,6 +86,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
   const [worldOpen, setWorldOpen] = useState(false) // ワールドマップ（日本全体）を重ねて出す
   const [place, setPlace] = useState<{ name: string; center: LatLng; zoom: number; townId?: string } | null>(null) // 飛んだ先（見るだけ）
   const [t, setT] = useState<number | null>(null) // スライダーの日付（null = いちばん新しい）
+  const [tries, setTries] = useState(0) // 「もう一度」を押した回数
 
   useEffect(() => {
     let alive = true
@@ -94,7 +96,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
     return () => {
       alive = false
     }
-  }, [])
+  }, [tries])
 
   // 町の進み具合。サーバーが数えている途中なら、間をあけて聞き直す（返事のたびに一覧を更新）
   const onTownSyncRef = useRef(onTownSync)
@@ -228,8 +230,18 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
         <button type="button" role="tab" aria-selected={tab === 'badges'} className={tab === 'badges' ? 'is-on' : ''} onClick={() => setTab('badges')}><TabStar />じっせき</button>
       </div>
 
-      {state.status === 'loading' && <p className="rc__note">記録を開いています…</p>}
-      {state.status === 'error' && <p className="rc__note" role="alert">記録を読み込めませんでした</p>}
+      {state.status === 'loading' && <LoadingList rows={3} label="記録を開いています" />}
+      {state.status === 'error' && (
+        <ErrorState
+          title="記録を読み込めませんでした"
+          onRetry={() => {
+            setState({ status: 'loading' })
+            setTries((n) => n + 1)
+          }}
+        >
+          電波のよい所で、もう一度ためしてください。
+        </ErrorState>
+      )}
 
       {state.status === 'ready' && tab === 'badges' && (
         <div key="badges" className="rc__swap">
@@ -343,7 +355,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
 
           <h3 className="rc__h">行ったお店</h3>
           {history.length === 0 ? (
-            <p className="rc__note">この日までに行ったお店はありません</p>
+            <EmptyState compact title="この日までに行ったお店はありません">スライダーを動かすと、行った日のお店が見られます。</EmptyState>
           ) : (
             history.map((g) => (
               <div key={g.month}>

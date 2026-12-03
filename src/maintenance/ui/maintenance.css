@@ -16,8 +16,9 @@
 .maint__poko {
   position: relative;
   z-index: 1; /* 面より手前。足元が面のふちにかかって座って見える */
-  width: min(52vw, 220px);
-  margin-bottom: -22px;
+  width: auto;
+  height: min(26svh, 190px);
+  margin-bottom: -16px;
 }
 .maint__box {
   width: 100%;

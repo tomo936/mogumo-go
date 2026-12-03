@@ -37,14 +37,14 @@ test('数えている途中の町は「数えています…」で、数は出�
 
 test('町が無ければ案内。まだ続きがあるあいだは数えている文', () => {
   const { rerender } = render(<TownList state={ready([])} />)
-  expect(screen.getByText('お店に行くと、町の進み具合がここに出ます')).toBeInTheDocument()
+  expect(screen.getByText('お店に行くと、行った町がここに出ます。')).toBeInTheDocument()
   rerender(<TownList state={ready([], true)} />)
-  expect(screen.getByText('町のお店を数えています…')).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: '町のお店を数えています' })).toBeInTheDocument()
 })
 
 test('読み込み中と、読めなかったときの文', () => {
   const { rerender } = render(<TownList state={{ status: 'loading' }} />)
-  expect(screen.getByText('町の進み具合を読み込んでいます…')).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: '町の進み具合を読み込んでいます' })).toBeInTheDocument()
   rerender(<TownList state={{ status: 'error' }} />)
   expect(screen.getByRole('alert')).toHaveTextContent('町の進み具合を読み込めませんでした')
 })

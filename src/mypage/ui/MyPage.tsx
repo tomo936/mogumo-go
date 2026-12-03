@@ -17,6 +17,7 @@ import { loadCoins } from '../infra/coins.ts'
 import { ChangeHome } from './ChangeHome.tsx'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
 
 const CHARACTERS = import.meta.glob<string>('../../assets/characters/starter-*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>
 const characterUrl = (id: StarterId) => CHARACTERS[id === 102 ? '../../assets/characters/starter-girl.webp' : '../../assets/characters/starter-boy.webp']
@@ -121,21 +122,17 @@ export function MyPage(p: Props) {
       </div>
 
       {failed && (
-        <div className="mp__note">
-          <p role="alert">記録を読み込めませんでした</p>
-          <button
-            type="button"
-            className="mp__retry"
-            onClick={() => {
-              setFailed(false)
-              setAttempt((n) => n + 1)
-            }}
-          >
-            もう一度
-          </button>
-        </div>
+        <ErrorState
+          title="記録を読み込めませんでした"
+          onRetry={() => {
+            setFailed(false)
+            setAttempt((n) => n + 1)
+          }}
+        >
+          電波のよい所で、もう一度ためしてください。
+        </ErrorState>
       )}
-      {!data && !failed && <p className="mp__note">読み込んでいます…</p>}
+      {!data && !failed && <LoadingList rows={2} />}
 
       {data && (
         <>
@@ -151,7 +148,7 @@ export function MyPage(p: Props) {
             <button type="button" onClick={p.onOpenBadges}>すべて見る<KitIcon name="chevronRight" size={14} tone="mono" /></button>
           </div>
           {recent.length === 0 ? (
-            <p className="mp__note">まだありません。お店に行くと実績がもらえます</p>
+            <EmptyState compact title="まだ実績がありません">お店に行くと、実績がもらえます。</EmptyState>
           ) : (
             <div className="mp__badges">
               {recent.map((b) => <BadgeMedal key={b.def.id} state={b} size={92} />)}

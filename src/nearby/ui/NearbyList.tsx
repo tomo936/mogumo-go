@@ -11,6 +11,7 @@ import { kindIcon } from '../../zukan/ui/cardArt.ts'
 import { DoneMark } from '../../ui/DoneMark.tsx'
 import { WALK_RADIUS_M, kindsIn, nearbyShops } from '../domain/nearby.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { EmptyState } from '../../ui/kit/States.tsx'
 
 type Props = {
   shops: readonly Shop[] // 今の地図のお店
@@ -49,9 +50,9 @@ export function NearbyList({ shops, me, cleared, checked, hiddenIds, onPick, onC
       </header>
 
       {!me ? (
-        <p className="nb__empty">現在地を取っています。少し待ってからもう一度開いてください。</p>
+        <EmptyState mood="sleepy" title="現在地を取っています">少し待ってから、もう一度開いてください。</EmptyState>
       ) : all.length === 0 ? (
-        <p className="nb__empty">歩いて行ける範囲に、晴れたお店がまだありません。歩いて霧を晴らそう！</p>
+        <EmptyState title="歩いて行ける範囲に、晴れたお店がまだありません">歩いて霧を晴らすと、ここに並びます。</EmptyState>
       ) : (
         <>
           <div className="nb__chips" role="group" aria-label="ジャンルで絞り込む">

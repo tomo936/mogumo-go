@@ -69,11 +69,11 @@ test('読み込み中は「読み込み中…」', async () => {
   expect(screen.getByText('読み込み中…')).toBeInTheDocument()
 })
 
-test('読み込みに失敗したら「もう一度試す」で読み直す', async () => {
+test('読み込みに失敗したら「もう一度」で読み直す', async () => {
   repo.exists.mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce(true)
   home.value = { lat: 35, lng: 139 }
   renderAt('/')
   expect(await screen.findByText('読み込めませんでした')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'もう一度試す' }))
+  await userEvent.click(screen.getByRole('button', { name: 'もう一度' }))
   expect(await screen.findByTestId('map-view')).toBeInTheDocument()
 })

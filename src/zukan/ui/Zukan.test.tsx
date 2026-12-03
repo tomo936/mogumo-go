@@ -29,7 +29,7 @@ const unknown: ZukanShop = { ...base, id: 'hp:B', name: '秘密のラーメン�
 test('読み込み中の文を出し、読めたら埋まり数を出す', async () => {
   load.mockResolvedValueOnce([visited, unknown])
   render(<Zukan onLocate={() => {}} onClose={() => {}} />)
-  expect(screen.getByText('図鑑を開いています…')).toBeInTheDocument()
+  expect(screen.getByRole('status', { name: '図鑑を開いています' })).toBeInTheDocument()
   expect(await screen.findByLabelText('1/2 訪問済み')).toBeInTheDocument()
 })
 

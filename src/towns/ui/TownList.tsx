@@ -4,6 +4,7 @@ import { percent, nextGoal } from '../domain/progress.ts'
 import type { TownProgress } from '../domain/progress.ts'
 import { TownIcon } from './TownIcon.tsx'
 import './towns.css'
+import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
 
 export type TownListState =
   | { status: 'loading' }
@@ -11,10 +12,20 @@ export type TownListState =
   | { status: 'ready'; towns: TownProgress[]; more: boolean }
 
 export function TownList({ state }: { state: TownListState }) {
-  if (state.status === 'loading') return <p className="town-list__note">町の進み具合を読み込んでいます…</p>
-  if (state.status === 'error') return <p className="town-list__note" role="alert">町の進み具合を読み込めませんでした</p>
+  if (state.status === 'loading') return <LoadingList rows={2} shape="row" label="町の進み具合を読み込んでいます" />
+  if (state.status === 'error') {
+    return (
+      <ErrorState compact title="町の進み具合を読み込めませんでした">
+        記録をいったん閉じて、もう一度開いてください。
+      </ErrorState>
+    )
+  }
   if (state.towns.length === 0) {
-    return <p className="town-list__note">{state.more ? '町のお店を数えています…' : 'お店に行くと、町の進み具合がここに出ます'}</p>
+    return state.more ? (
+      <LoadingList rows={1} shape="row" label="町のお店を数えています" />
+    ) : (
+      <EmptyState compact title="町の進み具合はまだありません">お店に行くと、行った町がここに出ます。</EmptyState>
+    )
   }
   return (
     <>

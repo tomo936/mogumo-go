@@ -63,6 +63,7 @@ function makeModelClass(rt: Runtime) {
   const id = (name: string) => rt.CubismFramework.getIdManager().getId(rt.CubismDefaultParameterId[name])
   return class PokoModel extends rt.CubismUserModel {
     mouthTarget = 0
+    pose: Record<string, number> | null = null // 絵を撮るときの表情（あれば まばたきをやめて この値に固定する）
     private mouthNow = 0
     private gl: WebGLRenderingContext | WebGL2RenderingContext
     private breath: L2D.CubismBreath | null = null
@@ -148,6 +149,7 @@ function makeModelClass(rt: Runtime) {
       } else if ((this.blinkLeft -= dt) <= 0) this.blinkT = 0
       m.setParameterValueById(this.eyeL, Math.max(0, Math.min(1, eye)))
       m.setParameterValueById(this.eyeR, Math.max(0, Math.min(1, eye)))
+      if (this.pose) for (const [k, v] of Object.entries(this.pose)) m.setParameterValueById(rt.CubismFramework.getIdManager().getId(k), v)
       // 口（字の出方に合わせた目標へ、なめらかに近づける。揺れは止めない）
       this.mouthNow += (this.mouthTarget - this.mouthNow) * Math.min(1, dt * MOUTH_SPEED)
       m.setParameterValueById(this.mouth, this.mouthNow)
@@ -164,7 +166,7 @@ function makeModelClass(rt: Runtime) {
   }
 }
 
-export type PokoHandle = { setMouth(open: number): void; dispose(): void }
+export type PokoHandle = { setMouth(open: number): void; setPose(p: Record<string, number> | null): void; dispose(): void }
 
 const MODEL_DIR = `${BASE}poko/`
 const MODEL_FILE = 'poko.model3.json'
@@ -232,6 +234,7 @@ export async function mountPoko(canvas: HTMLCanvasElement, stage: (s: string) =>
   raf = requestAnimationFrame(frame)
   return {
     setMouth: (open) => void (model.mouthTarget = open),
+    setPose: (p) => void (model.pose = p),
     dispose: () => {
       alive = false
       cancelAnimationFrame(raf)

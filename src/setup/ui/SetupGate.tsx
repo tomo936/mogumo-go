@@ -3,6 +3,7 @@ import { nextSetupPath } from '../domain/gate.ts'
 import { SetupStatusProvider } from './SetupStatus.tsx'
 import { useSetupStatus } from './SetupStatusContext.ts'
 import { LoadingStatus } from '../../credits/LoadingStatus.tsx'
+import { ErrorState } from '../../ui/kit/States.tsx'
 
 export function SetupStatusLayout() {
   return (
@@ -17,8 +18,9 @@ function Waiting() {
   if (loading) return <LoadingStatus />
   return (
     <main className="page">
-      <p>読み込めませんでした</p>
-      <button type="button" onClick={retry}>もう一度試す</button>
+      <ErrorState title="読み込めませんでした" onRetry={retry}>
+        電波のよい所で、もう一度ためしてください。
+      </ErrorState>
     </main>
   )
 }

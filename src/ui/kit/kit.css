@@ -438,3 +438,138 @@
 .kit-nav {
   flex: none;
 }
+
+/* ===== 空・失敗・読み込み中・位置オフ（States.tsx）。2026-12-03 段 2 ===== */
+.kit-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 20px 16px;
+  text-align: center;
+  color: var(--kit-ink);
+  font-family: var(--kit-font);
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+.kit-state__art {
+  display: block;
+  width: auto;
+  height: 132px;
+  margin-bottom: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+.kit-state__title {
+  margin: 0;
+  font-size: var(--kit-fs-head);
+  font-weight: var(--kit-fw);
+  line-height: 1.4;
+}
+.kit-state__text {
+  margin: 0;
+  max-width: 28em;
+  font-size: var(--kit-fs-body);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--kit-ink-soft);
+}
+.kit-state > .kit-btn {
+  margin-top: 8px;
+}
+.kit-state--compact {
+  padding: 8px 12px 4px;
+}
+.kit-state--compact .kit-state__art {
+  height: 96px;
+}
+
+/* 骨組み: 中身と同じ形のうすい塊。光が横にゆっくり流れる（linear・2 秒） */
+.kit-skel {
+  display: block;
+  flex: none;
+  border-radius: 8px;
+  background: linear-gradient(100deg, var(--kit-tint) 30%, var(--kit-paper) 50%, var(--kit-tint) 70%) 100% 0 / 300% 100%;
+  animation: kit-shimmer 2s linear infinite;
+}
+.kit-skel--line { height: 12px; width: 100%; }
+.kit-skel--title { height: 16px; width: 60%; }
+.kit-skel--thumb { width: 56px; height: 56px; border-radius: 14px; }
+.kit-skel--card { height: 88px; width: 100%; border-radius: var(--kit-r-card); }
+@keyframes kit-shimmer {
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-skel { animation: none; background: var(--kit-tint); }
+}
+.kit-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+.kit-loading__card,
+.kit-loading__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1.5px solid var(--kit-paper-line);
+  border-radius: 14px;
+  background: var(--kit-paper);
+}
+.kit-loading__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 位置情報オフの全画面: 地図をぼかして、その上にカード 1 枚 */
+.kit-locoff {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) calc(20px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(20px + env(safe-area-inset-left));
+  background: rgba(255, 248, 239, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.kit-locoff__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  padding: 22px 20px 18px;
+  text-align: center;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+.kit-locoff__card > .kit-btn {
+  margin-top: 6px;
+}
+.kit-locoff__title {
+  margin: 0;
+  font-size: var(--kit-fs-title);
+  font-weight: var(--kit-fw);
+  line-height: 1.35;
+}
+.kit-locoff__steps {
+  align-self: stretch;
+  margin: 0;
+  padding: 12px 14px 12px 34px;
+  border-radius: 14px;
+  background: var(--kit-tint);
+  text-align: left;
+  font-size: var(--kit-fs-body);
+  font-weight: 700;
+  line-height: 1.55;
+}
+.kit-locoff__steps li + li {
+  margin-top: 4px;
+}

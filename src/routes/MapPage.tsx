@@ -453,7 +453,7 @@ export function MapPage() {
     const r = await drawGacha(type)
     setDrawing(false)
     if (r?.status === 'ok') setPulled(r.draws)
-    else setDrawError(r?.status === 'insufficient' ? 'コインが足りません' : 'まわせませんでした。もう一度お試しください')
+    else setDrawError(r?.status === 'insufficient' ? 'コインが足りません' : 'まわせませんでした。電波のよい所で、もう一度ためしてください')
     // 引けていたかもしれないので、失敗のときもコイン・持ち物・天井を読み直す
     loadCoins().then(setCoins).catch(() => {})
     refreshGacha()

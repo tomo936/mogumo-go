@@ -13,7 +13,8 @@
 
 .map-overlay button,
 .map-overlay .credits-panel,
-.map-overlay .location-screen {
+.map-overlay .location-screen,
+.map-overlay .kit-locoff {
   pointer-events: auto;
 }
 

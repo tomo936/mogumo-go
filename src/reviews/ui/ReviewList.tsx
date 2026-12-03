@@ -2,6 +2,7 @@
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext, isGuest } from '../../auth/AuthContext.ts'
 import './reviews.css'
+import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
 import type { Review } from '../domain/review.ts'
 import { loadOthers, loadSummary, photoUrls, reportReview } from '../infra/reviewsApi.ts'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
@@ -80,6 +81,7 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
   const [sum, setSum] = useState<{ avg: number; count: number } | null>(null)
   const [urls, setUrls] = useState<Map<string, string>>(new Map())
   const [zoom, setZoom] = useState<string | null>(null)
+  const [tries, setTries] = useState(0) // 「もう一度」を押した回数
 
   useEffect(() => {
     let alive = true
@@ -104,7 +106,7 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
     return () => {
       alive = false
     }
-  }, [shopId, page, load, photos])
+  }, [shopId, page, load, photos, tries])
 
   return (
     <div className="zd-box kit-panel">
@@ -118,9 +120,24 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
           </span>
         )}
       </h3>
-      {state === 'loading' && items.length === 0 && <p className="zd-box__note">読み込んでいます…</p>}
-      {state === 'error' && items.length === 0 && <p className="zd-box__note">感想を読み込めませんでした</p>}
-      {state === 'ready' && items.length === 0 && <p className="zd-box__note">まだ感想がありません</p>}
+      {state === 'loading' && items.length === 0 && <LoadingList rows={2} />}
+      {state === 'error' && items.length === 0 && (
+        <ErrorState
+          compact
+          title="感想を読み込めませんでした"
+          onRetry={() => {
+            setState('loading')
+            setTries((n) => n + 1)
+          }}
+        >
+          電波のよい所で、もう一度ためしてください。
+        </ErrorState>
+      )}
+      {state === 'ready' && items.length === 0 && (
+        <EmptyState compact title="まだ感想がありません">
+          行ったことがあるお店なら、最初の感想を書けます。
+        </EmptyState>
+      )}
       {items.length > 0 && (
         <ul className="rv-list">
           {items.map((r) => (

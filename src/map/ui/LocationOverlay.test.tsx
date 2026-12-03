@@ -21,22 +21,21 @@ test('途切れたときは小さな帯', () => {
   expect(screen.getByText('位置情報を待っています…')).toBeInTheDocument()
 })
 
-test('断られたときは設定の案内と再読み込み', async () => {
+test('断られたときは番号つきの手順と再読み込み（青い既定のボタンではなくキットの主ボタン）', async () => {
   const { onReload } = show('denied')
-  expect(screen.getByText('位置情報がオフになっています')).toBeInTheDocument()
-  expect(
-    screen.getByText(
-      'iPhone の『設定』→『プライバシーとセキュリティ』→『位置情報サービス』→『Safari の Web サイト』で『使用中のみ』にしてから、このページを再読み込みしてください',
-    ),
-  ).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: '再読み込み' }))
+  expect(screen.getByRole('heading', { name: '位置情報がオフです' })).toBeInTheDocument()
+  expect(screen.getAllByRole('listitem')).toHaveLength(4)
+  const btn = screen.getByRole('button', { name: '再読み込み' })
+  expect(btn).toHaveClass('kit-btn--primary')
+  await userEvent.click(btn)
   expect(onReload).toHaveBeenCalledTimes(1)
 })
 
-test('見つからないときはもう一度試す', async () => {
+test('見つからないときは直し方の一文ともう一度さがす', async () => {
   const { onRetry } = show('notFound')
   expect(screen.getByText('現在地が見つかりません')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'もう一度試す' }))
+  expect(screen.getByText('電波のよい所や、空の見える所でためしてください。')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'もう一度さがす' }))
   expect(onRetry).toHaveBeenCalledTimes(1)
 })
 

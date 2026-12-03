@@ -93,7 +93,7 @@ vi.mock('../map/ui/MapView.tsx', async () => {
   }
 })
 
-test('見つからない → もう一度試す で探索中に戻り、地図を作り直す', async () => {
+test('見つからない → もう一度さがす で探索中に戻り、地図を作り直す', async () => {
   render(
     <AuthContext.Provider value={{ session: null, loading: false, signInWithGoogle: vi.fn(), signInAsGuest: vi.fn(), linkGoogle: vi.fn(), signOut: vi.fn() }}>
       <MapPage />
@@ -102,7 +102,7 @@ test('見つからない → もう一度試す で探索中に戻り、地図�
   const before = mounts.length
   act(() => mounts[mounts.length - 1]({ type: 'firstFixTimeout' }))
   expect(screen.getByText('現在地が見つかりません')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'もう一度試す' }))
+  await userEvent.click(screen.getByRole('button', { name: 'もう一度さがす' }))
   expect(screen.getByText('現在地を探しています…')).toBeInTheDocument()
   expect(mounts.length).toBeGreaterThan(before)
 })
@@ -428,7 +428,7 @@ test('気配のシートを開くと、出題つきで週ミッションを読�
 test('週ミッションが読めなければ「もう一度」。気配のシートは出たまま', async () => {
   renderPage()
   await userEvent.click(screen.getByRole('button', { name: '気配' }))
-  expect(await screen.findByText('ミッションを読めませんでした')).toBeInTheDocument()
+  expect(await screen.findByText('ミッションを読み込めませんでした')).toBeInTheDocument()
   syncMissions.mockResolvedValue(week())
   await userEvent.click(screen.getAllByRole('button', { name: 'もう一度' }).at(-1)!)
   expect(await screen.findByRole('button', { name: /かんたん 気配をたどって/ })).toBeInTheDocument()

@@ -26,6 +26,7 @@ import { CloseButton } from '../../ui/kit/NavButtons.tsx'
 import { VisitRibbon } from '../../ui/kit/Status.tsx'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
 import { isWanted } from '../../wanttogo/domain/wantToGo.ts'
+import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
 
 const KIND_NAME = KIND_LABEL
 
@@ -67,6 +68,7 @@ type Props = {
 export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wantIds, initialShopId = null }: Props) {
   const [detail, setDetail] = useState<{ shop: ZukanShop; no: string } | null>(null)
   const [state, setState] = useState<{ status: 'loading' } | { status: 'error' } | { status: 'ready'; shops: ZukanShop[] }>({ status: 'loading' })
+  const [tries, setTries] = useState(0) // 「もう一度」を押した回数
   // 'all' = すべての種類（2026-11-24 図鑑の充実）
   const [kind, setKind] = useState<ShopKind | 'all'>('all') // 開いたら「すべて」（2026-11-24 オーナー「必ずラーメン始まりになっている」）
   // 行った / まだ の絞り込み（2026-11-24 図鑑の充実）
@@ -115,7 +117,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
     return () => {
       alive = false
     }
-  }, [opened, userId])
+  }, [opened, userId, tries])
 
   const byKind = useMemo(() => (state.status === 'ready' ? buildZukan(state.shops) : null), [state])
   // お店のシートから来たときは、読み込めたらそのお店の種類を選び、カードの詳細を開く（1 回だけ）
@@ -175,13 +177,23 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
         <CloseButton className="zukan__close" onClick={onClose} />
       </header>
 
-      {state.status === 'loading' && <p className="zukan__note">図鑑を開いています…</p>}
+      {state.status === 'loading' && <LoadingList rows={4} label="図鑑を開いています" />}
       {missing && (
         <p className="zukan__note" role="status">
           このお店のカードは、まだ図鑑に入っていません。少しあとで開き直してください
         </p>
       )}
-      {state.status === 'error' && <p className="zukan__note" role="alert">図鑑を読み込めませんでした</p>}
+      {state.status === 'error' && (
+        <ErrorState
+          title="図鑑を読み込めませんでした"
+          onRetry={() => {
+            setState({ status: 'loading' })
+            setTries((n) => n + 1)
+          }}
+        >
+          電波のよい所で、もう一度ためしてください。
+        </ErrorState>
+      )}
 
       {byKind && (
         <>
@@ -276,9 +288,15 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
 
           <div className="zukan__scroll" ref={scrollRef}>
           {list.length === 0 ? (
-            <p className="zukan__note">
-              {kindList.length > 0 && filter === 'done' ? '訪問済みのお店はまだありません' : kindList.length > 0 && filter === 'yet' ? '未訪問のお店はありません。ぜんぶ訪問しました！' : filter === 'want' ? '行きたいお店はまだありません。お店のシートの「行きたい」で入れられます' : 'まだ見つけたお店がありません。街を歩いて探してみてね'}
-            </p>
+            kindList.length > 0 && filter === 'yet' ? (
+              <EmptyState mood="happy" title="ぜんぶ訪問しました！">この種類の未訪問のお店は、もうありません。</EmptyState>
+            ) : kindList.length > 0 && filter === 'done' ? (
+              <EmptyState title="訪問済みのお店はまだありません">お店でチェックインすると、カードがここに並びます。</EmptyState>
+            ) : filter === 'want' ? (
+              <EmptyState title="行きたいお店はまだありません">お店のシートの「行きたい」で入れられます。</EmptyState>
+            ) : (
+              <EmptyState title="まだ見つけたお店がありません">街を歩いて霧を晴らすと、お店が見つかります。</EmptyState>
+            )
           ) : (
             <>
               <ul className={`zukan__grid${intro ? ' zukan__grid--intro' : ''}`}>

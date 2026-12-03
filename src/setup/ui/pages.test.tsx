@@ -144,14 +144,14 @@ test('自宅: 位置情報を断られたら設定の案内、見つからなけ
   saveDraft({ nickname: 'もぐ', starterId: 101 })
   location.get.mockRejectedValueOnce('denied')
   renderAt('/setup/home')
-  expect(await screen.findByText('位置情報がオフになっています')).toBeInTheDocument()
+  expect(await screen.findByText('位置情報がオフです')).toBeInTheDocument()
 })
 
-test('自宅: 見つからないときは「もう一度試す」で取り直す', async () => {
+test('自宅: 見つからないときは「もう一度さがす」で取り直す', async () => {
   saveDraft({ nickname: 'もぐ', starterId: 101 })
   location.get.mockRejectedValueOnce('timeout')
   renderAt('/setup/home')
-  await userEvent.click(await screen.findByRole('button', { name: 'もう一度試す' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'もう一度さがす' }))
   expect(await screen.findByTestId('home-picker')).toBeInTheDocument()
 })
 

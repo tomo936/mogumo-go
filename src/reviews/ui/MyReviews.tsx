@@ -6,6 +6,7 @@ import { myReviewsByVisit, targetCheckin } from '../domain/review.ts'
 import type { Review, VisitRef } from '../domain/review.ts'
 import { loadMine, photoUrls } from '../infra/reviewsApi.ts'
 import { ReviewEditor } from './ReviewEditor.tsx'
+import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 import { PrimaryButton, SecondaryButton } from '../../ui/kit/Buttons.tsx'
 
@@ -80,8 +81,19 @@ export function MyReviews({ shopId, shopName, load = loadMine, photos = photoUrl
         )}
       </h3>
       {target?.existing && <p className="rv-write__note">次に行った日に、新しい感想を書けます</p>}
-      {data === 'loading' && <p className="zd-box__note">読み込んでいます…</p>}
-      {data === 'error' && <p className="zd-box__note">感想を読み込めませんでした</p>}
+      {data === 'loading' && <LoadingList rows={1} />}
+      {data === 'error' && (
+        <ErrorState
+          compact
+          title="感想を読み込めませんでした"
+          onRetry={() => {
+            setData('loading')
+            reload()
+          }}
+        >
+          電波のよい所で、もう一度ためしてください。
+        </ErrorState>
+      )}
       {typeof data === 'object' && first && (
         <>
           <MyReview r={first} url={urls.get(first.photoPath ?? '')} visitDay={dayOf(first.checkinId)} onEdit={() => edit(first)} />
@@ -95,7 +107,11 @@ export function MyReviews({ shopId, shopName, load = loadMine, photos = photoUrl
           )}
         </>
       )}
-      {typeof data === 'object' && !first && <p className="zd-box__note">まだ感想がありません</p>}
+      {typeof data === 'object' && !first && (
+        <EmptyState compact title="まだ感想がありません">
+          {target ? '行った日のことを、星とひとことで残せます。' : 'このお店に行くと、感想を書けるようになります。'}
+        </EmptyState>
+      )}
       {editing && (
         <ReviewEditor
           shopName={shopName}
