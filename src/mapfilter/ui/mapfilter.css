@@ -54,9 +54,11 @@
 .mf-kind {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 44px;
-  padding: 4px 8px;
+  padding: 4px 6px;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
   border: 1.5px solid var(--kit-paper-line);
   border-radius: 14px;
   background: var(--kit-paper);
@@ -67,8 +69,8 @@
   text-align: left;
 }
 .mf-kind img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   flex: none;
   object-fit: contain;
 }
