@@ -1,10 +1,8 @@
 // 地図の上に重ねる部品: 左上のキャラ札（Lv）、上の真ん中の気配、下の真ん中のメニュー（扇で5つ）。
 // 2026-11-10 オーナー決定の配置。メニュー・気配の絵はミシェーラの完成形（2026-11-12、丸と枠まで絵に入っている）。
 import { useEffect, useRef, useState } from 'react'
-import filterIcon from '../../assets/ui/icon-filter.webp'
 import { fanPositions } from '../domain/menuFan.ts'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
-import { RoundButton } from '../../ui/kit/Buttons.tsx'
 
 import { charArtUrl } from '../../gacha/infra/gachaApi.ts'
 
@@ -84,10 +82,11 @@ export function MapHud(p: Props) {
         {p.inboxDot && <i className="hud-inbox__dot" aria-hidden="true" />}
       </button>
 
-      {/* 地図の絞り込み（F-2。キットの丸ボタン。絞り込み中は橙。じょうごの絵は 2026-12-03 オーナー指定 art/ui/menu/icon-filter.png） */}
-      <RoundButton className="hud-filter" size="lg" label="地図の絞り込み" on={p.filterOn} onClick={p.onFilter}>
-        <img className="hud-filter__icon" src={filterIcon} alt="" />
-      </RoundButton>
+      {/* 地図の絞り込み（F-2。ほかの右の丸ボタンと同じ描いた丸の枠に、オーナー指定のじょうごの絵（art/ui/menu/btn-filter.png）。絞り込み中は右上に橙の点） */}
+      <button type="button" className="hud-filter" aria-label={p.filterOn ? '地図の絞り込み（絞り込み中）' : '地図の絞り込み'} aria-pressed={p.filterOn} onClick={p.onFilter}>
+        <img src={art('btn-filter')} alt="" />
+        {p.filterOn && <i className="hud-filter__dot" aria-hidden="true" />}
+      </button>
 
       <button type="button" className="hud-hint" aria-label="気配" aria-expanded={p.hintOpen} onClick={p.onHintTap}>
         <img src={art('kehai-cloud')} alt="" />
