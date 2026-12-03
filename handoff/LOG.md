@@ -103,3 +103,4 @@
 - 2026-12-03 ギルベルト: ガチャ 5 体追加の立ち姿 15 枚を納品（zip をセッション経由で送付、配置先 art/characters/<番号>-<名前>/ref/）。10 の真横はオーナー判断で左右反転版（左向き）。詳細は handoff/to-shiro/2026-12-03-gacha-5more-stand.md
 - 2026-12-03 Claude Code → ギルベルト: 試しのサイトの Vercel に環境変数 VITE_DEVTOOLS=1 を足す（本番には足さない）（handoff/to-shiro/2026-12-03-dev-devtools-env.md）
 - 2026-12-03 Claude Code → ギルベルト: 行きたいリスト F-1 の SQL（0021_want_to_go.sql）を本番に流す。オーナーの了承後（handoff/to-shiro/2026-12-03-want-to-go-deploy.md）
+- 2026-12-03 Claude Code → ギルベルト: 開発の遊び場ができた（地図の左下の「開発」・/dev/gallery。使い方と実機での確認のお願い）（handoff/to-shiro/2026-12-03-dev-playground-howto.md）
