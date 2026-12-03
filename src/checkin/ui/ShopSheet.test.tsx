@@ -305,9 +305,9 @@ test('まだ行っていないお店はチェックインのとなりに「行�
   expect(props.onWant).toHaveBeenCalledTimes(1)
 })
 
-test('行きたいに入れたお店は「行きたい済み」で押された形', () => {
+test('行きたいに入れたお店は「登録済み」で押された形', () => {
   setup({ recordReady: true, visits: null, onWant: vi.fn(), wanted: true })
-  expect(screen.getByRole('button', { name: '行きたい済み' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: '登録済み' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('行ったお店には出さない（感想のボタンが入る）。記録を読み中・見るだけ・伏せた気配・onWant なしでも出さない', () => {

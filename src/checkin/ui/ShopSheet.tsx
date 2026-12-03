@@ -405,7 +405,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             {button}
             <button type="button" className={`shop-sheet__review shop-sheet__want${wanted ? ' is-on' : ''}`} aria-pressed={wanted} onClick={onWant}>
               <KitIcon name="flag" size={18} />
-              {wanted ? '行きたい済み' : '行きたい'}
+              {wanted ? '登録済み' : '行きたい'}
             </button>
           </div>
         ) : (
