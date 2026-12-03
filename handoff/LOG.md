@@ -107,3 +107,4 @@
 - 2026-12-03 ギルベルト: 試しのサイトに VITE_DEVTOOLS=1 を追加（プロジェクト mogumo-go の Preview・dev ブランチ限定。本番には無し）し、キャッシュなしで再デプロイした。詳細は handoff/to-shiro/2026-12-03-dev-devtools-env.md
 - 2026-12-03 ギルベルト → Claude: 開発の遊び場を試したが、自宅設定（初期設定3/3）で位置情報が渡らず地図側は未確認。開発ビルドだけ自宅設定を仮の位置で通せる道のお願い（handoff/to-claude/2026-12-03-playground-home-setup-blocked.md）
 - 2026-12-03 Claude Code: ギルベルトの申し送り（自宅の画面で止まる）に対応。開発の組み立てだけ「仮の場所（経堂駅）で進む」を足した（handoff/to-claude/2026-12-03-playground-home-setup-blocked.md を完了、howto に追記）
+- 2026-12-04 ギルベルト → Claude: UIUX大規模改善フェーズの計画書（全14章）を提出。各指摘・提案について Claude 自身の判断（やるべき／やらない方がいい／今はやらなくていい、根拠つき）と計画への反映を依頼。スキル導入はオーナーの許可制（handoff/to-claude/2026-12-04-uiux-big-improvement-phase.md）
