@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cellsInCircle } from '../../../src/fog/domain/grid.ts'
 import { distanceMeters } from '../../../src/map/domain/geo.ts'
-import { CHECKIN_M, CLEAR_M, MATCH_M, activeHints, altForMapId, altHpFor, cellsAround, acceptHpCheckin, closestM, distanceM, findPoi, parseMapId, jstDay, tileXY, tilesToTry } from './core.ts'
+import { CHECKIN_M, CLEAR_M, MATCH_M, activeHints, altForMapId, altHpFor, cellsAround, acceptHpCheckin, closestM, distanceM, findPoi, parseMapId, poiFromExtraRow, jstDay, tileXY, tilesToTry } from './core.ts'
 import type { ActiveHintRow } from './core.ts'
 
 const sortCells = (c: [number, number][]) => [...c].sort((a, b) => a[0] - b[0] || a[1] - b[1])
@@ -158,5 +158,24 @@ describe('気配の店の照合（activeHints / altForMapId / altHpFor）', () =
     expect(altHpFor([hint], { name: '一郎', ...north(45) })).toBeNull()
     expect(altHpFor([row('osm:5', 1, null, { name: '一郎', ...o })], { name: '一郎', ...north(10) })).toBeNull()
     expect(altHpFor([row('hp:Y', 1, null, null)], { name: '一郎', ...o })).toBeNull()
+  })
+})
+
+describe('追加のお店（osmx:）', () => {
+  const row = { shop_id: 'osmx:n12818712643', name: '亀屋', lat: 35.6477, lng: 139.6325, osm_tag: 'pastry' }
+  it('parseMapId は osmx:n・osmx:w も通し、形の違うものは通さない', () => {
+    expect(parseMapId('osmx:n12818712643')).toBe('osmx:n12818712643')
+    expect(parseMapId('osmx:w5')).toBe('osmx:w5')
+    for (const v of ['osmx:5', 'osmx:x5', 'osmx:n', 'osm:n5', 'osmx:n5 ', 5, null]) expect(parseMapId(v)).toBeNull()
+  })
+  it('poiFromExtraRow は表の行から、タイルの点と同じ形の答えを返す', () => {
+    expect(poiFromExtraRow(row, 'osmx:n12818712643')).toEqual({ name: '亀屋', subclass: 'pastry', lng: 139.6325, lat: 35.6477 })
+  })
+  it('番号が違う・知らない種類・名前なし・行なしは null（アプリの言う位置は使わない）', () => {
+    expect(poiFromExtraRow(row, 'osmx:n1')).toBeNull()
+    expect(poiFromExtraRow({ ...row, osm_tag: 'tea' }, row.shop_id)).toBeNull()
+    expect(poiFromExtraRow({ ...row, name: '' }, row.shop_id)).toBeNull()
+    expect(poiFromExtraRow(null, row.shop_id)).toBeNull()
+    expect(poiFromExtraRow(row, 'osm:1')).toBeNull()
   })
 })

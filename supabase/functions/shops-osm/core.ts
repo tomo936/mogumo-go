@@ -8,6 +8,9 @@ const TILE_MAX = 2 ** TILE_Z
 // 飲食店の種類。src/shops/infra/mapShops.ts・supabase/functions/checkin/core.ts の FOOD と同じにしておくこと（keep in sync。テストで確かめる）
 export const FOOD = new Set(['restaurant', 'cafe', 'fast_food', 'bar', 'pub', 'bakery', 'confectionery', 'ice_cream'])
 
+// 地図のタイルに入っていない種類（表 extra_shops）。checkin・towns・daily-hints の core.ts と同じにしておくこと（keep in sync）
+const EXTRA_KINDS = new Set(['pastry'])
+
 export type Tile = { x: number; y: number }
 export type PoiFeature = { id: number | string | undefined; name?: string; subclass?: string; lat: number; lng: number }
 export type ShopRow = { shop_id: string; name: string; lat: number; lng: number; genre_name: string; fetched_at: string }
@@ -45,6 +48,20 @@ export function rowsFromPois(pois: readonly PoiFeature[], nowIso: string): ShopR
     if (seen.has(shopId)) continue
     seen.add(shopId)
     out.push({ shop_id: shopId, name: p.name, lat: p.lat, lng: p.lng, genre_name: p.subclass, fetched_at: nowIso })
+  }
+  return out
+}
+
+// 表 extra_shops の行から shops の行を作る（図鑑に「？」で出すため。名前・形・種類が合う行だけ）
+export function rowsFromExtra(rows: readonly unknown[], nowIso: string): ShopRow[] {
+  const out: ShopRow[] = []
+  for (const row of rows) {
+    if (typeof row !== 'object' || row === null) continue
+    const r = row as Record<string, unknown>
+    if (typeof r.shop_id !== 'string' || !/^osmx:[nw]\d+$/.test(r.shop_id)) continue
+    if (typeof r.name !== 'string' || r.name.trim() === '' || typeof r.osm_tag !== 'string' || !EXTRA_KINDS.has(r.osm_tag)) continue
+    if (typeof r.lat !== 'number' || typeof r.lng !== 'number' || !Number.isFinite(r.lat) || !Number.isFinite(r.lng)) continue
+    out.push({ shop_id: r.shop_id, name: r.name, lat: r.lat, lng: r.lng, genre_name: r.osm_tag, fetched_at: nowIso })
   }
   return out
 }

@@ -47,6 +47,8 @@ test.each(hp)('kindFromHotpepper(%s, %s) = %s', (code, name, kind) => {
 const map: [string, string, ShopKind][] = [
   ['bakery', 'x', 'bakery'],
   ['confectionery', 'x', 'cake'],
+  ['pastry', '洋菓子店 ルーヴ', 'cake'], // 表 extra_shops（SQL 0020）から来る洋菓子・甘味
+  ['pastry', 'ラーメン きむら', 'ramen'], // 店名の決まりを先に見る
   ['ice_cream', 'x', 'cake'],
   ['cafe', 'x', 'cafe'],
   // 地図データの bar / pub は日本では居酒屋のことが多い（経堂の太陽堂 2026-11-17）。店名にもバーの言葉があるときだけバー

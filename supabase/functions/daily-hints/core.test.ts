@@ -4,7 +4,7 @@ import { normalizeName as clientNormalizeName } from '../../../src/shops/domain/
 import * as checkin from '../checkin/core.ts'
 import {
   HINT_COUNT, HINT_MAX_HP_CANDIDATES, HINT_MAX_OSM_CANDIDATES, budgetShort, catchFragment, centroid, composeDraw, distanceM, dropChains, farEnough,
-  findPoi, hintRow, jstDay, namesMatch, normalizeName, parseRequest, planDraw, shuffle, tilesToTry, toResponse,
+  findPoi, hintRow, jstDay, namesMatch, normalizeName, parseRequest, poiFromExtraRow, planDraw, shuffle, tilesToTry, toResponse,
 } from './core.ts'
 import type { HintRowOut, PoiFeature, ShopLite } from './core.ts'
 
@@ -231,5 +231,19 @@ describe('toResponse', () => {
   })
   it('行が無ければ generation 0・hints 空', () => {
     expect(toResponse('2026-11-07', [], shops)).toEqual({ hint_date: '2026-11-07', generation: 0, regen_left: 0, hints: [] })
+  })
+})
+
+describe('追加のお店（osmx:）', () => {
+  it('extraShops.ts は checkin と daily-hints で同じ中身、poiFromExtraRow も同じ', () => {
+    expect(readFileSync('supabase/functions/daily-hints/extraShops.ts', 'utf8')).toBe(readFileSync('supabase/functions/checkin/extraShops.ts', 'utf8'))
+    const row = { shop_id: 'osmx:w9', name: '九重', lat: 35.7147, lng: 139.7966, osm_tag: 'pastry' }
+    expect(poiFromExtraRow(row, 'osmx:w9')).toEqual(checkin.poiFromExtraRow(row, 'osmx:w9'))
+    expect(poiFromExtraRow({ ...row, osm_tag: 'tea' }, 'osmx:w9')).toBeNull()
+  })
+  it('候補に osmx: を受け取る（形の違うものは全体が null）', () => {
+    const c = { id: 'osmx:n1', lat: 35.7, lng: 139.8 }
+    expect(parseRequest({ regen: false, hp: [], osm: [c] })?.osm).toEqual([c])
+    expect(parseRequest({ regen: false, hp: [], osm: [{ ...c, id: 'osmx:1' }] })).toBeNull()
   })
 })

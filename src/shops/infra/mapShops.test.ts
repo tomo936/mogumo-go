@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FeatureSource } from './mapFeatures.ts'
-import { extractMapShops } from './mapShops.ts'
+import { readFileSync } from 'node:fs'
+import { extractMapShops, shopsFromExtraRows } from './mapShops.ts'
 import type { Landmark } from './mapShops.ts'
 
 const center = { lat: 35, lng: 139 }
@@ -51,5 +52,27 @@ describe('extractMapShops', () => {
     mall.properties['name:ja'] = '経堂コルティ'
     extractMapShops(source([mall, poi(6, 'department_store', '京王百貨店', 200, 'shop')]), center, 1000, out as never)
     expect(out.map((p) => [p.kind, p.name])).toEqual([['facility', '経堂コルティ'], ['facility', '京王百貨店']])
+  })
+})
+
+describe('shopsFromExtraRows（表 extra_shops）', () => {
+  const row = (o: Record<string, unknown> = {}) => ({ shop_id: 'osmx:n1', name: '亀屋', lat: 35.6, lng: 139.6, osm_tag: 'pastry', ...o })
+  it('pastry は cake の osmx: の店になる', () => {
+    expect(shopsFromExtraRows([row()])).toEqual([{ id: 'osmx:n1', name: '亀屋', lat: 35.6, lng: 139.6, kind: 'cake', details: null, mapId: null }])
+  })
+  it('形の違う行・知らない種類・名前なし・重複は捨てる', () => {
+    const rows = [row({ shop_id: 'osm:1' }), row({ osm_tag: 'tea' }), row({ osm_tag: 'chocolate' }), row({ name: ' ' }), row({ lat: 'x' }), null, row({ shop_id: 'osmx:w2' }), row({ shop_id: 'osmx:w2' })]
+    expect(shopsFromExtraRows(rows).map((s) => s.id)).toEqual(['osmx:w2'])
+    expect(shopsFromExtraRows(null)).toEqual([])
+  })
+})
+
+describe('追加の種類の一覧は 5 か所で同じ', () => {
+  const line = (path: string) => readFileSync(path, 'utf8').split('\n').find((l) => l.startsWith('const EXTRA_KINDS = '))
+  it('EXTRA_KINDS は地図の画面・checkin・towns・daily-hints・shops-osm と台本で同じ', () => {
+    const app = line('src/shops/infra/mapShops.ts')
+    expect(app).toBe("const EXTRA_KINDS = new Set(['pastry'])")
+    for (const f of ['checkin', 'towns', 'daily-hints', 'shops-osm']) expect(line(`supabase/functions/${f}/core.ts`)).toBe(app)
+    expect(readFileSync('scripts/extra-shops/lib.ts', 'utf8')).toContain("export const OSM_TAGS = ['pastry'] as const")
   })
 })

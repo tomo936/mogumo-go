@@ -14,12 +14,13 @@ import { BUILDING_MAX_SIZE_M, BUILDING_TOP_RATE, FACILITY_MIN_AREA_M2, FACILITY_
 import { doorPoint, dropSharedParts, enoughShops, facilityLabel, facilityParts, heightAt, mergeFacilities, ringsOverlap, stationIn } from '../../shops/domain/facility.ts'
 import { groupShops } from '../../shops/domain/grouping.ts'
 import { capModels, pickDetailed } from '../../shops/domain/lod.ts'
-import { mergeShops } from '../../shops/domain/merge.ts'
+import { dropExtrasInMap, mergeShops } from '../../shops/domain/merge.ts'
 import { placeShop } from '../../shops/domain/placement.ts'
 import type { Shop } from '../../shops/domain/shop.ts'
 import { modelPlace, visibleShops } from '../../shops/domain/visibility.ts'
 import { extractFeatures, featuresNear, NEAR_M, SOURCE as MAP_SOURCE } from '../../shops/infra/mapFeatures.ts'
 import type { AreaFeatures } from '../../shops/infra/mapFeatures.ts'
+import { loadExtraShops } from '../../shops/infra/extraShops.ts'
 import { extractMapShops } from '../../shops/infra/mapShops.ts'
 import { nearBox, tileBox } from '../../shops/domain/tileBox.ts'
 import type { TileBox } from '../../shops/domain/tileBox.ts'
@@ -180,7 +181,26 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   }
   let hpShops: Shop[] = [] // ホットペッパーの最後に成功した結果
   let mapShops: Shop[] = [] // 地図タイルのお店（タイルが読めたときだけ更新）
-  let shops: Shop[] = [] // 2つを合わせたもの
+  let extraShops: Shop[] = [] // 表 extra_shops のお店（洋菓子・甘味など、地図タイルに入っていない種類。月 1 回の入れ替え）
+  let extraAt: LatLng | null = null // 最後に extra_shops を読みに行った中心
+  let extraLoading = false
+  let shops: Shop[] = [] // 3つを合わせたもの
+  // 地図タイルのお店に extra_shops のお店を足したもの（同じ店は 1 つ）
+  const baseShops = () => [...mapShops, ...dropExtrasInMap(extraShops, mapShops)]
+  const loadExtra = (p: LatLng) => {
+    if (extraLoading || (extraAt && distanceMeters(extraAt, p) < MAP_SHOPS_REEXTRACT_M)) return
+    extraLoading = true
+    extraAt = p
+    loadExtraShops(p, SHOP_RADIUS_M).then((list) => {
+      extraLoading = false
+      if (disposed) return
+      if (list.length === 0 && extraShops.length === 0) return
+      const have = new Set(list.map((s) => s.id))
+      extraShops = [...list, ...retainNear(extraShops, [p, last], SHOP_RADIUS_M * 1.5).filter((s) => !have.has(s.id))]
+      shops = mergeShops(baseShops(), hpShops)
+      if (areaNow()) refreshShops(areaNow()!)
+    })
+  }
   let near: Shop[] = [] // いま層に渡している店（近い順）
   let last: LatLng | null = null
   let shownKey: string | null = null
@@ -239,7 +259,8 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       const lmById = new Map(retainNear(landmarks, [p, last], keep).map((m) => [lmKey(m), m]))
       for (const m of lm) lmById.set(lmKey(m), m)
       landmarks = [...lmById.values()]
-      shops = mergeShops(mapShops, hpShops)
+      shops = mergeShops(baseShops(), hpShops)
+      loadExtra(p)
       if (tilesSeen) ready.map = true
       if (newTiles.length) {
         const boxes = newTiles
@@ -565,7 +586,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
         const have = new Set(list.map((h) => h.id))
         hpShops = [...list, ...retainNear(hpShops, [p, last], SHOP_RADIUS_M * 1.5).filter((h) => !have.has(h.id))]
         ready.hp = true
-        shops = mergeShops(mapShops, hpShops)
+        shops = mergeShops(baseShops(), hpShops)
         if (areaNow()) refreshShops(areaNow()!)
       },
       () => {

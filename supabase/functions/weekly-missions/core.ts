@@ -105,7 +105,7 @@ export type MissionRow = { type: ConditionType; target: number; kinds: ShopKind[
 
 // 店の種類（地図の店は分類＋店名、ホットペッパーの店はジャンルコード＋店名）
 export const kindOf = (v: Pick<Visit, 'shopId' | 'genreCode' | 'genreName' | 'name'>): ShopKind =>
-  v.shopId.startsWith('osm:') && v.genreName ? kindFromMap(v.genreName, v.name) : kindFromHotpepper(v.genreCode, v.name)
+  (v.shopId.startsWith('osm:') || v.shopId.startsWith('osmx:')) && v.genreName ? kindFromMap(v.genreName, v.name) : kindFromHotpepper(v.genreCode, v.name)
 
 const hourJst = (ms: number) => jst(ms).getUTCHours()
 

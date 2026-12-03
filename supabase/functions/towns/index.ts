@@ -12,7 +12,7 @@ import { overLimit } from '../_shared/rateLimit.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import {
   CHUNKS_PER_CALL, SHOPS_PER_CALL, TILE_BATCH, TILE_Z, TILES_PER_CALL, TOWN_COINS,
-  chunkKey, findTown, foodInTown, isChunk, mergeShops, needsCount, parseIndex, tilesForGeometry, townView,
+  chunkKey, extraInTown, findTown, foodInTown, isChunk, mergeShops, needsCount, parseIndex, tilesForGeometry, townView,
 } from './core.ts'
 import type { ChunkTown, Conquest, CountState, Geometry, TownShop, TownView, UserShop } from './core.ts'
 import { UpstreamError, fetchTileFood, tileTemplate } from './tiles.ts'
@@ -142,6 +142,10 @@ async function countTown(db: Db, town: TownDbRow, now: string): Promise<boolean>
     const batch = state.tiles.slice(state.next, state.next + Math.min(TILE_BATCH, budget))
     const results = await Promise.all(batch.map(([x, y]) => fetchTileFood(x, y, template)))
     for (const features of results) state.shops = mergeShops(state.shops, foodInTown(features, geom))
+    // 地図のタイルに入っていない種類（洋菓子・甘味。表 extra_shops）も同じ町の数に入れる
+    const { data: extra, error: extraError } = await db.from('extra_shops').select('shop_id, name, lat, lng, osm_tag').in('tile14', batch.map(([x, y]) => `${x}/${y}`))
+    if (extraError) throw new Error('extra_shops read')
+    state.shops = mergeShops(state.shops, extraInTown(extra ?? [], geom))
     state.next += batch.length
     budget -= batch.length
     if (state.next < state.tiles.length) {

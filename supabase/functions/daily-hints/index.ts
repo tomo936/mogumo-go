@@ -9,6 +9,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { HINT_MYSTERY_VERIFY_TRIES, composeDraw, dropChains, farEnough, hintRow, jstDay, parseRequest, planDraw, shuffle, toResponse } from './core.ts'
 import type { HintRowOut, ShopLite } from './core.ts'
 import { isChainName } from './chain.ts'
+import { verifyExtra } from './extraShops.ts'
 import { UpstreamError, verifyOsm } from './osmTile.ts'
 
 const CORS = {
@@ -127,7 +128,7 @@ Deno.serve(withCors(async (req: Request) => {
       if (osmOk.length >= plan.osm) break
       let poi: Awaited<ReturnType<typeof verifyOsm>> = null
       try {
-        poi = await verifyOsm(c.id, c.lat, c.lng)
+        poi = c.id.startsWith('osmx:') ? await verifyExtra(db, c.id) : await verifyOsm(c.id, c.lat, c.lng)
       } catch (e) {
         if (e instanceof UpstreamError) break
         throw e
@@ -146,7 +147,7 @@ Deno.serve(withCors(async (req: Request) => {
 
     const byId = new Map([...hpShops, ...osmOk].map((s) => [s.shop_id, s]))
     const ids = composeDraw({ hp: hpOrder.map((s) => s.shop_id), wantHp: plan.hp, osmOk: osmOk.map((s) => s.shop_id), wantOsm: plan.osm })
-    const rows = shuffle(ids, Math.random).map((id, i) => hintRow(byId.get(id)!, i + 1, id.startsWith('osm:')))
+    const rows = shuffle(ids, Math.random).map((id, i) => hintRow(byId.get(id)!, i + 1, id.startsWith('osm:') || id.startsWith('osmx:')))
 
     // 7. 0件は行を作らない（気配なし。作り直しなら今の組のまま、回数も使わない）
     if (rows.length === 0) return input.regen ? respondCurrent() : json(toResponse(day, [], new Map()), 200)

@@ -88,3 +88,21 @@ export function mergeShops(mapShops: Shop[], hpShops: Shop[]): Shop[] {
   })
   return out
 }
+
+// 追加のお店（extra_shops。地図のタイルに入っていない種類）のうち、地図のタイルのお店と同じ店を除く。
+// 同じ店 = 名前をならして互いを含む かつ MATCH_DISTANCE_M 以内（将来タイルが同じ種類を入れても重ならないように）。
+export function dropExtrasInMap(extras: Shop[], mapShops: Shop[]): Shop[] {
+  const names = mapShops.map((m) => normalizeName(m.name))
+  return extras.filter((e) => {
+    const eName = normalizeName(e.name)
+    if (eName === '') return true
+    const cosLat = Math.cos((e.lat * Math.PI) / 180)
+    for (let i = 0; i < mapShops.length; i++) {
+      const m = mapShops[i]
+      if (Math.abs(m.lat - e.lat) * M_PER_DEG_LAT > MATCH_DISTANCE_M) continue
+      if (Math.abs(m.lng - e.lng) * M_PER_DEG_LAT * cosLat > MATCH_DISTANCE_M) continue
+      if (namesContain(eName, names[i]) && distanceMeters(e, m) <= MATCH_DISTANCE_M) return false
+    }
+    return true
+  })
+}

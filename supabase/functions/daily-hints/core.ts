@@ -60,6 +60,19 @@ export function tilesToTry(lat: number, lng: number, z: number, edgeM: number): 
 // 飲食店の種類。src/shops/infra/mapShops.ts の FOOD と同じにしておくこと（keep in sync）
 const FOOD = new Set(['restaurant', 'cafe', 'fast_food', 'bar', 'pub', 'bakery', 'confectionery', 'ice_cream'])
 
+// 地図のタイルに入っていない種類（表 extra_shops）。checkin・towns・shops-osm の core.ts と同じにしておくこと（keep in sync）
+const EXTRA_KINDS = new Set(['pastry'])
+
+// 表 extra_shops の行（shop_id = 'osmx:n<番号>'・'osmx:w<番号>'）。知らない種類・名前なし・形が違う行は null
+export function poiFromExtraRow(row: unknown, shopId: string): { name: string; subclass: string; lng: number; lat: number } | null {
+  if (!/^osmx:[nw]\d+$/.test(shopId) || typeof row !== 'object' || row === null) return null
+  const r = row as Record<string, unknown>
+  if (r.shop_id !== shopId || typeof r.name !== 'string' || r.name.trim() === '') return null
+  if (typeof r.osm_tag !== 'string' || !EXTRA_KINDS.has(r.osm_tag)) return null
+  if (typeof r.lat !== 'number' || typeof r.lng !== 'number' || !Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return null
+  return { name: r.name, subclass: r.osm_tag, lng: r.lng, lat: r.lat }
+}
+
 export type PoiFeature = { id?: number | string; name?: string; subclass?: string; lng: number; lat: number }
 
 // osmId は 'osm:<番号>'。名前のある飲食店の点だけを返す
@@ -108,7 +121,7 @@ export type OsmCand = { id: string; lat: number; lng: number }
 export type HintsRequest = { regen: boolean; hp: string[]; osm: OsmCand[] }
 
 const HP_ID = /^hp:[A-Za-z0-9]{1,32}$/
-const OSM_ID = /^osm:\d+$/
+const OSM_ID = /^(osm:\d+|osmx:[nw]\d+)$/
 
 // 本文を確かめる。regen・hp・osm 以外の項目（自宅・現在地など）は読まない
 export function parseRequest(body: unknown): HintsRequest | null {

@@ -19,7 +19,7 @@ export type Geometry = { type: 'Polygon'; coordinates: number[][][] } | { type: 
 export type Bbox = [number, number, number, number] // minLng, minLat, maxLng, maxLat
 export type ChunkTown = { id: string; name: string; city: string; area: number; bbox: Bbox; geom: Geometry }
 export type Chunk = { v: 1; towns: ChunkTown[] }
-export type TownShop = { id: string; name: string; lat: number; lng: number } // 一覧の id は 'osm:<番号>'
+export type TownShop = { id: string; name: string; lat: number; lng: number } // 一覧の id は 'osm:<番号>'（表 extra_shops の店は 'osmx:n<番号>'・'osmx:w<番号>'）
 export type CountState = { tiles: [number, number][]; next: number; shops: TownShop[] }
 export type PoiFeature = { id?: number | string; name?: string; subclass?: string; lng: number; lat: number }
 
@@ -194,6 +194,26 @@ export function foodInTown(features: readonly PoiFeature[], g: Geometry): TownSh
     if (f.lng < minLng || f.lng > maxLng || f.lat < minLat || f.lat > maxLat) continue
     if (!inGeometry(g, f.lat, f.lng)) continue
     out.push({ id: `osm:${f.id}`, name: f.name, lat: f.lat, lng: f.lng })
+  }
+  return out
+}
+
+// 地図のタイルに入っていない種類（表 extra_shops）。checkin・daily-hints・shops-osm の core.ts と同じにしておくこと（keep in sync）
+const EXTRA_KINDS = new Set(['pastry'])
+
+// 表 extra_shops の行のうち、形の中にあるもの（id は 'osmx:…' のまま。名前なし・知らない種類・形の違う行は捨てる）
+export function extraInTown(rows: readonly unknown[], g: Geometry): TownShop[] {
+  const out: TownShop[] = []
+  const [minLng, minLat, maxLng, maxLat] = bboxOf(g)
+  for (const row of rows) {
+    if (typeof row !== 'object' || row === null) continue
+    const r = row as Record<string, unknown>
+    if (typeof r.shop_id !== 'string' || !/^osmx:[nw]\d+$/.test(r.shop_id)) continue
+    if (typeof r.name !== 'string' || r.name.trim() === '' || typeof r.osm_tag !== 'string' || !EXTRA_KINDS.has(r.osm_tag)) continue
+    if (typeof r.lat !== 'number' || typeof r.lng !== 'number' || !Number.isFinite(r.lat) || !Number.isFinite(r.lng)) continue
+    if (r.lng < minLng || r.lng > maxLng || r.lat < minLat || r.lat > maxLat) continue
+    if (!inGeometry(g, r.lat, r.lng)) continue
+    out.push({ id: r.shop_id, name: r.name, lat: r.lat, lng: r.lng })
   }
   return out
 }

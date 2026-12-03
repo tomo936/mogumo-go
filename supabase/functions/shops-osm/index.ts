@@ -6,7 +6,7 @@
 import { withCors } from '../_shared/cors.ts'
 import { overLimit } from '../_shared/rateLimit.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { parseTiles, rowsFromPois } from './core.ts'
+import { parseTiles, rowsFromExtra, rowsFromPois } from './core.ts'
 import { readTilePois, UpstreamError } from './osmTile.ts'
 
 const CORS = {
@@ -40,7 +40,12 @@ Deno.serve(withCors(async (req: Request) => {
   if (!tiles) return fail('bad_request', 400)
 
   try {
-    const rows = rowsFromPois(await readTilePois(tiles), new Date().toISOString())
+    const nowIso = new Date().toISOString()
+    const rows = rowsFromPois(await readTilePois(tiles), nowIso)
+    // 地図のタイルに入っていない種類（洋菓子・甘味。表 extra_shops）も同じタイルの分を足す
+    const { data: extra, error: extraError } = await db.from('extra_shops').select('shop_id, name, lat, lng, osm_tag').in('tile14', tiles.map((t) => `${t.x}/${t.y}`))
+    if (extraError) throw new Error('extra_shops read')
+    rows.push(...rowsFromExtra(extra ?? [], nowIso))
     if (rows.length > 0) {
       const { error } = await db.from('shops').upsert(rows, { onConflict: 'shop_id' })
       if (error) throw new Error('shops upsert')

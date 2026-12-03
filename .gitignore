@@ -33,3 +33,4 @@ dist-ssr
 .towns-out/
 .towns-work/
 art/qa/e2e/
+.extra-shops-out/

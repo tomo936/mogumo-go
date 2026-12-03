@@ -3,6 +3,7 @@ import { distanceMeters } from '../../map/domain/geo.ts'
 import type { LatLng } from '../../map/domain/geo.ts'
 import { MATCH_DISTANCE_M } from '../../shops/config.ts'
 import { namesContain, normalizeName } from '../../shops/domain/merge.ts'
+import { isMapShopId } from '../../shops/domain/mapShopId.ts'
 import type { Shop } from '../../shops/domain/shop.ts'
 import { HINT_NONE_GUIDE_COUNT } from '../config.ts'
 
@@ -62,7 +63,7 @@ type ShopRef = Pick<Shop, 'id' | 'mapId' | 'name' | 'lat' | 'lng'>
 // （ホットペッパーの読み込みに失敗して地図の店だけになった場合。サーバーの照合と同じ考え方）
 export function matchesShop(h: DailyHint, s: ShopRef): boolean {
   if (s.id === h.shopId || s.mapId === h.shopId) return true
-  if (!h.shopId.startsWith('hp:') || !s.id.startsWith('osm:')) return false
+  if (!h.shopId.startsWith('hp:') || !isMapShopId(s.id)) return false
   if (distanceMeters(s, h.shop) > MATCH_DISTANCE_M) return false
   return namesContain(normalizeName(s.name), normalizeName(h.shop.name))
 }

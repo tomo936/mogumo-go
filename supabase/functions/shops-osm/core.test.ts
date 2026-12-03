@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { FOOD, MAX_TILES, parseTiles, rowsFromPois } from './core.ts'
+import { FOOD, MAX_TILES, parseTiles, rowsFromExtra, rowsFromPois } from './core.ts'
 
 describe('parseTiles', () => {
   it('ズーム 14 の整数のタイルを 1〜9 枚。重複は 1 枚に', () => {
@@ -33,5 +33,19 @@ describe('ほかと同じ一覧', () => {
     expect(foodLine('supabase/functions/shops-osm/core.ts')).toBe(foodLine('supabase/functions/checkin/core.ts'))
     expect(foodLine('supabase/functions/shops-osm/core.ts')).toBe(foodLine('src/shops/infra/mapShops.ts'))
     expect(FOOD.has('restaurant')).toBe(true)
+  })
+})
+
+describe('rowsFromExtra（表 extra_shops → shops。図鑑の「？」）', () => {
+  const r = { shop_id: 'osmx:n1', name: '亀屋', lat: 35.6477, lng: 139.6325, osm_tag: 'pastry' }
+  it('pastry の行は genre_name pastry の shops の行になる', () => {
+    expect(rowsFromExtra([r], '2026-12-03T00:00:00.000Z')).toEqual([{ shop_id: 'osmx:n1', name: '亀屋', lat: 35.6477, lng: 139.6325, genre_name: 'pastry', fetched_at: '2026-12-03T00:00:00.000Z' }])
+  })
+  it('知らない種類・名前なし・形違いは捨てる', () => {
+    expect(rowsFromExtra([{ ...r, osm_tag: 'tea' }, { ...r, name: '' }, { ...r, shop_id: 'osm:1' }, { ...r, lat: null }, 3], 'x')).toEqual([])
+  })
+  it('FOOD は変えていない（chocolate・tea を足していない）', () => {
+    expect(FOOD.has('chocolate')).toBe(false)
+    expect(FOOD.has('pastry')).toBe(false)
   })
 })

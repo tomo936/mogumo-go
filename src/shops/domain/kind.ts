@@ -110,6 +110,7 @@ export const kindFromMap = (subclass: string, name: string): ShopKind => {
     case 'bakery':
       return 'bakery'
     case 'confectionery':
+    case 'pastry': // 洋菓子・甘味（表 extra_shops から来る。地図のタイルには入っていない）
     case 'ice_cream':
       return 'cake'
     case 'cafe':

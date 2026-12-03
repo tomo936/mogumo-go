@@ -3,6 +3,7 @@ import { isClearedAt } from '../../fog/domain/clearing.ts'
 import type { Cleared } from '../../fog/domain/clearing.ts'
 import { distanceMeters } from '../../map/domain/geo.ts'
 import type { LatLng } from '../../map/domain/geo.ts'
+import { isMapShopId } from '../../shops/domain/mapShopId.ts'
 import type { Shop } from '../../shops/domain/shop.ts'
 import { isChainName } from './chain.ts'
 import { HINT_AWAY_RADIUS_M, HINT_HOME_RADIUS_M, HINT_MAX_HP_CANDIDATES, HINT_MAX_OSM_CANDIDATES } from '../config.ts'
@@ -48,7 +49,7 @@ export function collectCandidates(i: In): Candidates {
     if (i.checked.has(s.id) || (s.mapId && i.checked.has(s.mapId))) continue
     if (!inRange(s, i)) continue
     if (s.id.startsWith('hp:')) hp.push(s.id)
-    else if (s.id.startsWith('osm:') && s.details === null) osm.push({ id: s.id, lat: s.lat, lng: s.lng })
+    else if (isMapShopId(s.id) && s.details === null) osm.push({ id: s.id, lat: s.lat, lng: s.lng })
   }
   return { hp: sample(hp, HINT_MAX_HP_CANDIDATES, i.random), osm: sample(osm, HINT_MAX_OSM_CANDIDATES, i.random) }
 }

@@ -1,5 +1,6 @@
 // 図鑑のデータ: 見つけたお店（shops。RLS で誰でも読める）と、自分の記録（loadProgress）を合わせる。
 // shops はみんなの分が増え続けるので、晴れたマスのまわりの四角と、行ったお店の id だけを読む（2026-11-13）。
+import { isMapShopId } from '../../shops/domain/mapShopId.ts'
 import { kindFromHotpepper, kindFromMap } from '../../shops/domain/kind.ts'
 import { areaBoxes, boxFilter, nearbyTwins } from '../domain/area.ts'
 import type { Shop } from '../../shops/domain/shop.ts'
@@ -48,7 +49,7 @@ function twins(shops: readonly ZukanShop[], mapShops: readonly Shop[]): Map<stri
   for (const m of mapShops) if (m.id.startsWith('hp:') && m.mapId) out.set(m.id, m.mapId) // 地図の画面でまとめ済みの組
   const lite = (s: ZukanShop): Shop => ({ id: s.id, name: s.name, lat: s.lat, lng: s.lng, kind: s.kind, details: null, mapId: null })
   const paired = new Set(out.values())
-  const osm = shops.filter((s) => s.id.startsWith('osm:') && !paired.has(s.id)).map(lite)
+  const osm = shops.filter((s) => isMapShopId(s.id) && !paired.has(s.id)).map(lite)
   const hp = shops.filter((s) => s.id.startsWith('hp:') && !out.has(s.id)).map(lite)
   for (const [h, o] of nearbyTwins(osm, hp)) out.set(h, o) // 近くの店どうしだけで比べる（総当たりにしない）
   return out
@@ -71,7 +72,7 @@ export async function loadZukan(client?: ShopsClient, opts: { mapShops?: readonl
       lat: r.lat,
       lng: r.lng,
       // 地図のお店は地図の画面と同じ決め方（genre_name に地図の分類が入っている）
-      kind: id.startsWith('osm:') ? kindFromMap(str(r.genre_name) ?? '', name) : kindFromHotpepper(str(r.genre_code), name),
+      kind: isMapShopId(id) ? kindFromMap(str(r.genre_name) ?? '', name) : kindFromHotpepper(str(r.genre_code), name),
       photoUrl: str(r.photo_url)?.startsWith('https://') ? str(r.photo_url) : null,
       catch: str(r.catch),
       genreName: str(r.genre_name),
@@ -82,7 +83,7 @@ export async function loadZukan(client?: ShopsClient, opts: { mapShops?: readonl
   }
   const known = new Set(shops.map((s) => s.id))
   for (const m of opts.mapShops ?? []) {
-    if (!m.id.startsWith('osm:') || known.has(m.id)) continue
+    if (!isMapShopId(m.id) || known.has(m.id)) continue
     known.add(m.id)
     shops.push({
       id: m.id, name: m.name, lat: m.lat, lng: m.lng, kind: m.kind, photoUrl: null, catch: null, genreName: null, budgetName: null,

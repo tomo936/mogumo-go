@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { distanceMeters } from '../../map/domain/geo.ts'
 import type { Shop } from './shop.ts'
-import { mergeShops, nameTokens, normalizeName, tokensSimilar } from './merge.ts'
+import { dropExtrasInMap, mergeShops, nameTokens, normalizeName, tokensSimilar } from './merge.ts'
 
 // 呼び出し回数を数えるだけ（中身は本物）
 vi.mock('../../map/domain/geo.ts', async (orig) => {
@@ -121,5 +121,18 @@ describe('打ち間違いの許容', () => {
   })
   it('短い語（3文字以下）は比べない', () => {
     expect(tokensSimilar(nameTokens('もぐ'), nameTokens('もぎ'))).toBe(false)
+  })
+})
+
+describe('dropExtrasInMap（追加のお店と地図のタイルのお店の重なり）', () => {
+  const shop = (id: string, name: string, lat: number, lng: number): Shop => ({ id, name, lat, lng, kind: 'cake', details: null, mapId: null })
+  it('同じ名前で近ければ、追加のお店を捨てる（将来タイルが同じ店を入れても 1 軒）', () => {
+    const extra = [shop('osmx:n1', '亀屋', 35.6, 139.6)]
+    expect(dropExtrasInMap(extra, [shop('osm:9', '亀屋', 35.60005, 139.6)])).toEqual([])
+  })
+  it('名前が違う・遠いなら残す', () => {
+    const extra = [shop('osmx:n1', '亀屋', 35.6, 139.6)]
+    expect(dropExtrasInMap(extra, [shop('osm:9', 'カフェ', 35.60005, 139.6)])).toEqual(extra)
+    expect(dropExtrasInMap(extra, [shop('osm:9', '亀屋', 35.61, 139.6)])).toEqual(extra)
   })
 })

@@ -40,7 +40,7 @@ export function acceptHpCheckin(i: { dHp: number; dPoi: number | null; poiToShop
 
 // アプリが送る地図の点の番号（合体した店の osm:…）。形が合わなければ null
 export function parseMapId(v: unknown): string | null {
-  return typeof v === 'string' && /^osm:\d+$/.test(v) ? v : null
+  return typeof v === 'string' && /^(osm:\d+|osmx:[nw]\d+)$/.test(v) ? v : null
 }
 
 // 中心が円の中にあるセル（クライアントの cellsInCircle と同じ結果）
@@ -100,6 +100,19 @@ export function tilesToTry(lat: number, lng: number, z: number, edgeM: number): 
 
 // 飲食店の種類。src/shops/infra/mapShops.ts の FOOD と同じにしておくこと（keep in sync）
 const FOOD = new Set(['restaurant', 'cafe', 'fast_food', 'bar', 'pub', 'bakery', 'confectionery', 'ice_cream'])
+
+// 地図のタイルに入っていない種類（表 extra_shops）。src/shops/infra/mapShops.ts・towns・daily-hints・shops-osm の core.ts と同じにしておくこと（keep in sync）
+const EXTRA_KINDS = new Set(['pastry'])
+
+// 表 extra_shops の行（shop_id = 'osmx:n<番号>'・'osmx:w<番号>'）。知らない種類・名前なし・形が違う行は null
+export function poiFromExtraRow(row: unknown, shopId: string): { name: string; subclass: string; lng: number; lat: number } | null {
+  if (!/^osmx:[nw]\d+$/.test(shopId) || typeof row !== 'object' || row === null) return null
+  const r = row as Record<string, unknown>
+  if (r.shop_id !== shopId || typeof r.name !== 'string' || r.name.trim() === '') return null
+  if (typeof r.osm_tag !== 'string' || !EXTRA_KINDS.has(r.osm_tag)) return null
+  if (typeof r.lat !== 'number' || typeof r.lng !== 'number' || !Number.isFinite(r.lat) || !Number.isFinite(r.lng)) return null
+  return { name: r.name, subclass: r.osm_tag, lng: r.lng, lat: r.lat }
+}
 
 export type PoiFeature = { id?: number | string; name?: string; subclass?: string; lng: number; lat: number }
 

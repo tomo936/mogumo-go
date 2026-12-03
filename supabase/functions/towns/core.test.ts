@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as checkin from '../checkin/core.ts'
 import {
-  bboxOf, chunkKey, chunkKeysForGeometry, distanceM, findTown, foodInTown, inGeometry, isChunk, isNamedFood, judge, mergeShops, namesMatch,
+  bboxOf, chunkKey, chunkKeysForGeometry, distanceM, extraInTown, findTown, foodInTown, inGeometry, isChunk, isNamedFood, judge, mergeShops, namesMatch,
   needsCount, normalizeName, parseIndex, progress, tileBounds, tilesForGeometry, tileXY, townView,
 } from './core.ts'
 import type { ChunkTown, Geometry, PoiFeature, TownRow, TownShop, UserShop } from './core.ts'
@@ -301,5 +301,26 @@ describe('格子の一覧とファイルの形', () => {
     expect(isChunk({ v: 1, towns: [] })).toBe(true)
     expect(isChunk({ v: 2, towns: [] })).toBe(false)
     expect(isChunk(null)).toBe(false)
+  })
+})
+
+describe('extraInTown（追加のお店を町の数に入れる）', () => {
+  const town = square(139.6, 35.6, 139.7, 35.7)
+  const row = (o: Record<string, unknown> = {}) => ({ shop_id: 'osmx:n1', name: '亀屋', lat: 35.65, lng: 139.65, osm_tag: 'pastry', ...o })
+  it('形の中の pastry だけ、id は osmx: のまま', () => {
+    const out = extraInTown([row(), row({ shop_id: 'osmx:n2', lat: 36 }), row({ shop_id: 'osmx:n3', osm_tag: 'tea' }), row({ shop_id: 'osm:4' }), row({ shop_id: 'osmx:n5', name: ' ' })], town)
+    expect(out).toEqual([{ id: 'osmx:n1', name: '亀屋', lat: 35.65, lng: 139.65 }])
+  })
+  it('町の分母が増える。クリア済みの印（town_conquests）は townView が残す', () => {
+    const list: TownShop[] = [{ id: 'osm:1', name: 'ラーメン太郎', lat: 35.61, lng: 139.61 }]
+    const withExtra = mergeShops(list, extraInTown([row()], town))
+    expect(withExtra).toHaveLength(2)
+    const mine: UserShop[] = [{ ...list[0], lastAt: '2026-12-01T00:00:00Z' }]
+    const before = townView({ town_id: 't', name: 't', city_name: null, shops: list }, mine, { conquered_at: '2026-11-30T00:00:00Z', completed_at: '2026-11-30T00:00:00Z' })
+    const after = townView({ town_id: 't', name: 't', city_name: null, shops: withExtra }, mine, { conquered_at: '2026-11-30T00:00:00Z', completed_at: '2026-11-30T00:00:00Z' })
+    expect(before.view.total).toBe(1)
+    expect(after.view.total).toBe(2) // 分母だけ増える
+    expect(after.view.cleared_at).toBe('2026-11-30T00:00:00Z') // クリアのまま
+    expect(after.clear).toBe(false) // 付け直さない（コインも二重に付かない）
   })
 })

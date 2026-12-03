@@ -6,7 +6,12 @@ import { overLimit } from '../_shared/rateLimit.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { CHECKIN_M, CLEAR_M, MATCH_M, acceptHpCheckin, activeHints, altForMapId, altHpFor, cellsAround, closestM, distanceM, jstDay, parseMapId } from './core.ts'
 import type { ActiveHintRow } from './core.ts'
+import { verifyExtra } from './extraShops.ts'
 import { UpstreamError, verifyOsm } from './osmTile.ts'
+
+// 地図のタイルの店（osm:）か、表 extra_shops の店（osmx:）かで、確かめ方を分ける
+const verifyMapShop = (db: Parameters<typeof verifyExtra>[0], id: string, lat: number, lng: number) =>
+  id.startsWith('osmx:') ? verifyExtra(db, id) : verifyOsm(id, lat, lng)
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -35,7 +40,7 @@ Deno.serve(withCors(async (req: Request) => {
   }
   const { shop_id, lat, lng, far_from_home, map_id } = body
   if (
-    typeof shop_id !== 'string' || !/^(hp|osm):.{1,64}$/.test(shop_id) ||
+    typeof shop_id !== 'string' || !/^(hp|osm|osmx):.{1,64}$/.test(shop_id) ||
     typeof lat !== 'number' || typeof lng !== 'number' ||
     !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 ||
     typeof far_from_home !== 'boolean'
@@ -58,7 +63,7 @@ Deno.serve(withCors(async (req: Request) => {
     // 1. 店を確かめる。アプリが言う店の場所は信じない
     let shop: { lat: number; lng: number }
     let dist: number
-    let osmPoi: Awaited<ReturnType<typeof verifyOsm>> = null
+    let osmPoi: Awaited<ReturnType<typeof verifyOsm>> = null // osm: と osmx: の店（確かめた結果）
     let mapPoi: Awaited<ReturnType<typeof verifyOsm>> = null // hp: のときの、合体前の地図の点（確かめた結果）
     let mapChecked = false
     if (shop_id.startsWith('hp:')) {
@@ -73,7 +78,7 @@ Deno.serve(withCors(async (req: Request) => {
       let poiToShop: number | null = null
       if (dHp > CHECKIN_M && mapId) {
         try {
-          const poi = await verifyOsm(mapId, lat, lng)
+          const poi = await verifyMapShop(db, mapId, lat, lng)
           mapChecked = true
           mapPoi = poi
           if (poi) {
@@ -86,7 +91,7 @@ Deno.serve(withCors(async (req: Request) => {
       }
       dist = acceptHpCheckin({ dHp, dPoi, poiToShop }).distance
     } else {
-      osmPoi = await verifyOsm(shop_id, lat, lng)
+      osmPoi = await verifyMapShop(db, shop_id, lat, lng)
       if (!osmPoi) return fail('shop_not_found', 404)
       shop = osmPoi
       dist = closestM({ lat, lng }, [shop])
@@ -121,7 +126,7 @@ Deno.serve(withCors(async (req: Request) => {
       // 気配が osm:Y（謎の気配）で、あとで hp:X と合体した店にチェックインした
       if (mapId && altForMapId(active, mapId)) {
         try {
-          const poi = mapChecked ? mapPoi : await verifyOsm(mapId, lat, lng)
+          const poi = mapChecked ? mapPoi : await verifyMapShop(db, mapId, lat, lng)
           if (poi && distanceM(poi, shop) <= MATCH_M) altShopId = mapId
         } catch (e) {
           if (!(e instanceof UpstreamError)) throw e // タイルが読めなければ +10 を付けないだけで、チェックインは続ける
