@@ -26,7 +26,8 @@ const WORLD_MIN_ZOOM = 3
 const WORLD_MAX_ZOOM = 11
 const JAPAN_BOUNDS: [[number, number], [number, number]] = [[128.8, 30.0], [146.0, 45.7]] // 本州・四国・九州・北海道（沖縄・離島は全体図では外す。動かせば見える）
 const OKINAWA_BOUNDS: [[number, number], [number, number]] = [[126.55, 25.95], [128.45, 27.15]] // 小さい枠（インセット）に出す沖縄県（本島と周りの島。読める大きさにするため、遠い宮古・八重山と小笠原は出さない）
-const FIT = { padding: 8 }
+// 地図は画面いっぱい（2026-12-03 オーナー「枠無くして全部マップに」）。上の看板・検索・切り替えと、下の帯・クリアした町に日本がかからないよう余白を取る
+const FIT = { padding: { top: 190, bottom: 230, left: 12, right: 12 } }
 const FLY_MS = 400 // 県へ寄る（動きの決まり: 400ms）
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4) // ゆっくり止まる（曲線は 1 種類）
 const reduceMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -247,7 +248,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
         setPrefTip({ name: String(f?.properties?.name ?? ''), towns: townIdsRef.current.filter((id) => prefOfTown(id) === code).length, n: Date.now() })
         tipTimer = setTimeout(() => setPrefTip(null), 2600)
         const b = prefBoxRef.current.get(code)
-        if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 56, bottom: 24, left: 24, right: 24 }, maxZoom: 7.5, duration: reduceMotion() ? 0 : FLY_MS, easing: easeOut })
+        if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 220, bottom: 250, left: 24, right: 24 }, maxZoom: 7.5, duration: reduceMotion() ? 0 : FLY_MS, easing: easeOut })
       })
     }
     map.on('load', async () => {
