@@ -1098,3 +1098,17 @@ test('詳しい・軽いが切りかわるだけなら、お店の模型だけ�
   expect(vi.mocked(shopLayer.setShops).mock.calls.length).toBe(shops + 1)
   expect(vi.mocked(facilityLayer.setFacilities).mock.calls.length).toBe(facs)
 })
+
+test('行きたいの店の id は、ピンに店の id と地図の点の id の両方で渡る（合体した店はどちらで入れても旗が付く）', async () => {
+  const merged: Shop = { ...shop, id: 'hp:J1', mapId: 'osm:9' }
+  const { world } = setup({ fetchHotpepper: vi.fn(() => Promise.resolve([merged])) })
+  world.onPosition(home)
+  await flush()
+  world.setFilter({ kinds: [], visit: 'all', openNow: false }, new Set(['osm:9']))
+  const want = pinsApi.update.mock.lastCall![4] as ReadonlySet<string>
+  expect([...want].sort()).toEqual(['hp:J1', 'osm:9'])
+  world.setFilter({ kinds: [], visit: 'all', openNow: false }, new Set(['hp:J1']))
+  expect([...(pinsApi.update.mock.lastCall![4] as ReadonlySet<string>)].sort()).toEqual(['hp:J1', 'osm:9'])
+  world.setFilter({ kinds: [], visit: 'all', openNow: false }, new Set())
+  expect((pinsApi.update.mock.lastCall![4] as ReadonlySet<string>).size).toBe(0)
+})

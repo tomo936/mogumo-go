@@ -164,7 +164,12 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   const wantNow = (): ReadonlySet<string> => {
     if (wantIds.size === 0) return wantIds
     const s = new Set(wantIds)
-    for (const shop of shops) if (wantIds.has(shop.id) || (shop.mapId && wantIds.has(shop.mapId))) s.add(shop.id)
+    // ピンは地図の点の id で置かれることがある（合体した店）ので、店の id と地図の点の id の両方を入れる
+    for (const shop of shops) {
+      if (!wantIds.has(shop.id) && !(shop.mapId && wantIds.has(shop.mapId))) continue
+      s.add(shop.id)
+      if (shop.mapId) s.add(shop.mapId)
+    }
     return s
   }
   const thinShown = new Map<string, number>() // 店ごとの、いま見せている薄さ
