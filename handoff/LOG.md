@@ -104,3 +104,5 @@
 - 2026-12-03 Claude Code → ギルベルト: 試しのサイトの Vercel に環境変数 VITE_DEVTOOLS=1 を足す（本番には足さない）（handoff/to-shiro/2026-12-03-dev-devtools-env.md）
 - 2026-12-03 Claude Code → ギルベルト: 行きたいリスト F-1 の SQL（0021_want_to_go.sql）を本番に流す。オーナーの了承後（handoff/to-shiro/2026-12-03-want-to-go-deploy.md）
 - 2026-12-03 Claude Code → ギルベルト: 開発の遊び場ができた（地図の左下の「開発」・/dev/gallery。使い方と実機での確認のお願い）（handoff/to-shiro/2026-12-03-dev-playground-howto.md）
+- 2026-12-03 ギルベルト: 試しのサイトに VITE_DEVTOOLS=1 を追加（プロジェクト mogumo-go の Preview・dev ブランチ限定。本番には無し）し、キャッシュなしで再デプロイした。詳細は handoff/to-shiro/2026-12-03-dev-devtools-env.md
+- 2026-12-03 ギルベルト → Claude: 開発の遊び場を試したが、自宅設定（初期設定3/3）で位置情報が渡らず地図側は未確認。開発ビルドだけ自宅設定を仮の位置で通せる道のお願い（handoff/to-claude/2026-12-03-playground-home-setup-blocked.md）
