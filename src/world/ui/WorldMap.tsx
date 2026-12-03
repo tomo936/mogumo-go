@@ -21,7 +21,6 @@ import { clearedTowns, groupTownsByPref, newlyCleared, prefBoxes, prefName, pref
 import './world.css'
 import './worldmap.css'
 import { CloseButton } from '../../ui/kit/NavButtons.tsx'
-import { EmptyState } from '../../ui/kit/States.tsx'
 
 const WORLD_MIN_ZOOM = 3
 const WORLD_MAX_ZOOM = 11
@@ -353,7 +352,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
         {mode === 'area' && (
           <div className="wm-areas" role="region" aria-label="エリア別">
             {areas.length === 0 ? (
-              <EmptyState compact title="まだ行った町がありません">お店に行くと、町の旗が立ちます。</EmptyState>
+              <p className="wm-note">まだ行った町がありません。お店に行くと、町の旗が立ちます。</p>
             ) : (
               areas.map((g) => (
                 <section key={g.code} aria-label={g.name}>
@@ -382,7 +381,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
           <button type="button" onClick={() => setListOpen(true)}>もっと見る<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
         </div>
         {clears.length === 0 ? (
-          <EmptyState compact title="まだクリアした町はありません">町のお店の半分に行くと、クリアです。</EmptyState>
+          <p className="wm-note">まだクリアした町はありません。町のお店の半分に行くと、クリアです。</p>
         ) : (
           <ul className="wm-badges">
             {clears.map((t) => {
@@ -408,7 +407,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
             <CloseButton className="wm-list-sheet__close" onClick={() => setListOpen(false)} />
           </div>
           {towns.length === 0 ? (
-            <EmptyState compact title="まだ行った町がありません">お店に行くと、町の旗が立ちます。</EmptyState>
+            <p className="wm-note">まだ行った町がありません。お店に行くと、町の旗が立ちます。</p>
           ) : (
             <TownRows towns={[...towns].sort((a, b) => b.lastAt - a.lastAt)} boxes={boxes} onPick={openTown} />
           )}
