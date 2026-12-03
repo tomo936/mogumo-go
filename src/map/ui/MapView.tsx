@@ -625,7 +625,7 @@ export function MapView({ onStatus, home, onShopsError, onSelectShop, onSelectBu
       })
     }
     // 毎コマ、表示位置を目標へ寄せてカメラを動かす
-    const loop = { frame: 0, prevTime: performance.now(), positionAt: 0 }
+    const loop = { frame: 0, prevTime: performance.now(), positionAt: 0, shadow2d: true }
     const idleFps = Number(new URLSearchParams(window.location.search).get('idlefps')) || IDLE_FPS
     const tick = (now: number) => {
       const dt = now - loop.prevTime
@@ -647,8 +647,13 @@ export function MapView({ onStatus, home, onShopsError, onSelectShop, onSelectBu
         s.world?.onPosition(c)
         avatar.update(c, dt)
         avatarModel.update(c, avatar.heading(), avatar.speed(), dt, now)
-        avatarModel.setLift(s.world?.facilityHeightAt(c) ?? 0)
+        avatarModel.setOverlay(s.world?.insideFacility(c) ?? false)
         avatar.setHidden(avatarModel.ready())
+        // 3D のときは 3D の中の影を使う。2D の丸は 2D の絵のときだけ
+        if (s.loaded && loop.shadow2d !== !avatarModel.ready()) {
+          loop.shadow2d = !avatarModel.ready()
+          map.setPaintProperty('me-shadow', 'circle-opacity', loop.shadow2d ? 0.25 : 0)
+        }
         if (now - loop.positionAt >= POSITION_EVERY_MS) {
           loop.positionAt = now
           onPositionRef.current(c)

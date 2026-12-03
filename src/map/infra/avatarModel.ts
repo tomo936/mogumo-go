@@ -117,17 +117,20 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
         .catch(() => {}) // 読めなければ 2D の絵のまま
   }
 
-  // 駅や大型施設の立体の中を歩くとき、足元が壁に埋まって上半身だけ浮いて見えるのを防ぐ（2026-11-23 オーナー）。
-  // 全身を手前に描くだけだと壁の中に立っているのに足まで見えて物理的におかしいので、屋根の高さまで持ち上げて「上を歩く」見た目にする
-  const LIFT_SPEED = 0.012 // 1ms あたりに目標へ寄る割合（約 0.25 秒でほぼ着く。上り下りでぽんと跳ねない）
-  let liftTarget = 0
-  let lift = 0
+  // 駅や大型施設の立体の中を歩くとき、足元が壁に埋まって上半身だけ浮いて見えるのを防ぐ（2026-11-23 オーナー）
+  // 施設の「上を歩く」見た目にする: そのあいだだけ奥行きを無視して全身を手前に描く
+  let overlay = false
+  // 足元の影（2026-12-03 オーナー「影の位置が物理的におかしい」）: 地図の 2D の丸は 3D の後から上に描かれ、
+  // 建物の向こうでも建物の上に見え、キャラの足にもかぶっていた。3D の中で地面に寝かせた、ふちのぼけた丸にする
+  // （建物に隠れるときは隠れる・いつも足の真下・キャラの大きさに合わせる）
+  const shadow = makeFootShadow()
   const layer = threeLayer({
     id: 'me-avatar-3d',
     onAdd(scene) {
       const lights = makeLights(scene, isNight()) // 夜は月明かり。まわりと同じ暗さ（A14・2026-11-17 オーナー）
       onPhase((n) => lights.apply(n)) // 地図と同じだけ生きるので、外さない
       scene.add(holder)
+      scene.add(shadow)
       added = true
       load()
     },
@@ -137,17 +140,21 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
       unload()
     },
     origin: () => pose?.pos ?? null,
+    overlay: () => overlay,
   })
 
   const q = new THREE.Quaternion()
   const up = new THREE.Vector3(0, 1, 0)
-  const liftPos = new THREE.Vector3()
+  const zero = new THREE.Vector3()
+  const noTurn = new THREE.Quaternion()
   const scale = new THREE.Vector3()
   return {
     layer,
-    // 足元の高さ（m）。駅・大型施設の上なら屋根の高さ、ふだんは 0
-    setLift(m: number) {
-      liftTarget = m
+    setOverlay(on: boolean) {
+      if (on !== overlay) {
+        overlay = on
+        map.triggerRepaint()
+      }
     },
     ready: () => ready,
     // 使うキャラを替える。3D が無いキャラなら ready() が false のまま（2D の絵が出る）
@@ -161,9 +168,9 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
       pose = { pos }
       const h = avatarHeightMeters(map.getZoom(), pos.lat)
       q.setFromAxisAngle(up, Math.PI - (headingDeg * Math.PI) / 180)
-      lift += (liftTarget - lift) * Math.min(1, dtMs * LIFT_SPEED)
-      if (Math.abs(liftTarget - lift) < 0.01) lift = liftTarget
-      holder.matrix.compose(liftPos.set(0, lift, 0), q, scale.set(h, h, h))
+      holder.matrix.compose(zero, q, scale.set(h, h, h))
+      shadow.matrix.compose(zero, noTurn, scale)
+      shadow.visible = ready
       motion = stepMotion(motion, speedMps, dtMs)
       if (mixer) {
         if (joyWanted) {
@@ -201,4 +208,28 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
       if (kind === 'happy' && ready) joyWanted = true
     },
   }
+}
+
+// 足元の影: 身長 1 の模型に合わせた半径 0.3 の丸（中心が濃く、ふちへ消える）。地面からわずかに浮かせて、ちらつかせない
+function makeFootShadow(): THREE.Mesh {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')
+  if (g) {
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+    grad.addColorStop(0, 'rgba(31,42,55,0.32)')
+    grad.addColorStop(0.6, 'rgba(31,42,55,0.18)')
+    grad.addColorStop(1, 'rgba(31,42,55,0)')
+    g.fillStyle = grad
+    g.fillRect(0, 0, 64, 64)
+  }
+  const geo = new THREE.PlaneGeometry(0.6, 0.6)
+  geo.rotateX(-Math.PI / 2)
+  geo.translate(0, 0.004, 0)
+  const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
+  const m = new THREE.Mesh(geo, mat)
+  m.matrixAutoUpdate = false
+  m.renderOrder = -1
+  m.visible = false
+  return m
 }

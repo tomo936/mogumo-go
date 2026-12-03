@@ -70,6 +70,7 @@ type Options = {
   onRemove(): void
   origin(): LatLng | null // 描くものが無いときは null
   beforeRender?(camera: THREE.Camera): void // 描く直前（カメラの行列が決まったあと）。1 軒ずつの画面外の省きに使う
+  overlay?(): boolean // true のあいだ、先に奥行きを消して描く（ほかの 3D の中に埋まっていても全身を見せる）
 }
 
 // 試作どおり、レイヤーごとに MapLibre の GL を共有するレンダラーを1つ持つ
@@ -143,6 +144,7 @@ export function threeLayer(opts: Options): HitLayer {
       camera.projectionMatrix = proj.fromArray(args.defaultProjectionData.mainMatrix as unknown as number[]).multiply(local)
       opts.beforeRender?.(camera)
       renderer.resetState()
+      if (opts.overlay?.()) renderer.clearDepth()
       renderer.render(scene, camera)
     },
   }
