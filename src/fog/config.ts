@@ -17,3 +17,8 @@ export const POP_S = 0.55 // 塊がふくらんで縮む（はじける）時間
 export const THIN_RADIUS_M = 35 // 薄くなる範囲の半径（お店から）
 export const THIN_FULL_M = 30 // 薄さが最大になる距離。薄さの式（wave.ts の thinAmount）が使う
 export const THIN_START_M = 50 // 霧の中のお店で、この距離から薄くなり始める
+// 自分のキャラの前の雲を透かす帯（2026-12-03。値は身長に対する割合。足元 0・頭 1）。腰から下は雲に埋まって見える
+export const ME_HOLE_BOTTOM = 0.24 // ここから上を透かす（腰。2 頭身なので身長の 2 割ほど）
+export const ME_HOLE_TOP = 1.12 // 頭の少し上まで
+export const ME_HOLE_HALF_W = 0.42 // 足元→頭の線から左右に（腕・髪が収まる幅）
+export const ME_HOLE_SOFT = 0.07 // ふちのぼかし

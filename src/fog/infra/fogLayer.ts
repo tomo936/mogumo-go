@@ -1,9 +1,11 @@
 // 霧（§12）。MapLibre のカスタムレイヤーに WebGL2 で、絵本風の雲の塊を描く。
 // 塊はいつも画面のほうを向き、上が白・下側に水色の影。画面の奥から手前の順に重ねる。
 // お店（3D の層）より後に描き、塊の根元の奥行きでお店と比べる（雲より奥のお店は雲に隠れる）。
+// 自分のキャラも雲より先に描くので、手前の雲にはふつうに隠れる。ただし手前の雲は、キャラの腰から上にかかる所だけ
+// 透かす（2026-12-03 オーナー「雲の上を歩くのおかしい、せめて雲の中」: 下半身が雲に埋まり、上半身は見える）
 import { MercatorCoordinate } from 'maplibre-gl'
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
-import { FOG_RESORT_DEG, POP_S, THIN_RADIUS_M } from '../config.ts'
+import { FOG_RESORT_DEG, ME_HOLE_BOTTOM, ME_HOLE_HALF_W, ME_HOLE_SOFT, ME_HOLE_TOP, POP_S, THIN_RADIUS_M } from '../config.ts'
 import type { LatLng } from '../../map/domain/geo.ts'
 import { drawOrder } from '../domain/clumps.ts'
 import type { Clump } from '../domain/clumps.ts'
@@ -25,9 +27,13 @@ uniform mat4 u_matrix;
 uniform vec2 u_viewport;
 uniform float u_time;
 uniform vec3 u_thin[4]; // お店の x, y（m）, 薄さ（0 なら未使用）
+uniform vec4 u_me; // 自分の x, y（m）, 身長（地図の z の単位）, 1 なら使う
 out vec2 v_uv;
 out float v_seed;
 out float v_alpha;
+out float v_front; // 1 = この塊は自分より手前（キャラの上半身にかかる所を透かす）
+out vec2 v_meFoot; // 自分の足元と頭の画面の位置（px、左下が原点）
+out vec2 v_meHead;
 const vec2 LO = vec2(-1.3, -0.75);
 const vec2 HI = vec2(1.3, 1.25);
 vec2 px(vec4 c) { return c.xy / c.w * u_viewport * 0.5; }
@@ -42,7 +48,7 @@ void main() {
     k = k * k * (3.0 - 2.0 * k);
     w = mix(a_clump.z * swell, a_anim.x, k);
     if (a_anim.x <= 0.0) v_alpha = 1.0 - smoothstep(0.55, 1.0, t);
-    if (w <= 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); v_uv = vec2(0.0); v_seed = 0.0; return; }
+    if (w <= 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); v_uv = vec2(0.0); v_seed = 0.0; v_front = 0.0; v_meFoot = vec2(-1e5); v_meHead = vec2(-1e5); return; }
   }
   // お店のまわりは雲を透かす（塊の中心からの距離で決める）
   float thin = 0.0;
@@ -52,6 +58,22 @@ void main() {
   }
   v_alpha *= 1.0 - 0.75 * thin;
   vec4 c = u_matrix * vec4(a_clump.xy, 0.0, 1.0);
+  // 自分より手前（カメラまでの w が小さい）塊か。w の差を地面の m に直し、手前 0〜4m でなめらかに効かせる
+  v_front = 0.0;
+  v_meFoot = vec2(-1e5);
+  v_meHead = vec2(-1e5);
+  if (u_me.w > 0.0) {
+    vec4 mf = u_matrix * vec4(u_me.xy, 0.0, 1.0);
+    vec4 mh = u_matrix * vec4(u_me.xy, u_me.z, 1.0);
+    float gx = (u_matrix * vec4(u_me.xy + vec2(1.0, 0.0), 0.0, 1.0)).w - mf.w;
+    float gy = (u_matrix * vec4(u_me.xy + vec2(0.0, 1.0), 0.0, 1.0)).w - mf.w;
+    float d = (mf.w - c.w) / max(length(vec2(gx, gy)), 1e-9);
+    if (mf.w > 0.0 && mh.w > 0.0) {
+      v_front = smoothstep(0.0, 4.0, d);
+      v_meFoot = (mf.xy / mf.w * 0.5 + 0.5) * u_viewport;
+      v_meHead = (mh.xy / mh.w * 0.5 + 0.5) * u_viewport;
+    }
+  }
   vec4 ex = u_matrix * vec4(a_clump.xy + vec2(w, 0.0), 0.0, 1.0);
   vec4 ny = u_matrix * vec4(a_clump.xy + vec2(0.0, w), 0.0, 1.0);
   // 半幅が画面で何 px か（東と北のうち長く見える方。傾けても潰れない）
@@ -61,6 +83,7 @@ void main() {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     v_uv = vec2(0.0);
     v_seed = 0.0;
+    v_front = 0.0;
     return;
   }
   vec2 uv = mix(LO, HI, a_corner * 0.5 + 0.5);
@@ -81,9 +104,16 @@ void main() {
 
 const FS = `#version 300 es
 precision highp float;
+const float HOLE_BOTTOM = ${ME_HOLE_BOTTOM.toFixed(3)};
+const float HOLE_TOP = ${ME_HOLE_TOP.toFixed(3)};
+const float HOLE_HALF_W = ${ME_HOLE_HALF_W.toFixed(3)};
+const float HOLE_SOFT = ${ME_HOLE_SOFT.toFixed(3)};
 in vec2 v_uv;
 in float v_seed;
 in float v_alpha;
+in float v_front;
+in vec2 v_meFoot;
+in vec2 v_meHead;
 uniform float u_lift;
 uniform float u_soft;
 uniform float u_night; // 1 なら夜の雲（月明かりの青。A14）
@@ -118,6 +148,19 @@ void main() {
   nCol = mix(nCol, vec3(0.20, 0.23, 0.42), smoothstep(-aa * 2.5, -aa, d) * 0.5);
   col = mix(col, nCol, u_night);
   a *= v_alpha;
+  // 手前の雲は、キャラの腰から上（足元→頭の線に沿った帯）だけ透かす。腰の所はぼかして、下半身が雲に溶けるように
+  if (v_front > 0.0) {
+    vec2 ax = v_meHead - v_meFoot;
+    float L2 = max(dot(ax, ax), 1.0);
+    vec2 q = gl_FragCoord.xy - v_meFoot;
+    float t = dot(q, ax) / L2; // 0 = 足元, 1 = 頭
+    float s = abs(q.x * ax.y - q.y * ax.x) / L2; // 線からの横の離れ（身長に対する割合）
+    float hole = smoothstep(HOLE_BOTTOM - HOLE_SOFT, HOLE_BOTTOM + HOLE_SOFT, t)
+      * (1.0 - smoothstep(HOLE_TOP - HOLE_SOFT, HOLE_TOP + HOLE_SOFT, t))
+      * (1.0 - smoothstep(HOLE_HALF_W - HOLE_SOFT, HOLE_HALF_W + HOLE_SOFT, s));
+    a *= 1.0 - hole * v_front;
+    if (a <= 0.0) discard;
+  }
   o = vec4(col * a, a);
 }`
 
@@ -150,6 +193,7 @@ export type ThinSpot = { x: number; y: number; amount: number }
 export type FogLayer = CustomLayerInterface & {
   setClumps(origin: LatLng, clumps: (Clump | AnimClump)[]): void
   setThin(spots: ThinSpot[]): void // 最大 4 つ。origin からの m
+  setMe(me: { x: number; y: number; heightM: number } | null): void // 自分の位置（origin からの m）と身長
 }
 
 const MAX_THIN = 4
@@ -172,6 +216,8 @@ export function createFogLayer(): FogLayer {
   let origin: LatLng | null = null
   let clumps: (Clump | AnimClump)[] = []
   const thin = new Float32Array(MAX_THIN * 3)
+  let me: { x: number; y: number; heightM: number } | null = null
+  let uMe: WebGLUniformLocation | null = null
   let animEnd = 0 // 動きがすべて終わる時刻（秒）
   let count = 0
   let sortedFor = NaN // 並べたときの地図の向き。NaN は「並べ直しが要る」
@@ -189,6 +235,40 @@ export function createFogLayer(): FogLayer {
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
     count = sorted.length
     sortedFor = bearing
+  }
+
+  const draw = (main: ArrayLike<number>) => {
+    if (!gl || !prog || !map || !origin) return
+    const bearing = map.getBearing()
+    if (!(Math.abs(bearing - sortedFor) < FOG_RESORT_DEG)) upload(bearing)
+    if (count === 0) return
+    // 地図の行列 × （origin へ移す・1m の大きさ・北を上に）。origin のまわりを m で描く
+    const mc = MercatorCoordinate.fromLngLat([origin.lng, origin.lat], 0)
+    const s = mc.meterInMercatorCoordinateUnits()
+    const local = [s, 0, 0, 0, 0, -s, 0, 0, 0, 0, 1, 0, mc.x, mc.y, 0, 1]
+    gl.useProgram(prog)
+    gl.uniformMatrix4fv(uMatrix, false, mul(main, local))
+    gl.uniform2f(uViewport, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    gl.uniform1f(uLift, LIFT)
+    gl.uniform1f(uSoft, SOFT)
+    gl.uniform1f(uNight, isNight() ? 1 : 0)
+    const now = performance.now() / 1000
+    gl.uniform1f(uTime, now)
+    gl.uniform3fv(uThin, thin)
+    // 身長は m → 地図の z の単位（local の z は倍率 1 のメルカトル）
+    if (me) gl.uniform4f(uMe, me.x, me.y, me.heightM * s, 1)
+    else gl.uniform4f(uMe, 0, 0, 0, 0)
+    if (animEnd > now) map.triggerRepaint() // 動いている間だけ描き続ける
+    // お店・キャラが書いた奥行きと比べるだけで、雲は奥行きを書かない（雲どうしは奥から順に重ねる）
+    gl.enable(gl.DEPTH_TEST)
+    gl.depthFunc(gl.LEQUAL)
+    gl.depthMask(false)
+    gl.disable(gl.CULL_FACE)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.bindVertexArray(vao)
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
+    gl.bindVertexArray(null)
   }
 
   return {
@@ -211,6 +291,9 @@ export function createFogLayer(): FogLayer {
       spots.slice(0, MAX_THIN).forEach((s, i) => thin.set([s.x, s.y, Math.min(1, Math.max(0, s.amount))], i * 3))
       map?.triggerRepaint()
     },
+    setMe(m) {
+      me = m
+    },
     onAdd(m, g) {
       map = m
       gl = g as WebGL2RenderingContext
@@ -222,6 +305,7 @@ export function createFogLayer(): FogLayer {
       uNight = gl.getUniformLocation(prog, 'u_night')
       uTime = gl.getUniformLocation(prog, 'u_time')
       uThin = gl.getUniformLocation(prog, 'u_thin')
+      uMe = gl.getUniformLocation(prog, 'u_me')
       vao = gl.createVertexArray()
       gl.bindVertexArray(vao)
       quad = gl.createBuffer()
@@ -251,34 +335,7 @@ export function createFogLayer(): FogLayer {
       gl = null
     },
     render(_g, args) {
-      if (!gl || !prog || !map || !origin) return
-      const bearing = map.getBearing()
-      if (!(Math.abs(bearing - sortedFor) < FOG_RESORT_DEG)) upload(bearing)
-      if (count === 0) return
-      // 地図の行列 × （origin へ移す・1m の大きさ・北を上に）。origin のまわりを m で描く
-      const mc = MercatorCoordinate.fromLngLat([origin.lng, origin.lat], 0)
-      const s = mc.meterInMercatorCoordinateUnits()
-      const local = [s, 0, 0, 0, 0, -s, 0, 0, 0, 0, 1, 0, mc.x, mc.y, 0, 1]
-      gl.useProgram(prog)
-      gl.uniformMatrix4fv(uMatrix, false, mul(args.defaultProjectionData.mainMatrix as unknown as number[], local))
-      gl.uniform2f(uViewport, gl.drawingBufferWidth, gl.drawingBufferHeight)
-      gl.uniform1f(uLift, LIFT)
-      gl.uniform1f(uSoft, SOFT)
-      gl.uniform1f(uNight, isNight() ? 1 : 0)
-      const now = performance.now() / 1000
-      gl.uniform1f(uTime, now)
-      gl.uniform3fv(uThin, thin)
-      if (animEnd > now) map.triggerRepaint() // 動いている間だけ描き続ける
-      // お店が書いた奥行きと比べるだけで、雲は奥行きを書かない（雲どうしは奥から順に重ねる）
-      gl.enable(gl.DEPTH_TEST)
-      gl.depthFunc(gl.LEQUAL)
-      gl.depthMask(false)
-      gl.disable(gl.CULL_FACE)
-      gl.enable(gl.BLEND)
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-      gl.bindVertexArray(vao)
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
-      gl.bindVertexArray(null)
+      draw(args.defaultProjectionData.mainMatrix as unknown as number[])
     },
   }
 }

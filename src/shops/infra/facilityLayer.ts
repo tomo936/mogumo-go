@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
 import { localFrame } from '../../map/domain/geo.ts'
 import type { LatLng, P } from '../../map/domain/geo.ts'
-import { threeLayer } from '../../lib/threeLayer.ts'
+import { addSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
 import { FACILITY_FLOOR_M } from '../config.ts'
 import { outerEdges } from '../domain/facility.ts'
 import { pickFacility } from './facilityPick.ts'
@@ -80,7 +80,11 @@ function stripeTexture(): THREE.Texture {
   return t
 }
 
-const mat = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 })
+const mat = (color: string) => {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 })
+  addSeeThrough(m) // キャラのまわりだけ透ける（lib/threeLayer.ts）
+  return m
+}
 
 function contains(p: P, ring: P[]): boolean {
   let c = false

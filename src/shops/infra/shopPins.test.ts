@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { iconSizeAt, liftOffsetAt, createShopPins, pinLayerFeatures, PIN_LAYER, PIN_SOURCE } from './shopPins.ts'
+import { iconSizeAt, liftOffsetAt, createShopPins, pinLayerFeatures, PIN_BACK_LAYER, PIN_LAYER, PIN_SOURCE } from './shopPins.ts'
 import type { ClusterFeature } from '../domain/cluster.ts'
 import { pinFeatures } from '../domain/pinFeatures.ts'
 
@@ -24,7 +24,8 @@ function fake(zoom = 17.5) {
     hasImage: (id: string) => images.has(id),
     addImage: vi.fn((id: string) => { images.add(id) }),
     loadImage: vi.fn(() => Promise.resolve({ data: {} })),
-    queryRenderedFeatures: vi.fn(() => [] as unknown[]), setLayoutProperty: vi.fn(),
+    queryRenderedFeatures: vi.fn(() => [] as unknown[]), setLayoutProperty: vi.fn(), setFeatureState: vi.fn(),
+    project: vi.fn(([lng, lat]: [number, number]) => ({ x: (lng - 139) * 1e5, y: (35.66 - lat) * 1e5 })),
   }
   return { map, setData, handlers, m: map as unknown as MapLibreMap }
 }
@@ -43,7 +44,7 @@ test('attach で source と 1 つの層をいちばん上に入れ、18 種＋�
   const pins = createShopPins(m)
   pins.attach()
   expect(map.addSource).toHaveBeenCalledWith(PIN_SOURCE, expect.objectContaining({ type: 'geojson' }))
-  expect(map.addLayer.mock.calls.map((c) => [(c[0] as { id: string }).id, c[1]])).toEqual([[PIN_LAYER, undefined]]) // before なし＝いちばん上
+  expect(map.addLayer.mock.calls.map((c) => [(c[0] as { id: string }).id, c[1]])).toEqual([[PIN_BACK_LAYER, undefined], [PIN_LAYER, undefined]]) // before なし＝いちばん上
   await Promise.resolve()
   await Promise.resolve()
   expect(map.addImage).toHaveBeenCalledWith('pin-ramen', expect.anything())
@@ -52,7 +53,7 @@ test('attach で source と 1 つの層をいちばん上に入れ、18 種＋�
   expect(map.addImage).toHaveBeenCalledWith('hint', expect.anything())
   expect(map.addImage).toHaveBeenCalledWith('hint-revealed', expect.anything())
   pins.attach() // 2回目は何もしない
-  expect(map.addLayer).toHaveBeenCalledTimes(1)
+  expect(map.addLayer).toHaveBeenCalledTimes(2)
 })
 
 test('引き（倍率 17 未満）: 近いお店はまとめのピン 1 つ（数と済みと高さの段）、離れた 1 軒はそのお店のピン', () => {
@@ -141,10 +142,10 @@ test('pick: お店は店の id、気配は hint:<id>、まとめは cluster:<経
   expect(pins.pick({ x: 10, y: 10 })).toBeNull()
   map.queryRenderedFeatures.mockReturnValueOnce([{ properties: { t: 'shop', id: 'a' } }])
   expect(pins.pick({ x: 10, y: 10 })).toEqual(['a'])
-  expect(map.queryRenderedFeatures).toHaveBeenLastCalledWith([[9, 9], [11, 11]], { layers: [PIN_LAYER] }) // まず指の真下（1px）
+  expect(map.queryRenderedFeatures).toHaveBeenLastCalledWith([[9, 9], [11, 11]], { layers: [PIN_BACK_LAYER, PIN_LAYER] }) // まず指の真下（1px）
   map.queryRenderedFeatures.mockReturnValueOnce([]).mockReturnValueOnce([{ properties: { t: 'shop', id: 'pad' } }])
   expect(pins.pick({ x: 10, y: 10 })).toEqual(['pad']) // 真下に無ければ余裕（8px）を足して探し直す
-  expect(map.queryRenderedFeatures).toHaveBeenLastCalledWith([[2, 2], [18, 18]], { layers: [PIN_LAYER] })
+  expect(map.queryRenderedFeatures).toHaveBeenLastCalledWith([[2, 2], [18, 18]], { layers: [PIN_BACK_LAYER, PIN_LAYER] })
   map.queryRenderedFeatures.mockReturnValueOnce([{ properties: { t: 'shop', id: 'under' } }])
   expect(pins.pick({ x: 10, y: 10 })).toEqual(['under']) // 指の真下の絵を先に取る（近くの別のピンに取られない）
   map.queryRenderedFeatures.mockReturnValueOnce([{ properties: { t: 'hint', id: 'h1' } }])
@@ -216,4 +217,27 @@ test('引き: まとめの結果が 2 軒の 1 本ずつのピンにも旗（ビ
   const lone2 = { ...b, properties: { ...b.properties, id: 'bld', n: 2, ids: 'x,y', done: 0, kinds: 'sushi,cafe', dones: '1,0' } }
   const g = pinLayerFeatures(17.3, [], [lone2], [], new Map(), new Set(['x', 'y']))
   expect(g.map((x) => [x.properties.id, x.properties.want])).toEqual([['x', false], ['y', true]]) // x は済みなので旗なし
+})
+
+test('奥のピンの層はキャラの層の直前に入れる（2026-12-03）', () => {
+  const { map, m } = fake()
+  createShopPins(m).attach('me-avatar-3d')
+  expect(map.addLayer.mock.calls.map((c) => [(c[0] as { id: string }).id, c[1]])).toEqual([[PIN_BACK_LAYER, 'me-avatar-3d'], [PIN_LAYER, undefined]])
+})
+
+test('setOccluder: キャラより奥（画面の上）で四角に重なるピンだけ back にし、外れたら戻す', () => {
+  const { map, m } = fake(18)
+  const pins = createShopPins(m)
+  pins.attach()
+  // 画面の位置: x = (経度 − 139) × 1e5、y = (35.66 − 緯度) × 1e5
+  const at = (id: string, x: number, y: number) => ({ id, model: 'ramen', lat: 35.66 - y / 1e5, lng: 139 + x / 1e5 })
+  pins.update([at('behind', 100, 200), at('above', 100, 150), at('front', 100, 260), at('aside', 400, 200)], new Set(), me)
+  const box = { x0: 80, x1: 120, y0: 160, y1: 240, feetY: 240 }
+  pins.setOccluder(box)
+  expect(map.setFeatureState.mock.calls).toEqual([[{ source: PIN_SOURCE, id: 'shop:behind' }, { back: true }]])
+  map.setFeatureState.mockClear()
+  pins.setOccluder(box) // 変わらなければ何もしない
+  expect(map.setFeatureState).not.toHaveBeenCalled()
+  pins.setOccluder(null)
+  expect(map.setFeatureState.mock.calls).toEqual([[{ source: PIN_SOURCE, id: 'shop:behind' }, { back: false }]])
 })

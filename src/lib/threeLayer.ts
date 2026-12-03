@@ -61,6 +61,44 @@ export function projectAt(map: MapLibreMap, p: { lat: number; lng: number }, hei
   return { x: ((v.x / v.w + 1) / 2) * lastW, y: ((1 - v.y / v.w) / 2) * lastH }
 }
 
+// p の地面から heightM 上の点の、カメラからの奥行き（画面に写したあとの w。どの 3D の層でも同じ単位）。まだ描いていなければ null
+export function depthAt(p: { lat: number; lng: number }, heightM: number): number | null {
+  if (!lastMatrix) return null
+  const mc = MercatorCoordinate.fromLngLat([p.lng, p.lat], heightM)
+  const w = v4.set(mc.x, mc.y, mc.z, 1).applyMatrix4(lastM).w
+  return w > 0 ? w : null
+}
+
+// 建物の透け（2026-12-03 オーナー「キャラが建物に隠れるとき、キャラのまわりの少しの範囲だけ建物が透ける」）。
+// 画面の丸（中心・半径は描く画面の px、左下が原点）の中で、奥行き w がキャラより手前の建物の面だけを、細かい市松の抜きで透かす。
+// キャラより奥の面は透けない。ふちはやわらかく（抜く割合を外へ向けて減らす）。radius 0 なら何もしない
+export const seeThrough = {
+  uSeeC: { value: new THREE.Vector2() },
+  uSeeR: { value: 0 },
+  uSeeW: { value: 0 },
+}
+const SEE_MAX = 0.8 // 丸の真ん中で抜く割合（少しだけ建物の色を残す）
+export function addSeeThrough(m: THREE.Material) {
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, seeThrough)
+    sh.fragmentShader = sh.fragmentShader.replace(
+      'void main() {',
+      `uniform vec2 uSeeC;
+uniform float uSeeR;
+uniform float uSeeW;
+void main() {
+  if (uSeeR > 0.0 && 1.0 / gl_FragCoord.w < uSeeW) {
+    float k = ${SEE_MAX.toFixed(2)} * (1.0 - smoothstep(0.55, 1.0, length(gl_FragCoord.xy - uSeeC) / uSeeR));
+    // 4x4 の Bayer の並び（抜く点が偏らない）
+    const float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+    ivec2 q = ivec2(mod(floor(gl_FragCoord.xy), 4.0));
+    if (k > (B[q.x + q.y * 4] + 0.5) / 16.0) discard;
+  }`,
+    )
+  }
+  m.customProgramCacheKey = () => 'see-through'
+}
+
 // projectAt が使える状態か（一度でも 3D を描いたか）。?debug の表示用
 export const hasProjection = () => lastMatrix !== null
 
@@ -70,7 +108,6 @@ type Options = {
   onRemove(): void
   origin(): LatLng | null // 描くものが無いときは null
   beforeRender?(camera: THREE.Camera): void // 描く直前（カメラの行列が決まったあと）。1 軒ずつの画面外の省きに使う
-  overlay?(): boolean // true のあいだ、先に奥行きを消して描く（ほかの 3D の中に埋まっていても全身を見せる）
 }
 
 // 試作どおり、レイヤーごとに MapLibre の GL を共有するレンダラーを1つ持つ
@@ -144,7 +181,6 @@ export function threeLayer(opts: Options): HitLayer {
       camera.projectionMatrix = proj.fromArray(args.defaultProjectionData.mainMatrix as unknown as number[]).multiply(local)
       opts.beforeRender?.(camera)
       renderer.resetState()
-      if (opts.overlay?.()) renderer.clearDepth()
       renderer.render(scene, camera)
     },
   }

@@ -21,6 +21,20 @@ import { PIN_ICON } from './pinIcons.ts'
 
 export const PIN_SOURCE = 'shop-pins'
 export const PIN_LAYER = 'shop-pins' // 全部のピン（自分のキャラより上）
+// キャラより奥にあって画面でキャラに重なるピンだけを出す層（2026-12-03 オーナー「奥のピンはキャラに隠れる」）。
+// この層はキャラ（me-avatar-3d）の直前に入れるので、キャラの形で切れる（キャラの前の雲にも隠れる）。
+// 同じ点を 2 つの層に入れ、どちらで見せるかは点ごとの状態（feature-state の back）で、濃さを 0/1 に切り替える（作り直しなし）
+export const PIN_BACK_LAYER = 'shop-pins-back'
+export const PIN_LAYERS = [PIN_BACK_LAYER, PIN_LAYER] as const
+// 層の濃さ: base（距離でうすくする式など）に、その層で見せるか（back の状態）を掛ける
+export function pinOpacity(layer: string, base: unknown = 1): unknown {
+  const back = ['boolean', ['feature-state', 'back'], false]
+  return ['*', base, layer === PIN_BACK_LAYER ? ['case', back, 1, 0] : ['case', back, 0, 1]]
+}
+// 自分のキャラの画面の四角（CSS px）。feetY は足元の y（これより上＝奥の地面の点が「キャラより奥」）
+export type Occluder = { x0: number; x1: number; y0: number; y1: number; feetY: number }
+const OCC_PIN_HALF_W = 24 // ピンの画面の幅の半分（余裕込み）
+const OCC_PIN_UP = 150 // ピンの先から上へ（持ち上げ＋絵の高さ。余裕込み）
 const TAP_PAD_PX = 8 // 指で押す余裕
 
 // 絵は 128px。画面での大きさは ズーム16で約28px、ズーム18で約37px（ビルのピンと同じくらい）
@@ -176,10 +190,13 @@ export function createShopPins(map: MapLibreMap) {
   const stageKey = () => clusterStage(map.getZoom())?.zoom ?? 'all'
   let shownStage = stageKey()
 
-  const data = (): GeoJSON.FeatureCollection => ({
-    type: 'FeatureCollection',
-    features: pinLayerFeatures(map.getZoom(), singles, clusterInput, hints, bounce, wanted) as unknown as GeoJSON.Feature[],
-  })
+  let lastOut: Out[] = []
+  const data = (): GeoJSON.FeatureCollection => {
+    lastOut = pinLayerFeatures(map.getZoom(), singles, clusterInput, hints, bounce, wanted)
+    for (const f of lastOut) f.properties.key = `${String(f.properties.t)}:${String(f.properties.id)}`
+    return { type: 'FeatureCollection', features: lastOut as unknown as GeoJSON.Feature[] }
+  }
+  let backKeys = new Set<string>()
   const push = () => {
     if (attached) (map.getSource(PIN_SOURCE) as GeoJSONSource | undefined)?.setData(data())
   }
@@ -194,20 +211,21 @@ export function createShopPins(map: MapLibreMap) {
 
   const visibility = () => (hidden || moving ? ('none' as const) : ('visible' as const))
   const applyVisibility = () => {
-    if (attached && map.getLayer(PIN_LAYER)) map.setLayoutProperty(PIN_LAYER, 'visibility', visibility())
+    if (attached) for (const id of PIN_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility())
   }
 
   return {
-    // いちばん上に置く（自分のキャラ・雲より上）
-    attach() {
+    // いちばん上に置く（自分のキャラ・雲より上）。奥のピンの層は backBefore（キャラをもう一度描く層）の前
+    attach(backBefore?: string) {
       if (attached || disposed) return
       attached = true
       map.on('zoom', onZoom)
-      map.addSource(PIN_SOURCE, { type: 'geojson', data: data() })
-      map.addLayer({
-        id: PIN_LAYER,
+      map.addSource(PIN_SOURCE, { type: 'geojson', data: data(), promoteId: 'key' })
+      for (const id of PIN_LAYERS) map.addLayer({
+        id,
         type: 'symbol',
         source: PIN_SOURCE,
+        paint: { 'icon-opacity': pinOpacity(id) as never },
         layout: {
           'icon-image': IMAGE_ALL as never,
           'icon-size': ICON_SIZE_ALL as never,
@@ -218,7 +236,7 @@ export function createShopPins(map: MapLibreMap) {
           'symbol-z-order': 'viewport-y', // 画面の下（カメラに近い）ピンほど前に描く
           visibility: visibility(),
         },
-      })
+      }, id === PIN_BACK_LAYER ? backBefore : undefined)
       for (const [kind, url] of Object.entries(PIN_ICON)) {
         map
           .loadImage(url)
@@ -275,6 +293,23 @@ export function createShopPins(map: MapLibreMap) {
       }
       requestAnimationFrame(step)
     },
+    // キャラより奥にあって画面でキャラの四角に重なるピンを、奥の層へ移す（キャラの形で切れる）。null なら全部手前
+    setOccluder(o: Occluder | null) {
+      if (!attached) return
+      const next = new Set<string>()
+      if (o) {
+        for (const f of lastOut) {
+          const [lng, lat] = f.geometry.coordinates
+          const g = map.project([lng, lat])
+          if (g.y >= o.feetY) continue // 足元より手前（画面の下）の点は手前
+          if (g.x + OCC_PIN_HALF_W < o.x0 || g.x - OCC_PIN_HALF_W > o.x1 || g.y < o.y0 || g.y - OCC_PIN_UP > o.y1) continue
+          next.add(String(f.properties.key))
+        }
+      }
+      for (const k of backKeys) if (!next.has(k)) map.setFeatureState({ source: PIN_SOURCE, id: k }, { back: false })
+      for (const k of next) if (!backKeys.has(k)) map.setFeatureState({ source: PIN_SOURCE, id: k }, { back: true })
+      backKeys = next
+    },
     setVisible(visible: boolean) {
       hidden = !visible
       applyVisibility()
@@ -291,7 +326,8 @@ export function createShopPins(map: MapLibreMap) {
       // まず指の真下（1px）にある絵だけを探す。重なったピンや近くのピンを取り違えないため（2026-11-23 オーナー「タップと違うお店が反応する」）。
       // 何も無いときだけ、指の余裕（TAP_PAD_PX）を足して探し直す
       const boxOf = (pad: number): [[number, number], [number, number]] => [[point.x - pad, point.y - pad], [point.x + pad, point.y + pad]]
-      const hit = (map.queryRenderedFeatures(boxOf(1), { layers: [PIN_LAYER] })[0] ?? map.queryRenderedFeatures(boxOf(TAP_PAD_PX), { layers: [PIN_LAYER] })[0])
+      const layers = [...PIN_LAYERS]
+      const hit = (map.queryRenderedFeatures(boxOf(1), { layers })[0] ?? map.queryRenderedFeatures(boxOf(TAP_PAD_PX), { layers })[0])
       if (!hit) return null
       const p = hit.properties as Record<string, unknown>
       if (p.t === 'hint') return [`hint:${String(p.id)}`]
@@ -305,7 +341,7 @@ export function createShopPins(map: MapLibreMap) {
       disposed = true
       map.off('zoom', onZoom)
       clusterImages.dispose()
-      if (map.getLayer(PIN_LAYER)) map.removeLayer(PIN_LAYER)
+      for (const id of PIN_LAYERS) if (map.getLayer(id)) map.removeLayer(id)
       if (map.getSource(PIN_SOURCE)) map.removeSource(PIN_SOURCE)
       for (const kind of Object.keys(PIN_ICON)) for (const id of [`pin-${kind}`, `pin-${kind}-done`, `pin-${kind}-want`]) if (map.hasImage(id)) map.removeImage(id)
       for (const id of ['hint', 'hint-revealed']) if (map.hasImage(id)) map.removeImage(id)

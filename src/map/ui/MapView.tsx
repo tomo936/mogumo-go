@@ -1,6 +1,6 @@
 import { setMapFog } from '../../lib/threeLayer.ts'
 import { createHazeLayer } from '../infra/hazeLayer.ts'
-import { PIN_LAYER } from '../../shops/infra/shopPins.ts'
+import { PIN_BACK_LAYER, PIN_LAYERS, pinOpacity } from '../../shops/infra/shopPins.ts'
 import { pitchForZoom } from '../domain/camera.ts'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import type { Ref } from 'react'
@@ -320,14 +320,15 @@ export function MapView({ onStatus, home, onShopsError, onSelectShop, onSelectBu
     let hazeInner = 200 // 霧が始まる距離（m）
     let hazeOuter = 490 // 霧が地平線の色になる距離（m）
     const haze = createHazeLayer({ active: () => hazeOn, range: () => ({ inner: hazeInner, outer: hazeOuter }), color: () => hazeColor })
-    map.on('load', () => map.addLayer(haze, map.getLayer(PIN_LAYER) ? PIN_LAYER : undefined))
+    map.on('load', () => map.addLayer(haze, map.getLayer(PIN_BACK_LAYER) ? PIN_BACK_LAYER : undefined))
     let pinsLimited = false
     const unlimitPins = () => {
       if (!pinsLimited) return
       pinsLimited = false
-      if (map.getLayer(PIN_LAYER)) {
-        map.setFilter(PIN_LAYER, null)
-        map.setPaintProperty(PIN_LAYER, 'icon-opacity', 1)
+      for (const id of PIN_LAYERS) {
+        if (!map.getLayer(id)) continue
+        map.setFilter(id, null)
+        map.setPaintProperty(id, 'icon-opacity', pinOpacity(id) as never)
       }
     }
     let pinCenter: { lat: number; lng: number } | null = null // ピンの円を最後に作った真ん中
@@ -346,11 +347,12 @@ export function MapView({ onStatus, home, onShopsError, onSelectShop, onSelectBu
         const a = (i / 32) * Math.PI * 2
         ring.push([c.lng + (lim * Math.sin(a)) / (111_320 * Math.cos((c.lat * Math.PI) / 180)), c.lat + (lim * Math.cos(a)) / 111_320])
       }
-      if (moved && map.getLayer(PIN_LAYER)) {
-        map.setFilter(PIN_LAYER, ['within', { type: 'Polygon', coordinates: [ring] }])
-        // 霧と同じ距離でうすくしてから消す（主人公からの距離。描画距離の 60% から 95% で 1 → 0）
+      for (const id of PIN_LAYERS) {
+        if (!moved || !map.getLayer(id)) continue
+        map.setFilter(id, ['within', { type: 'Polygon', coordinates: [ring] }])
+        // 霧と同じ距離でうすくしてから消す（主人公からの距離。描画距離の 60% から 95% で 1 → 0）。奥・手前の層の切り替え（pinOpacity）を掛ける
         try {
-          map.setPaintProperty(PIN_LAYER, 'icon-opacity', ['interpolate', ['linear'], ['distance', { type: 'Point', coordinates: [c.lng, c.lat] }], lim * 0.6, 1, lim * 0.95, 0])
+          map.setPaintProperty(id, 'icon-opacity', pinOpacity(id, ['interpolate', ['linear'], ['distance', { type: 'Point', coordinates: [c.lng, c.lat] }], lim * 0.6, 1, lim * 0.95, 0]) as never)
         } catch {
           /* 距離の式が使えない版では、うすくせず円の外で消すだけ */
         }
@@ -647,7 +649,6 @@ export function MapView({ onStatus, home, onShopsError, onSelectShop, onSelectBu
         s.world?.onPosition(c)
         avatar.update(c, dt)
         avatarModel.update(c, avatar.heading(), avatar.speed(), dt, now)
-        avatarModel.setOverlay(s.world?.insideFacility(c) ?? false)
         avatar.setHidden(avatarModel.ready())
         // 3D のときは 3D の中の影を使う。2D の丸は 2D の絵のときだけ
         if (s.loaded && loop.shadow2d !== !avatarModel.ready()) {

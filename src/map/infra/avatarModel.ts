@@ -117,12 +117,11 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
         .catch(() => {}) // 読めなければ 2D の絵のまま
   }
 
-  // 駅や大型施設の立体の中を歩くとき、足元が壁に埋まって上半身だけ浮いて見えるのを防ぐ（2026-11-23 オーナー）
-  // 施設の「上を歩く」見た目にする: そのあいだだけ奥行きを無視して全身を手前に描く
-  let overlay = false
+  // 駅や大型施設の立体の中でも、足元はいつも地面の高さ。奥行きはふつうに比べ、屋根より下の部分は建物に隠れる
+  // （2026-12-03 オーナー「普段と同じ高さでいい」「少しだけ中にあるような感じ」。前の「上に乗る」「全身を手前に描く」はやめた）
   // 足元の影（2026-12-03 オーナー「影の位置が物理的におかしい」）: 地図の 2D の丸は 3D の後から上に描かれ、
   // 建物の向こうでも建物の上に見え、キャラの足にもかぶっていた。3D の中で地面に寝かせた、ふちのぼけた丸にする
-  // （建物に隠れるときは隠れる・いつも足の真下・キャラの大きさに合わせる）
+  // （建物や手前の雲に隠れるときは隠れる・いつも足の真下・キャラの大きさに合わせる）
   const shadow = makeFootShadow()
   const layer = threeLayer({
     id: 'me-avatar-3d',
@@ -140,7 +139,6 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
       unload()
     },
     origin: () => pose?.pos ?? null,
-    overlay: () => overlay,
   })
 
   const q = new THREE.Quaternion()
@@ -150,12 +148,6 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
   const scale = new THREE.Vector3()
   return {
     layer,
-    setOverlay(on: boolean) {
-      if (on !== overlay) {
-        overlay = on
-        map.triggerRepaint()
-      }
-    },
     ready: () => ready,
     // 使うキャラを替える。3D が無いキャラなら ready() が false のまま（2D の絵が出る）
     setCharacter(id: number) {
@@ -210,20 +202,23 @@ export function createAvatarModel(map: MapLibreMap, initialId: number) {
   }
 }
 
-// 足元の影: 身長 1 の模型に合わせた半径 0.3 の丸（中心が濃く、ふちへ消える）。地面からわずかに浮かせて、ちらつかせない
+// 足元の影: 身長 1 の模型に合わせた半径 SHADOW_R の丸（中心が濃く、ふちへやわらかく消える）。地面からわずかに浮かせて、ちらつかせない。
+// 大きいと、後ろ半分が体に隠れて前半分だけ見え「足の手前にずれた」ように見える（2026-12-03）。足の幅に近い大きさにする
+const SHADOW_R = 0.2
 function makeFootShadow(): THREE.Mesh {
   const c = document.createElement('canvas')
   c.width = c.height = 64
   const g = c.getContext('2d')
   if (g) {
     const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-    grad.addColorStop(0, 'rgba(31,42,55,0.32)')
-    grad.addColorStop(0.6, 'rgba(31,42,55,0.18)')
+    grad.addColorStop(0, 'rgba(31,42,55,0.5)')
+    grad.addColorStop(0.45, 'rgba(31,42,55,0.4)')
+    grad.addColorStop(0.75, 'rgba(31,42,55,0.15)')
     grad.addColorStop(1, 'rgba(31,42,55,0)')
     g.fillStyle = grad
     g.fillRect(0, 0, 64, 64)
   }
-  const geo = new THREE.PlaneGeometry(0.6, 0.6)
+  const geo = new THREE.PlaneGeometry(SHADOW_R * 2, SHADOW_R * 2)
   geo.rotateX(-Math.PI / 2)
   geo.translate(0, 0.004, 0)
   const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })

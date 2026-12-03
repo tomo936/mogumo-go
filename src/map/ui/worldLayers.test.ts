@@ -6,7 +6,7 @@ import type { Cell } from '../../fog/domain/grid.ts'
 import { cellOf } from '../../fog/domain/grid.ts'
 import type { LatLng } from '../domain/geo.ts'
 
-const fogLayer = { id: 'fog', setClumps: vi.fn(), setThin: vi.fn() }
+const fogLayer = { id: 'fog', setClumps: vi.fn(), setThin: vi.fn(), setMe: vi.fn() }
 const shopLayer = { id: 'shops-3d', setShops: vi.fn(), pick: vi.fn(() => null) }
 const fogShopLayer = { id: 'shops-3d-fog', setShops: vi.fn(), pick: vi.fn(() => null) } // 霧の中の近い店（雲の上に描く）
 vi.mock('../../fog/infra/fogLayer.ts', () => ({ createFogLayer: () => fogLayer }))
@@ -14,8 +14,8 @@ vi.mock('../../shops/infra/shopLayer.ts', () => ({ createShopLayer: (id: string)
 const pinsUpdate = vi.fn()
 const facilityLayer = { id: 'facilities-3d', setFacilities: vi.fn(), pick: vi.fn(() => null) }
 vi.mock('../../shops/infra/facilityLayer.ts', () => ({ createFacilityLayer: () => facilityLayer }))
-const pinsApi = { attach: vi.fn(), update: vi.fn(), setClusterInput: vi.fn(), setHints: vi.fn(), bounceHint: vi.fn(), pick: vi.fn(() => null), setVisible: vi.fn(), setMoving: vi.fn(), dispose: vi.fn() }
-const buildingApi = { update: pinsUpdate, setHidden: vi.fn(), setMoving: vi.fn(), dispose: vi.fn() }
+const pinsApi = { attach: vi.fn(), update: vi.fn(), setClusterInput: vi.fn(), setHints: vi.fn(), bounceHint: vi.fn(), pick: vi.fn(() => null), setVisible: vi.fn(), setMoving: vi.fn(), setOccluder: vi.fn(), dispose: vi.fn() }
+const buildingApi = { update: pinsUpdate, setHidden: vi.fn(), setMoving: vi.fn(), setOccluder: vi.fn(), dispose: vi.fn() }
 const userMove = { onChange: null as ((moving: boolean) => void) | null, stop: vi.fn() }
 vi.mock('../infra/userMove.ts', () => ({
   watchUserMove: (_m: unknown, onChange: (moving: boolean) => void) => {
@@ -114,18 +114,27 @@ test('最初の位置で霧とお店の層が作られ、fetchHotpepper が現�
   expect(fetchHotpepper).toHaveBeenCalledTimes(1)
 })
 
-test('大型施設・お店・霧・霧の中の近い店は自分の位置の印より下に入れ、この順で上に重なる', () => {
+test('大型施設・お店は自分のキャラより下、霧・霧の中の近い店はキャラより上（2D の影より下）に入れる（2026-12-03 キャラが雲に少し埋まる）', () => {
   const { world, map } = setup()
   vi.mocked(map.getLayer).mockImplementation(((id: string) => (id === 'me-avatar-3d' || id === 'me-shadow' ? {} : undefined)) as never)
   world.onPosition(home)
-  expect(vi.mocked(map.addLayer).mock.calls).toEqual([[facilityLayer, 'me-avatar-3d'], [shopLayer, 'me-avatar-3d'], [fogLayer, 'me-avatar-3d'], [fogShopLayer, 'me-avatar-3d']])
+  expect(vi.mocked(map.addLayer).mock.calls).toEqual([[facilityLayer, 'me-avatar-3d'], [shopLayer, 'me-avatar-3d'], [fogLayer, 'me-shadow'], [fogShopLayer, 'me-shadow']])
+})
+
+test('雲に自分の位置（雲の原点からの m）と身長を渡す', () => {
+  const { world } = setup()
+  world.onPosition(home)
+  const me = fogLayer.setMe.mock.lastCall![0] as { x: number; y: number; heightM: number }
+  expect(Math.abs(me.x)).toBeLessThan(0.01)
+  expect(Math.abs(me.y)).toBeLessThan(0.01)
+  expect(me.heightM).toBeGreaterThanOrEqual(20)
 })
 
 test('お店のピンは 1 つの層でいちばん上に入れ、1軒の店を渡し、タップはピンを先に見る', async () => {
   const { world, map } = setup()
   vi.mocked(map.getLayer).mockImplementation(((id: string) => (id === 'me-avatar-3d' ? {} : undefined)) as never)
   world.onPosition(home)
-  expect(pinsApi.attach).toHaveBeenCalledWith() // ピンは 1 つの層でいちばん上（2026-11-16）
+  expect(pinsApi.attach).toHaveBeenCalledWith('me-avatar-3d') // ピンはいちばん上（2026-11-16）。奥のピンの層だけキャラの直前（2026-12-03）
   await flush()
   expect(pinsApi.update).toHaveBeenLastCalledWith([expect.objectContaining({ id: 's1', model: 'ramen' })], expect.any(Set), expect.anything(), expect.any(Set), expect.any(Set))
   pinsApi.pick.mockReturnValueOnce(['s1'] as never)

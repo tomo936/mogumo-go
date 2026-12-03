@@ -9,6 +9,7 @@ import { FACILITY_CLUSTER_PX, PIN_GAP_PX } from '../config.ts'
 import { clusterSpots, pinLayout, pinScale } from '../domain/pins.ts'
 import type { Shop } from '../domain/shop.ts'
 import { projectAt } from '../../lib/threeLayer.ts'
+import type { Occluder } from './shopPins.ts'
 import { PIN_ICON } from './pinIcons.ts'
 import { CLUSTER_UNTIL_ZOOM, FACILITY_CLUSTER_UNTIL_ZOOM } from '../domain/cluster.ts'
 import { screenScale } from './screenScale.ts'
@@ -104,6 +105,7 @@ function moreTag(n: number, onClick: () => void): HTMLButtonElement {
 type Shown = { m: Marker; outer: HTMLElement; b: PinnedBuilding; at: LatLng; inner: HTMLElement; count: number; sizeM: number; topM: number; last: string }
 
 const CUT_FADE_PX = 90 // 地面の端の手前で札をうすくする幅
+const OCC_OPACITY = 0.25 // キャラの奥でキャラに重なる札の濃さ
 
 export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) => void) {
   let markers: Shown[] = []
@@ -130,6 +132,9 @@ export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) 
     size.w = container.clientWidth
     size.h = container.clientHeight
   })
+  // 自分のキャラの画面の四角（shopPins の Occluder と同じ）。キャラより奥で、キャラに重なる札は隠す（2026-12-03 オーナー）
+  let occ: Occluder | null = null
+  const boxSize = new WeakMap<HTMLElement, { w: number; h: number }>() // 札の大きさ（拡大前）。作ったあと 1 回だけ読む
   const fit = () => {
     const scaleOf = new Map<PinnedBuilding, ReturnType<typeof screenScale>>()
     const W = size.w
@@ -155,7 +160,18 @@ export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) 
       const dy = ground && top ? Math.round((top.y - ground.y) * 10) / 10 : Math.round(-s.topM * sc.pxPerUpM * 10) / 10
       const bottom = g.y + dy
       const vis = Number.isFinite(cut) && bottom < cut ? 'hidden' : ''
-      const op = Number.isFinite(cut) && bottom < cut + CUT_FADE_PX ? String(Math.max(0, Math.round(((bottom - cut) / CUT_FADE_PX) * 20) / 20)) : ''
+      let op = Number.isFinite(cut) && bottom < cut + CUT_FADE_PX ? String(Math.max(0, Math.round(((bottom - cut) / CUT_FADE_PX) * 20) / 20)) : ''
+      // キャラより奥で、画面でキャラの四角に重なる札はうすくする（消すと名前の札ごと見えなくなる。2026-12-04）
+      if (occ && !vis && g.y < occ.feetY) {
+        let sz = boxSize.get(s.inner)
+        if (!sz) {
+          sz = { w: s.inner.offsetWidth, h: s.inner.offsetHeight }
+          boxSize.set(s.inner, sz)
+        }
+        const k = Number(scale)
+        const cx = g.x + dx
+        if (cx + (sz.w * k) / 2 >= occ.x0 && cx - (sz.w * k) / 2 <= occ.x1 && bottom >= occ.y0 && bottom - sz.h * k <= occ.y1) op = String(Math.min(Number(op || 1), OCC_OPACITY))
+      }
       const el = s.outer
       if (el.style.visibility !== vis) el.style.visibility = vis
       if (el.style.opacity !== op) el.style.opacity = op
@@ -304,6 +320,9 @@ export function createBuildingPins(map: MapLibreMap, onTap: (shopIds: string[]) 
       container.classList.toggle(MOVING_CLASS, moving)
     },
     // ピンと名前の札をまとめて出す・出さない（ボタン用）
+    setOccluder(o: Occluder | null) {
+      occ = o
+    },
     setHidden(hidden: boolean) {
       container.classList.toggle(HIDDEN_CLASS, hidden)
     },

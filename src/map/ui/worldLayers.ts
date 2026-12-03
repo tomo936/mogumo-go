@@ -31,6 +31,8 @@ import { createFacilityLayer } from '../../shops/infra/facilityLayer.ts'
 import type { PlacedFacility } from '../../shops/infra/facilityPick.ts'
 import type { PinnedBuilding } from '../../shops/infra/buildingPins.ts'
 import { createShopPins } from '../../shops/infra/shopPins.ts'
+import type { Occluder } from '../../shops/infra/shopPins.ts'
+import { depthAt, projectAt, seeThrough } from '../../lib/threeLayer.ts'
 import type { HintPin } from '../../shops/infra/shopPins.ts'
 import { clusterFeatures } from '../../shops/domain/cluster.ts'
 import { DEFAULT_FILTER, filterActive, matchesFilter } from '../../mapfilter/domain/filter.ts'
@@ -39,6 +41,7 @@ import { createShopLayer } from '../../shops/infra/shopLayer.ts'
 import type { PlacedShop } from '../../shops/infra/shopLayer.ts'
 import { retainNear } from '../../shops/domain/retain.ts'
 import { distanceMeters, localFrame } from '../domain/geo.ts'
+import { avatarHeightMeters } from '../domain/avatar3d.ts'
 import { MAX_ACCURACY_M } from '../config.ts'
 import { watchUserMove } from '../infra/userMove.ts'
 import type { LatLng } from '../domain/geo.ts'
@@ -66,8 +69,12 @@ const THIN_RESCAN_M = 3 // 候補の洗い出しをやり直す移動距離
 // 霧（雲の塊）とお店の建物を地図に載せ、位置が変わるたびに更新する
 type WorldMap = MapLibreMap
 
-// 自分のアバターと影（MapView で足す）。霧とお店はこれより下に入れる。足元の範囲の塗りと波紋はお店・霧より下（建物の上に乗らないように。2026-11-12 オーナー）
-const PLAYER_LAYERS = ['me-avatar-3d', 'me-shadow']
+// 自分のアバター（3D）と 2D の影（MapView で足す）。足元の範囲の塗りと波紋はお店・霧より下（建物の上に乗らないように。2026-11-12 オーナー）
+// 大型施設・お店はアバターより下（先）、霧はアバターより上（後）に入れる。アバターは建物とも雲とも奥行きをふつうに比べ、
+// 屋根や手前の雲より下の部分は隠れる（2026-12-03 オーナー「少しだけ中にあるような感じ」）
+const AVATAR_LAYER = 'me-avatar-3d'
+const SEE_RADIUS = 0.7 // 建物が透ける丸の半径（キャラの画面の身長に対する割合）
+const PLAYER_LAYERS = [AVATAR_LAYER, 'me-shadow']
 
 // 輪郭を見分ける文字列（別々の店の座標から戻したので、頂点数と最初の頂点を 1e-5 度に丸めて比べる）
 const ringKey = (ring: LatLng[]) => `${ring.length}:${ring[0].lat.toFixed(5)},${ring[0].lng.toFixed(5)}`
@@ -94,7 +101,6 @@ type Work = { p: LatLng; frame: ReturnType<typeof localFrame>; area: AreaFeature
 
 type World = {
   onPosition(p: LatLng): void
-  insideFacility(p: LatLng): boolean // いま立体で出している駅・大型施設の輪郭の中か（アバターを手前に描くため）
   setAccuracy(m: number): void // 最新の測位の誤差（m）。粗い位置で取ったホットペッパーを、正確になったら取り直すため
   shopsNear(): Shop[]
   pick(point: { x: number; y: number }): string[] | null // 押された建物の店の id（ビルなら全員）。ピンが先、次に 3D の模型のうち画面の点から見て一番手前に当たったもの
@@ -127,6 +133,32 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   const facilityLayer = createFacilityLayer()
   const shopPins = createShopPins(map) // 1軒の店のピン（symbol レイヤー）
   const buildingPins = createBuildingPins(map, (ids) => deps.onPinTap(ids))
+  // 自分のキャラの画面の四角を、ピン（1 軒・まとめ・気配）とビル・施設の札に渡す。キャラより奥で重なるものはキャラに隠れる
+  // （2026-12-03 オーナー「奥のピンがキャラの顔にかぶる」）。3D と同じカメラ（projectAt）で、描いたコマのあとに測る
+  const onRenderOcc = () => {
+    const me = last
+    const feet = me ? projectAt(map, me, 0) : null
+    const head = me && feet ? projectAt(map, me, avatarHeightMeters(map.getZoom(), me.lat)) : null
+    let o: Occluder | null = null
+    if (feet && head) {
+      const len = Math.hypot(head.x - feet.x, head.y - feet.y)
+      const cx = (feet.x + head.x) / 2
+      o = { x0: cx - len * 0.32, x1: cx + len * 0.32, y0: Math.min(feet.y, head.y) - len * 0.05, y1: Math.max(feet.y, head.y), feetY: feet.y }
+    }
+    shopPins.setOccluder(o)
+    buildingPins.setOccluder(o)
+    // 建物の透け: キャラの真ん中を中心に、身長の 0.7 倍の丸。奥行きはキャラの腰の高さ（描く画面の px、左下が原点）
+    const w = me && feet && head ? depthAt(me, avatarHeightMeters(map.getZoom(), me.lat) * 0.5) : null
+    if (me && feet && head && w) {
+      const c = map.getCanvas()
+      const dpr = c.clientWidth ? c.width / c.clientWidth : 1
+      const len = Math.hypot(head.x - feet.x, head.y - feet.y)
+      seeThrough.uSeeC.value.set(((feet.x + head.x) / 2) * dpr, (c.clientHeight - (feet.y + head.y) / 2) * dpr)
+      seeThrough.uSeeR.value = len * SEE_RADIUS * dpr
+      seeThrough.uSeeW.value = w
+    } else seeThrough.uSeeR.value = 0
+  }
+  map.on('render', onRenderOcc)
   // 人が地図を動かしている間は、店のピン（1軒・ビル・施設）を隠す。歩いてカメラが自動でついてくる動きでは隠さない
   const stopUserMove = watchUserMove(map, (moving) => {
     shopPins.setMoving(moving)
@@ -760,18 +792,21 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       last = p
       if (!fogCenter) {
         const below = PLAYER_LAYERS.find((id) => map.getLayer(id))
-        // 下から 大型施設 → お店 → 霧 → 霧の中の近い店。霧はお店の奥行きと比べて描くので、お店より後
+        const above = PLAYER_LAYERS.find((id) => id !== AVATAR_LAYER && map.getLayer(id))
+        // 下から 大型施設 → お店 → 自分のキャラ → 霧 → 霧の中の近い店。霧はお店・キャラの奥行きと比べて描くので、それより後
         map.addLayer(facilityLayer, below)
         map.addLayer(shopLayer, below)
-        map.addLayer(fogLayer, below)
-        map.addLayer(fogShopLayer, below)
+        map.addLayer(fogLayer, above)
+        map.addLayer(fogShopLayer, above)
         // ピン（1 軒・まとめ・気配）は 1 つの層で、いちばん上（雲・自分のキャラより上。2026-11-16 オーナー）
-        shopPins.attach()
+        // 奥のピンの層はキャラの直前（キャラがその上に描かれ、キャラの形で切れる。キャラの前の雲にも隠れる）
+        shopPins.attach(map.getLayer(AVATAR_LAYER) ? AVATAR_LAYER : undefined)
         setFog(view ?? p)
       } else if (distanceMeters(fogCenter, view ?? p) >= FOG_REBUILD_M) {
         setFog(view ?? p)
       }
       updateThin(p)
+      if (fogCenter) fogLayer.setMe({ ...localFrame(fogCenter).to(p), heightM: avatarHeightMeters(map.getZoom(), p.lat) })
       const a = view ?? p
       if (canFetch(a)) fetchAround(a)
       if (!refreshedAt || distanceMeters(refreshedAt, a) >= SHOP_REFRESH_M) refreshShops(a)
@@ -784,7 +819,6 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       if (canFetch(origin)) fetchAround(origin)
       if (!refreshedAt || distanceMeters(refreshedAt, origin) >= SHOP_REFRESH_M) refreshShops(origin)
     },
-    insideFacility: (p) => shownFacilities.some((f) => f.parts.some((q) => ringHas(q.ring, p))),
     shopsNear: () => near,
     titleOf: (ids) => shownFacilities.find((f) => f.shopIds.includes(ids[0]))?.name ?? null,
     // 押した点にある建物の取り違えを防ぐ（2026-11-23 オーナー「タップした建物と違う建物に飛ぶ」）。
@@ -842,6 +876,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       buildingPins.dispose()
       debugOverlay?.dispose()
       map.off('idle', onIdle)
+      map.off('render', onRenderOcc)
       map.off('data', onData)
       map.off('moveend', onMoveEnd)
       for (const id of [fogLayer.id, facilityLayer.id, shopLayer.id, fogShopLayer.id]) if (map.getLayer(id)) map.removeLayer(id)
