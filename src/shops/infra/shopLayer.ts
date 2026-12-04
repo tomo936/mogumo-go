@@ -5,7 +5,7 @@ import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
 import { localFrame } from '../../map/domain/geo.ts'
 import type { LatLng } from '../../map/domain/geo.ts'
 import type { ShopKind } from '../domain/shop.ts'
-import { addSeeThrough, resetSeeVariants, seeHits, setSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
+import { addSeeThrough, resetSeeVariants, seeEpoch, seeHits, setSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
 import { pickShop } from './pickShop.ts'
 import { MODEL_SCALE } from '../config.ts'
 import { isNight, onPhase } from '../../daynight/infra/phase.ts'
@@ -41,6 +41,8 @@ export function createShopLayer(id: string, sinkM = 0): CustomLayerInterface & {
   const models = new Map<ModelKey, Model | null>() // null = 読み込み中か失敗
   let meshes: THREE.InstancedMesh[] = []
   let groups: CullGroup<PlacedShop>[] = [] // 種類ごと。描く直前に画面に入る軒だけに詰める
+  let seenEpoch = -1 // 透けを最後に判定したときの seeEpoch と groups
+  let seenGroups: CullGroup<PlacedShop>[] | null = null
   const frustum = new THREE.Frustum()
   const viewProj = new THREE.Matrix4()
   let shops: PlacedShop[] = []
@@ -205,10 +207,13 @@ export function createShopLayer(id: string, sinkM = 0): CustomLayerInterface & {
     beforeRender(camera) {
       viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       frustum.setFromProjectionMatrix(viewProj)
+      // キャラの丸にかかる手前の店がある種類だけ、透けの材質にする（lib/threeLayer.ts）。丸かカメラか店が変わったときだけ判定する
+      const judge = sinkM === 0 && (seeEpoch.n !== seenEpoch || groups !== seenGroups)
+      seenEpoch = seeEpoch.n
+      seenGroups = groups
       for (const g of groups) {
         cull(g, frustum)
-        // キャラの丸にかかる手前の店がある種類だけ、透けの材質にする（lib/threeLayer.ts）
-        if (sinkM > 0) continue
+        if (!judge) continue
         const hit = g.spheres.some((s) => seeHits(camera, s))
         for (const mesh of g.meshes) setSeeThrough(mesh, hit)
       }

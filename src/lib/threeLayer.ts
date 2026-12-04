@@ -71,6 +71,10 @@ export function depthAt(p: { lat: number; lng: number }, heightM: number): numbe
 
 // p の地面から heightM 上の点の、奥行きバッファの値（描くときの範囲 depthRange 込み）。まだ描いていなければ null
 let lastRange: [number, number] = [0, 1]
+let rangeStale = true
+const markRangeStale = () => {
+  rangeStale = true
+}
 export function windowDepthAt(p: { lat: number; lng: number }, heightM: number): number | null {
   if (!lastMatrix) return null
   const mc = MercatorCoordinate.fromLngLat([p.lng, p.lat], heightM)
@@ -84,6 +88,8 @@ export function windowDepthAt(p: { lat: number; lng: number }, heightM: number):
 // （カメラとキャラのあいだの面だけを切る。BG3 風の occlusion cutout と同じ考え）。キャラより奥の面は透けない。
 // 2026-12-04 オーナー「ザラつきがおかしい」で市松の抜き（ディザ）をやめ、本当の半透明にした。
 // 透けている所は奥行きをキャラの足元の少し奥（uSeeZ）にして、あとから描くキャラが隠れないようにする。radius 0 なら何もしない
+// 透けの値（丸・奥行き）を書き換えた回数。層はこれが変わったときだけ、どの物に透けを付けるか判定し直す
+export const seeEpoch = { n: 0 }
 export const seeThrough = {
   uSeeC: { value: new THREE.Vector2() },
   uSeeR: { value: 0 },
@@ -173,8 +179,8 @@ export function seeHits(camera: THREE.Camera, s: THREE.Sphere): boolean {
   const dw = Math.abs(wOf(camera, c.x + 1, c.y, c.z) - w) + Math.abs(wOf(camera, c.x, c.y + 1, c.z) - w) + Math.abs(wOf(camera, c.x, c.y, c.z + 1) - w)
   if (w - s.radius * dw >= seeThrough.uSeeW.value) return false // 球のいちばん手前でもキャラより奥
   let rPx = 0
-  for (const [dx, dy, dz] of [[s.radius, 0, 0], [0, s.radius, 0], [0, 0, s.radius]]) {
-    const q = sv.set(c.x + dx, c.y + dy, c.z + dz, 1).applyMatrix4(camera.projectionMatrix)
+  for (let i = 0; i < 3; i++) {
+    const q = sv.set(c.x + (i === 0 ? s.radius : 0), c.y + (i === 1 ? s.radius : 0), c.z + (i === 2 ? s.radius : 0), 1).applyMatrix4(camera.projectionMatrix)
     if (q.w > 0) rPx = Math.max(rPx, Math.hypot(((q.x / q.w + 1) / 2) * bufW - x, ((q.y / q.w + 1) / 2) * bufH - y))
   }
   return Math.hypot(x - seeThrough.uSeeC.value.x, y - seeThrough.uSeeC.value.y) < R + rPx
@@ -248,10 +254,12 @@ export function threeLayer(opts: Options): HitLayer {
       renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true })
       renderer.autoClear = false
       m.on('resize', onResize)
+      m.on('styledata', markRangeStale)
       opts.onAdd(scene, m)
     },
     onRemove() {
       map?.off('resize', onResize)
+      map?.off('styledata', markRangeStale)
       map = null
       ctx = null
       opts.onRemove()
@@ -261,8 +269,12 @@ export function threeLayer(opts: Options): HitLayer {
     render(_gl, args) {
       lastMatrix = args.defaultProjectionData.mainMatrix as unknown as number[]
       lastM.fromArray(lastMatrix)
-      const r = _gl.getParameter(_gl.DEPTH_RANGE) as Float32Array | null
-      if (r) lastRange = [r[0], r[1]]
+      // 奥行きの範囲は層の数でしか変わらないので、層が変わったときだけ読む（GL への問い合わせはコマを止めることがある。2026-12-04 測定）
+      if (rangeStale) {
+        rangeStale = false
+        const r = _gl.getParameter(_gl.DEPTH_RANGE) as Float32Array | null
+        if (r) lastRange = [r[0], r[1]]
+      }
       bufW = _gl.drawingBufferWidth
       bufH = _gl.drawingBufferHeight
       if (map) {

@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
 import { localFrame } from '../../map/domain/geo.ts'
 import type { LatLng, P } from '../../map/domain/geo.ts'
-import { seeHits, setSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
+import { seeEpoch, seeHits, setSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
 import { FACILITY_FLOOR_M } from '../config.ts'
 import { outerEdges } from '../domain/facility.ts'
 import { pickFacility } from './facilityPick.ts'
@@ -215,10 +215,15 @@ export function createFacilityLayer(): CustomLayerInterface & {
   }
 
   const sphere = new THREE.Sphere()
+  let seenEpoch = -1
+  let seenCount = -1
   const layer = threeLayer({
     id: 'facilities-3d',
     // キャラの丸にかかる手前の立体だけ、透けの材質にする（lib/threeLayer.ts）
     beforeRender(camera) {
+      if (seeEpoch.n === seenEpoch && scene?.children.length === seenCount) return // 丸かカメラか立体が変わったときだけ判定する
+      seenEpoch = seeEpoch.n
+      seenCount = scene?.children.length ?? 0
       scene?.traverse((o) => {
         const mesh = o as THREE.Mesh
         if (!mesh.isMesh) return

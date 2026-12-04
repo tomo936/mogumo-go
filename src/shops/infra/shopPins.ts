@@ -191,7 +191,9 @@ export function createShopPins(map: MapLibreMap) {
   let shownStage = stageKey()
 
   let lastOut: Out[] = []
+  let outVersion = 0 // 点を作り直した回数（キャラの四角との判定をやり直す目印）
   const data = (): GeoJSON.FeatureCollection => {
+    outVersion++
     lastOut = pinLayerFeatures(map.getZoom(), singles, clusterInput, hints, bounce, wanted)
     for (const f of lastOut) f.properties.key = `${String(f.properties.t)}:${String(f.properties.id)}`
     return { type: 'FeatureCollection', features: lastOut as unknown as GeoJSON.Feature[] }
@@ -294,6 +296,7 @@ export function createShopPins(map: MapLibreMap) {
       requestAnimationFrame(step)
     },
     // キャラより奥にあって画面でキャラの四角に重なるピンを、奥の層へ移す（キャラの形で切れる）。null なら全部手前
+    version: () => outVersion,
     setOccluder(o: Occluder | null) {
       if (!attached) return
       const next = new Set<string>()

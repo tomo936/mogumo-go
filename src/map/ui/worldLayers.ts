@@ -32,7 +32,7 @@ import type { PlacedFacility } from '../../shops/infra/facilityPick.ts'
 import type { PinnedBuilding } from '../../shops/infra/buildingPins.ts'
 import { createShopPins } from '../../shops/infra/shopPins.ts'
 import type { Occluder } from '../../shops/infra/shopPins.ts'
-import { depthAt, projectAt, seeThrough, windowDepthAt } from '../../lib/threeLayer.ts'
+import { depthAt, projectAt, seeEpoch, seeThrough, windowDepthAt } from '../../lib/threeLayer.ts'
 import type { HintPin } from '../../shops/infra/shopPins.ts'
 import { clusterFeatures } from '../../shops/domain/cluster.ts'
 import { DEFAULT_FILTER, filterActive, matchesFilter } from '../../mapfilter/domain/filter.ts'
@@ -136,8 +136,14 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   const buildingPins = createBuildingPins(map, (ids) => deps.onPinTap(ids))
   // 自分のキャラの画面の四角を、ピン（1 軒・まとめ・気配）とビル・施設の札に渡す。キャラより奥で重なるものはキャラに隠れる
   // （2026-12-03 オーナー「奥のピンがキャラの顔にかぶる」）。3D と同じカメラ（projectAt）で、描いたコマのあとに測る
+  // キャラか地図（カメラ）が動いたときだけ計算し直す（止まっているあいだ毎コマ計算すると、たまにコマが引っかかった。2026-12-04 測定）
+  let occKey = ''
   const onRenderOcc = () => {
     const me = last
+    const c = map.getCenter()
+    const key = `${me?.lat},${me?.lng},${c.lng},${c.lat},${map.getZoom()},${map.getBearing()},${map.getPitch()},${shopPins.version()}`
+    if (key === occKey) return
+    occKey = key
     const feet = me ? projectAt(map, me, 0) : null
     const head = me && feet ? projectAt(map, me, avatarHeightMeters(map.getZoom(), me.lat)) : null
     let o: Occluder | null = null
@@ -159,6 +165,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       seeThrough.uSeeW.value = w
       seeThrough.uSeeZ.value = windowDepthAt(me, -3) ?? 1 // 足元の 3m 下＝キャラより少し奥
     } else seeThrough.uSeeR.value = 0
+    seeEpoch.n++
   }
   map.on('render', onRenderOcc)
   // 人が地図を動かしている間は、店のピン（1軒・ビル・施設）を隠す。歩いてカメラが自動でついてくる動きでは隠さない

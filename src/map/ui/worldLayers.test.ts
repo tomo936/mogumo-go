@@ -14,7 +14,7 @@ vi.mock('../../shops/infra/shopLayer.ts', () => ({ createShopLayer: (id: string)
 const pinsUpdate = vi.fn()
 const facilityLayer = { id: 'facilities-3d', setFacilities: vi.fn(), pick: vi.fn(() => null) }
 vi.mock('../../shops/infra/facilityLayer.ts', () => ({ createFacilityLayer: () => facilityLayer }))
-const pinsApi = { attach: vi.fn(), update: vi.fn(), setClusterInput: vi.fn(), setHints: vi.fn(), bounceHint: vi.fn(), pick: vi.fn(() => null), setVisible: vi.fn(), setMoving: vi.fn(), setOccluder: vi.fn(), dispose: vi.fn() }
+const pinsApi = { version: vi.fn(() => 0), attach: vi.fn(), update: vi.fn(), setClusterInput: vi.fn(), setHints: vi.fn(), bounceHint: vi.fn(), pick: vi.fn(() => null), setVisible: vi.fn(), setMoving: vi.fn(), setOccluder: vi.fn(), dispose: vi.fn() }
 const buildingApi = { update: pinsUpdate, setHidden: vi.fn(), setMoving: vi.fn(), setOccluder: vi.fn(), dispose: vi.fn() }
 const userMove = { onChange: null as ((moving: boolean) => void) | null, stop: vi.fn() }
 vi.mock('../infra/userMove.ts', () => ({
