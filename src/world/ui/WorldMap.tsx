@@ -94,6 +94,7 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
   const redraw = useRef<() => void>(() => {})
   const [flags, setFlags] = useState(true) // 旗を出すか
   const flagsRef = useRef(flags)
+  const popRef = useRef(false) // 旗を「出す」に切り替えた直後だけ、旗がポンと立つ（REC-7）
   flagsRef.current = flags
   const [far, setFar] = useState(true) // 引いて見ている（町名の札を隠す）
   const [overview, setOverview] = useState(true) // 日本全体の最初の見え方のまま（このときだけ沖縄の小さい枠を出す）
@@ -203,12 +204,15 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
       for (const m of markers) m.remove()
       markers = []
       if (!flagsRef.current) return
-      for (const mark of marksRef.current) {
+      const pop = popRef.current
+      popRef.current = false
+      for (const [i, mark] of marksRef.current.entries()) {
         {
         const target = inset && mark.id.startsWith('47') ? inset : map // 沖縄の町の旗は小さい枠の中に立てる
         const btn = document.createElement('button')
         btn.type = 'button'
-        btn.className = `tw ${mark.cleared ? 'clear' : ''}`
+        btn.className = `tw ${mark.cleared ? 'clear' : ''}${pop ? ' tw--pop' : ''}`
+        if (pop) btn.style.setProperty('--tw-delay', `${Math.min(i, 8) * 25}ms`)
         btn.setAttribute('aria-label', mark.name)
         btn.innerHTML = (mark.cleared ? CLEAR_FLAG : NOT_YET_FLAG) + `<span>${esc(mark.name)}</span>`
         btn.addEventListener('click', () => {
@@ -351,7 +355,10 @@ export function WorldMap({ towns, onClose, onOpen, loadBoxes = loadTownBoxes }: 
               className={`wm-flags ${flags ? 'on' : ''}`}
               aria-label={flags ? '旗を隠す' : '旗を出す'}
               aria-pressed={flags}
-              onClick={() => setFlags((v) => !v)}
+              onClick={() => {
+                popRef.current = !flags
+                setFlags((v) => !v)
+              }}
             >
               <span dangerouslySetInnerHTML={{ __html: flags ? CLEAR_FLAG : NOT_YET_FLAG }} />
               <small>{flags ? '旗 ON' : '旗 OFF'}</small>

@@ -108,7 +108,10 @@
   border: 0;
   border-radius: 13px;
   background: #d8ccb6;
-  transition: background 0.15s;
+  transition: background 150ms var(--kit-ease), transform 120ms var(--kit-ease);
+}
+.st__switch:active {
+  transform: scale(0.94);
 }
 /* 押せる高さは 44px（見た目は 26px のまま） */
 .st__switch::before {
@@ -126,13 +129,24 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: left 0.15s;
+  transition: transform 180ms var(--kit-ease);
 }
 .st__switch.is-on {
   background: var(--accent, #e8782f);
 }
 .st__switch.is-on::after {
-  left: 21px;
+  transform: translateX(18px);
+}
+/* 状態の文字（色だけで伝えない）。スイッチの左に */
+.st__state {
+  margin-left: auto;
+  padding-right: 10px;
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
+}
+.st__state.is-on {
+  color: var(--kit-accent-text);
 }
 .st__text {
   margin: 0;

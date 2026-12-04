@@ -1,9 +1,0 @@
-/* 項目 3 の B 案: 文字は白のまま、橙の面を一段濃くする（白文字 4.5:1 以上。ただし橙が茶寄りの橙に変わる）。
-   面 #c9610d→#b3550f（白 4.97 以上） / NEW 旗 #c7410f（白 5.01） / .kit-link は A 案と同じ --kit-accent-text */
-:root .kit-btn--primary, :root .kit-round--on, :root .kit-seg button.is-on {
-  background: linear-gradient(#c9610d, #b3550f);
-}
-:root .kit-btn--primary { --lip: #7a3a08; }
-:root .kit-seg button.is-on { box-shadow: inset 0 0 0 2px rgba(255, 200, 140, 0.55), inset 0 2px 0 rgba(255, 215, 170, 0.7), 0 var(--kit-lip-h) 0 #7a3a08; }
-:root .kit-link { color: var(--kit-accent-text); }
-:root .kit-new { background: #c7410f; }

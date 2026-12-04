@@ -1,6 +1,6 @@
 // キャラ一覧（A15。地図の左上のキャラを押すと開く）。図鑑とは違う形: 上半分に選んでいるキャラを大きく、下半分に全身の原画の一覧。
 // 設計 docs/superpowers/specs/2026-11-17-gacha-design.md の 5。3D を回して見るのは 3D が届いてから
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import './charList.css'
 import { CHARACTERS } from '../domain/characters.ts'
 import type { Rarity } from '../domain/characters.ts'
@@ -12,6 +12,7 @@ import { AvatarViewer } from './AvatarViewer.tsx'
 import pedestalUrl from '../../assets/gacha/ui/03-stage.webp'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { Spinner, Toast, useDelayed } from '../../ui/kit/Feedback.tsx'
 
 type Props = {
   owned: ReadonlyMap<number, number> // 持っているガチャのキャラ → ダブった数
@@ -24,11 +25,13 @@ type Filter = 'all' | Rarity
 const isStarter = (id: number) => id === 101 || id === 102
 
 export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
-  const [using, setUsing] = useState(currentId)
+  const using = currentId // 使っているキャラは持ち主（MapPage の profile）の 1 か所だけ。ここで写しを持たない（ZUKAN-6: 写しが食い違う元になる）
   const [sel, setSel] = useState(currentId)
   const [filter, setFilter] = useState<Filter>('all')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const spin = useDelayed(busy, 150)
+  const clearFailed = useCallback(() => setFailed(false), [])
   const has = (id: number) => isStarter(id) || owned.has(id)
   const c = CHARACTERS.find((x) => x.id === sel) ?? CHARACTERS[0]
   const hearts = isStarter(c.id) ? null : friendshipHearts(owned.get(c.id) ?? 0)
@@ -40,8 +43,7 @@ export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
     setFailed(false)
     const ok = await onPick(sel)
     setBusy(false)
-    if (ok) setUsing(sel)
-    else setFailed(true)
+    if (!ok) setFailed(true) // 使うキャラは、持ち主が変えたあと currentId で渡ってくる
   }
 
   return (
@@ -73,15 +75,13 @@ export function CharacterList({ owned, currentId, onPick, onClose }: Props) {
             )}
           </div>
           <button type="button" className="cl__use" disabled={busy || sel === using} onClick={() => void pick()}>
+            {busy && spin && <Spinner size={14} />}
             {sel === using ? '使っています' : busy ? '少し待ってね…' : 'このキャラにする'}
           </button>
-          {failed && (
-            <p className="cl__error" role="alert">
-              変えられませんでした。もう一度お試しください
-            </p>
-          )}
         </div>
       </section>
+
+      {failed && <Toast tone="error" message="キャラを変えられませんでした。通信のよい所で、もう一度お試しください" onDone={clearFailed} />}
 
       <div className="cl__tabs" role="tablist">
         {(['all', 5, 4, 3] as Filter[]).map((f) => (

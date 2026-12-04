@@ -236,3 +236,26 @@
   .pl__cell { animation: none !important; }
   .pl__pot.is-open .pl__beam { opacity: 1; }
 }
+
+/* 10 連のダブり: なかよし度 +1 をその場で（GACHA-2。NEW と同じ右上の札。演出は足さない） */
+.pl__cell-friend {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--kit-ink);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.pl__cell-note {
+  margin: 0;
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
+}

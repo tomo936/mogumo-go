@@ -1,10 +1,16 @@
+import { useState } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { CharacterList } from './CharacterList.tsx'
 
-const setup = (onPick = vi.fn(async () => true)) => {
-  render(<CharacterList owned={new Map([[5, 2], [14, 0]])} currentId={101} onPick={onPick} onClose={() => {}} />)
+// 使っているキャラは持ち主（MapPage）が持つので、テストでも成功したら currentId を替える
+const setup = (onPick = vi.fn(async (_id: number) => true)) => {
+  const Owner = () => {
+    const [cur, setCur] = useState(101)
+    return <CharacterList owned={new Map([[5, 2], [14, 0]])} currentId={cur} onPick={async (id) => { const ok = await onPick(id); if (ok) setCur(id); return ok }} onClose={() => {}} />
+  }
+  render(<Owner />)
   return onPick
 }
 const big = () => screen.getByRole('region', { name: '選んでいるキャラ' })
@@ -32,7 +38,7 @@ test('押すと上が替わり、このキャラにする で onPick', async () 
 })
 
 test('変えられなかったら知らせる', async () => {
-  setup(vi.fn(async () => false))
+  setup(vi.fn(async (_id: number) => false))
   await userEvent.click(screen.getByRole('button', { name: /クッキーくま/ }))
   await userEvent.click(screen.getByRole('button', { name: 'このキャラにする' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('変えられませんでした')

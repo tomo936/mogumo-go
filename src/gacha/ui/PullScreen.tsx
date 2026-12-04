@@ -77,7 +77,7 @@ export function PullScreen({ draws, onDone }: Props) {
               <li key={d.pos} className={`pl__cell pl__cell--r${d.rarity}`}>
                 <img src={standArtUrl(d.characterId)} alt="" />
                 <span>{c?.name ?? '？'}</span>
-                {d.isNew && <i className="pl__cell-new">NEW</i>}
+                {d.isNew ? <i className="pl__cell-new">NEW</i> : <i className="pl__cell-friend"><KitIcon name="heart" size={11} />+1</i>}
               </li>
             )
           })}

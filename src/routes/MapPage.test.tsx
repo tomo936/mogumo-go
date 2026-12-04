@@ -522,7 +522,7 @@ test('チェックインのあと、地図の上に浮くボタンは出ない',
 })
 
 test('行ったお店のシートの「感想」で、いちばん新しい訪問のエディターが開く', async () => {
-  loadMine.mockResolvedValueOnce({ visits: [{ checkinId: 'c9', checkedInAt: '2026-11-12T03:00:00Z' }], mine: [] })
+  loadMine.mockResolvedValue({ visits: [{ checkinId: 'c9', checkedInAt: '2026-11-12T03:00:00Z' }], mine: [] }) // シートを開くと「わたしの感想」の読み込みでも呼ばれる
   visitsNow = { count: 1, firstDay: '2026-11-12', lastDay: '2026-11-12' }
   renderPage()
   act(() => last().position(here))
@@ -530,6 +530,7 @@ test('行ったお店のシートの「感想」で、いちばん新しい訪�
   await userEvent.click(await screen.findByRole('button', { name: '感想を書く' }))
   expect(loadMine).toHaveBeenCalledWith('hp:J1')
   expect(await screen.findByRole('dialog', { name: '感想を書く' })).toHaveTextContent('2026.11.12 の訪問')
+  loadMine.mockResolvedValue({ visits: [], mine: [] })
 })
 
 test('シートを開くとみんなの感想を読む。店が替われば古い返事は捨てる', async () => {

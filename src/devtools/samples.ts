@@ -64,3 +64,11 @@ export const WANTS: WantItem[] = SHOPS.slice(0, 3).map((s, i) => ({ shopId: s.id
 
 export const draw = (rarity: 3 | 4 | 5, characterId: number, isNew = true, pos = 1): Draw => ({ pos, characterId, rarity, guarantee: 'none', isNew, friendship: isNew ? 0 : 1 })
 export const OWNED = new Map<number, number>([[101, 0], [102, 0]])
+
+export const PRESENT_EXPIRED: Present = { id: 3, title: '夏のイベントのごほうび', message: '夏のイベントに参加してくれてありがとう', coins: 80, expiresAt: '2026-11-30T00:00:00Z', claimed: false }
+
+// ワールドマップの見本の町（町の番号の頭 2 桁が県。13 = 東京、14 = 神奈川、27 = 大阪）
+const wtown = (id: string, name: string, cleared: boolean): TownProgress => ({ id, name, city: '', visited: cleared ? 30 : 8, total: 30, clearedAt: cleared ? 1 : null, completedAt: null, counting: false, lastAt: 0 })
+export const WORLD_TOWNS: TownProgress[] = [wtown('13112001', '経堂', true), wtown('13113001', '下北沢', false), wtown('14100001', '横浜駅前', true), wtown('27100001', '梅田', false)]
+const wbox = (lat: number, lng: number) => ({ minLat: lat - 0.004, maxLat: lat + 0.004, minLng: lng - 0.005, maxLng: lng + 0.005 })
+export const WORLD_BOXES = new Map([['13112001', wbox(35.6485, 139.6366)], ['13113001', wbox(35.6613, 139.6683)], ['14100001', wbox(35.4658, 139.6223)], ['27100001', wbox(34.7055, 135.4983)]])

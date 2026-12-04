@@ -598,3 +598,53 @@
 .kit-locoff__steps li + li {
   margin-top: 4px;
 }
+
+/* 待ちの印（ボタンの中）: 文字色の細い輪が回る。transform だけ・linear・0.8 秒 */
+.kit-spinner {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: kit-spin 0.8s linear infinite;
+}
+@keyframes kit-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-spinner { animation-duration: 2.4s; }
+}
+
+/* トースト: 下から 12px 浮いて出る（200ms・ease-out）。紙の札＋茶色の輪郭。失敗は煉瓦の輪郭 */
+.kit-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border: 2px solid var(--kit-icon-line);
+  border-radius: var(--kit-r-card);
+  background: var(--kit-paper);
+  box-shadow: var(--kit-card-shadow);
+  color: var(--kit-ink);
+  font-family: var(--kit-font);
+  font-size: var(--kit-fs-body);
+  font-weight: var(--kit-fw);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: pretty;
+  animation: kit-toast-in 200ms var(--kit-ease) both;
+  pointer-events: none;
+}
+.kit-toast--error {
+  border-color: var(--kit-danger);
+  color: var(--kit-danger);
+}
+@keyframes kit-toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+}

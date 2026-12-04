@@ -9,6 +9,7 @@ import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import { sound } from '../../sound/infra/sound.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { EmptyState } from '../../ui/kit/States.tsx'
+import { CountBadge } from '../../ui/kit/Status.tsx'
 
 type Props = {
   notices: readonly Notice[]
@@ -48,10 +49,10 @@ export function Inbox({ notices, presents, read, onSeenNotices, onClaim, onClose
         <BackButton className="ib__back" onClick={leave} />
         <div className="ib__tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'notices'} className={tab === 'notices' ? 'is-on' : ''} onClick={() => setTab('notices')}>
-            お知らせ{unread > 0 && <i className="ib__dot" aria-label="未読あり" />}
+            お知らせ{unread > 0 && <span className="ib__count"><CountBadge n={unread} label={`未読 ${unread} 件`} /></span>}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'presents'} className={tab === 'presents' ? 'is-on' : ''} onClick={() => setTab('presents')}>
-            プレゼント{unclaimed > 0 && <i className="ib__dot" aria-label="受け取っていないものあり" />}
+            プレゼント{unclaimed > 0 && <span className="ib__count"><CountBadge n={unclaimed} label={`受け取っていないもの ${unclaimed} 件`} /></span>}
           </button>
         </div>
       </header>
@@ -109,6 +110,9 @@ function PresentCard({ present: p, onClaim }: { present: Present; onClaim: Props
           {`${p.coins}`}
         </span>
         {!p.claimed && !expired && <small className="ib__left">{`受け取り期限: ${expiryText(p.expiresAt, new Date())}`}</small>}
+        {expired && !p.claimed && (
+          <small className="ib__err">{state === 'expired' ? '期限が過ぎたか、受け取れない状態になりました。' : `${dateText(p.expiresAt)} の期限を過ぎたため、受け取れません。`}</small>
+        )}
         {state === 'failed' && <small className="ib__err">受け取れませんでした。通信のよい所で、もう一度お試しください。</small>}
       </div>
       {p.claimed ? (

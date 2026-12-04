@@ -90,6 +90,7 @@ export const SCREENS: ScreenDef[] = [
   ] },
   { id: 'world', title: 'ワールドマップ', openInPanel: true, patterns: [
     { name: '旗あり', heavy: true, render: (c) => <WorldMap towns={S.TOWNS} onClose={c} onOpen={c} loadBoxes={WORLD_LOAD} /> },
+    { name: '旗あり（見本の町）', heavy: true, render: (c) => <WorldMap towns={S.WORLD_TOWNS} onClose={c} onOpen={c} loadBoxes={async () => S.WORLD_BOXES} /> },
     { name: '行った町なし', heavy: true, render: (c) => <WorldMap towns={[]} onClose={c} onOpen={c} loadBoxes={WORLD_LOAD} /> },
   ] },
   { id: 'mypage', title: 'マイページ', openInPanel: true, patterns: [
@@ -104,6 +105,7 @@ export const SCREENS: ScreenDef[] = [
   { id: 'inbox', title: 'お知らせ・プレゼント', openInPanel: true, patterns: [
     { name: 'ふつう', render: (c) => <Inbox notices={S.NOTICES} presents={S.PRESENTS} read={new Set([1])} onSeenNotices={noop} onClaim={async (id) => ({ coins: S.PRESENTS.find((p) => p.id === id)?.coins ?? 0, status: 'ok' })} onClose={c} /> },
     { name: '何もない', render: (c) => <Inbox notices={[]} presents={[]} read={new Set()} onSeenNotices={noop} onClaim={async () => null} onClose={c} /> },
+    { name: '期限切れのプレゼント', render: (c) => <Inbox notices={S.NOTICES} presents={[S.PRESENT_EXPIRED, ...S.PRESENTS]} read={new Set([1, 2])} onSeenNotices={noop} onClaim={async () => null} onClose={c} /> },
     { name: '受け取れない', render: (c) => <Inbox notices={S.NOTICES} presents={S.PRESENTS} read={new Set()} onSeenNotices={noop} onClaim={async () => null} onClose={c} /> },
   ] },
   { id: 'nearby', title: '近くのお店', openInPanel: true, patterns: [
@@ -146,6 +148,10 @@ export const SCREENS: ScreenDef[] = [
     { name: 'まだ行っていない', render: shopSheet() },
     { name: '行った（感想なし）', render: shopSheet({ visits: S.VISITS, onReview: noop, onZukan: noop }) },
     { name: '行った（感想あり）', render: shopSheet({ visits: S.VISITS, onReview: noop, onZukan: noop, reviews: { summary: { avg: 4.3, count: 12 }, latest: [S.REVIEW, ...S.OTHER_REVIEWS] } }) },
+    { name: '行った（自分の感想あり）', render: shopSheet({ visits: S.VISITS, onReview: noop, onZukan: noop, myReview: S.REVIEW }) },
+    { name: '通信エラー（記録を確かめる）', render: shopSheet({ visits: S.VISITS, error: 'network', onVerify: noop }) },
+    { name: '確かめた（まだ記録なし）', render: shopSheet({ error: null, onVerify: noop, verifyNote: 'none' }) },
+    { name: '確かめた（記録されていた）', render: shopSheet({ visits: S.VISITS, doneToday: true, onVerify: noop, verifyNote: 'found' }) },
     { name: '行きたいに入っている', render: shopSheet({ onWant: noop, wanted: true }) },
     { name: '行きたい（入れられない）', render: shopSheet({ onWant: noop, wantNote: 'full' }) },
     { name: '気配（伏せた）', render: shopSheet({ hint: S.HINT_MASKED, masked: true }) },

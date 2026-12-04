@@ -20,20 +20,29 @@ import { hintLines } from '../../hints/domain/hint.ts'
 import { Icon } from '../../ui/Icon.tsx'
 import type { DailyHint } from '../../hints/domain/hint.ts'
 import { BackButton, CloseButton } from '../../ui/kit/NavButtons.tsx'
-import { RoundButton } from '../../ui/kit/Buttons.tsx'
+import { RoundButton, SecondaryButton } from '../../ui/kit/Buttons.tsx'
 import { Num } from '../../ui/kit/Num.tsx'
 import { useLeave } from '../../ui/kit/useLeave.ts'
+import { Spinner, useDelayed } from '../../ui/kit/Feedback.tsx'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 
 export type CheckinError = 'too_far' | 'network' | 'not_found' | 'no_profile' | 'already_today'
 
 const ERROR_TEXT: Record<CheckinError, string> = {
   too_far: 'お店から50mより遠いようです',
-  network: '通信できませんでした。記録されていることもあるので、少し待ってからもう一度押してください',
+  network: '通信できませんでした。記録されていることもあるので、もう一度押す前に記録を確かめてください',
   not_found: 'このお店は見つかりませんでした',
   no_profile: '初回設定を終えてからチェックインできます',
   already_today: 'このお店は今日もうチェックインしました。また明日来てね',
 }
+
+// 「記録を確かめる」の結果（SHOP-3）
+const VERIFY_NOTE = {
+  found: 'チェックインは記録されていました',
+  none: 'まだ記録されていません。もう一度チェックインできます',
+  error: '確かめられませんでした。通信のよい所で、もう一度お試しください',
+} as const
+export type VerifyNote = keyof typeof VERIFY_NOTE
 
 const WANT_NOTE = { full: '行きたいリストがいっぱいです（500軒まで）。どれかを外してね', error: '行きたいを変えられませんでした。通信を確かめて、もう一度お試しください' } as const
 
@@ -71,10 +80,14 @@ type Props = {
   onWant?: () => void // まだ行っていないお店の「行きたい」（チェックインのとなり。F-1）。無ければボタンを出さない
   wanted?: boolean // 行きたいに入れている
   wantNote?: 'full' | 'error' | null // 「行きたい」が入れられなかった理由（上限・通信）
+  myReview?: Review | null // わたしの感想（いちばん新しいもの。SHOP-1）。無ければ出さない
+  onVerify?: () => void // 通信エラーのあと「記録を確かめる」（SHOP-3）。あるときだけ、通信エラー中はチェックインを止める
+  verifying?: boolean
+  verifyNote?: VerifyNote | null
   viewOnly?: boolean // 見るだけ（ワールドマップから飛んだ先）。チェックインのボタンと誤りの文を出さない
 }
 
-export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, masked = false, visits = null, recordReady, busy, error, onCheckin, onClose, onLocate, backLabel = null, onBack, viewOnly = false, reviews = null, onReview, onZukan, onWant, wanted = false, wantNote = null }: Props) {
+export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, masked = false, visits = null, recordReady, busy, error, onCheckin, onClose, onLocate, backLabel = null, onBack, viewOnly = false, reviews = null, onReview, onZukan, onWant, wanted = false, wantNote = null, myReview = null, onVerify, verifying = false, verifyNote = null }: Props) {
   const [expanded, setExpanded] = useState(false) // 止まっている段（全画面か）
   const [openedAt] = useState(() => new Date()) // 営業中かは、シートを開いた時刻で決める
   const [height, setHeight] = useState<number | null>(null) // 引いている間・全画面の高さ（px）。小さい段で止まっているときは null（中身の高さ）
@@ -99,6 +112,9 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
   const tier = frameTier(count)
   const next = nextTier(count)
   const name = masked ? '？？？' : shop.name
+  const closed = !!open && openNow(open, openedAt).state === 'closed'
+  const spin = useDelayed(busy, 150) // 150ms 以上かかったときだけ待ちの印を出す（SHOP-4）
+  const needVerify = error === 'network' && !!onVerify // 通信エラーのあとは、記録を確かめるまでチェックインを止める（二重取りを防ぐ。SHOP-3）
 
   // 指で引くとシートがついてきて、離すと段（小さい／全画面／閉じる）になめらかに収まる。
   // 中身は引いた分だけ入れかわる（小さい段の中身が薄れ、全画面の中身が下から浮かぶ）。チェックインのボタンは下に置いたまま
@@ -244,8 +260,9 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
     </button>
   )
   const button = (
-    <button type="button" className="shop-sheet__go" data-sfx="none" disabled={doneToday || !inRange || busy} onClick={onCheckin}>
-      {doneToday ? '今日はチェックイン済み' : busy ? 'チェックイン中…' : inRange ? 'チェックイン' : <span>あと <Num value={Math.ceil(distanceM - CHECKIN_M)} unit="m" inline /> 近づくとチェックイン</span>}
+    <button type="button" className="shop-sheet__go" data-sfx="none" disabled={doneToday || !inRange || busy || needVerify} onClick={onCheckin}>
+      {busy && spin && <Spinner size={18} />}
+      {doneToday ? '今日はチェックイン済み' : busy ? 'チェックイン中…' : needVerify ? '記録を確かめてください' : inRange ? 'チェックイン' : <span>あと <Num value={Math.ceil(distanceM - CHECKIN_M)} unit="m" inline /> 近づくとチェックイン</span>}
     </button>
   )
   const wantRow = wantNote && (
@@ -256,6 +273,26 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
   const errorRow = error && (
     <p className="shop-sheet__error" role="alert">
       {ERROR_TEXT[error]}
+    </p>
+  )
+  const verifyRow = needVerify && (
+    <SecondaryButton size="sm" wide className="shop-sheet__verify" disabled={verifying} onClick={onVerify} icon={verifying && <Spinner size={14} />}>
+      記録を確かめる
+    </SecondaryButton>
+  )
+  const verifyNoteRow = verifyNote && (
+    <p className="shop-sheet__note" role="status">
+      {VERIFY_NOTE[verifyNote]}
+    </p>
+  )
+  // 営業時間外でも押せる（仕様）ことを 1 行で（SHOP-5）
+  const closedNote = closed && !doneToday && !viewOnly && !masked && <p className="shop-sheet__note">営業時間外でも、50m 以内ならチェックインできます</p>
+  // わたしの感想（SHOP-1）: 星と一文
+  const myReviewRow = myReview && !masked && (
+    <p className="shop-myreview">
+      <span className="shop-myreview__label">わたしの感想</span>
+      <StarRow value={myReview.stars} size={14} />
+      {myReview.body && <span className="shop-myreview__body">{myReview.body}</span>}
     </p>
   )
 
@@ -317,6 +354,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             ))}
           </p>
         )}
+        {progress < 0.5 && myReviewRow && <div style={{ opacity: 1 - progress * 2 }}>{myReviewRow}</div>}
         {fullShown && (
           <div
             className="shop-sheet__body"
@@ -347,6 +385,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
                         <b>{shortDay(visits.lastDay)}</b>この前
                       </div>
                     </div>
+                    {myReviewRow}
                     {next && (
                       <>
                         <p className="shop-record__next">{`あと${next.remaining}回で${TIER_NAME[next.tier]}の枠`}</p>
@@ -402,6 +441,9 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
       {/* チェックインのボタンは段が変わっても下に置いたまま */}
       <div className="shop-sheet__foot">
         {!viewOnly && errorRow}
+        {!viewOnly && verifyRow}
+        {!viewOnly && verifyNoteRow}
+        {closedNote}
         {!viewOnly && wantRow}
         {!viewOnly && (onReview && visits && !masked ? (
           <div className="shop-sheet__actions">

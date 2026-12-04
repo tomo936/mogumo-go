@@ -495,3 +495,11 @@
 .rv-mine .rv-mine__day {
   margin-left: 0;
 }
+
+/* 保存できない理由は、足りない項目（星）のすぐ下に（KANSO-1） */
+.rv-ed__need {
+  margin: 8px 0 0;
+  color: var(--kit-accent-text);
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
+}

@@ -4,7 +4,7 @@
 // ひみつは取るまで条件も「？？？」。
 import { useState } from 'react'
 import './badges.css'
-import { remaining, seriesOf, type BadgeSeries } from '../domain/evaluate.ts'
+import { nearlyThere, remaining, seriesOf, type BadgeSeries } from '../domain/evaluate.ts'
 import { GROUP_LABEL, GROUP_ORDER, type BadgeState } from '../domain/types.ts'
 import { KIND_LABEL } from '../../shops/domain/kindLabel.ts'
 import { BadgeMedal } from './BadgeMedal.tsx'
@@ -34,6 +34,7 @@ export function BadgeList({ states, hasHome }: { states: BadgeState[]; hasHome: 
   const dateBubble = (st: BadgeState) =>
     pressed === st.def.id && st.earnedAt !== null ? <span className="bd__date" role="tooltip">{shortDate(st.earnedAt)}</span> : null
   const series = seriesOf(states)
+  const soon = nearlyThere(states, 4)
   const earned = states.filter((s) => s.earnedAt !== null).length
   return (
     <div className="bd">
@@ -48,6 +49,25 @@ export function BadgeList({ states, hasHome }: { states: BadgeState[]; hasHome: 
           <i style={{ width: `${states.length ? Math.round((earned / states.length) * 100) : 0}%` }} />
         </i>
       </div>
+      {/* もうすぐ取れる実績を先頭に（目標が見える。REC-3） */}
+      {soon.length > 0 && (
+        <section className="bd__group bd__soon" aria-label="もうすぐ取れる実績">
+          <h3 className="bd__head">
+            <span>もうすぐ取れる</span>
+          </h3>
+          <div className="bd__soon-row">
+            {soon.map(({ state, left }) => {
+              const x = series.find((q) => q.face.def.series === state.def.series)
+              return (
+                <button key={state.def.id} type="button" className="bd__item bd__soon-item" onClick={() => x && setOpen({ series: x, state })}>
+                  <BadgeMedal state={state} size={64} />
+                  <span className="bd__soon-left">{`あと ${left}${state.def.unit}`}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
       {GROUP_ORDER.map((g) => {
         const list = states.filter((s) => s.def.group === g)
         if (list.length === 0) return null
@@ -71,7 +91,7 @@ export function BadgeList({ states, hasHome }: { states: BadgeState[]; hasHome: 
                 <div className="bd__steps">
                   {x.steps.map((s) => (
                     <button key={s.def.id} type="button" className="bd__item" {...touch(s.def.id)} onClick={() => setOpen({ series: x, state: s })}>
-                      <BadgeMedal state={s} size={64} />
+                      <BadgeMedal state={s} size={64} shortName={stepName(s.def.name, rowLabel(x))} />
                       {dateBubble(s)}
                     </button>
                   ))}
@@ -96,6 +116,9 @@ export function BadgeList({ states, hasHome }: { states: BadgeState[]; hasHome: 
     </div>
   )
 }
+
+// 行の見出しと同じ語で始まる段の名前は、その語を省く（ラーメンマスター → マスター。行に見出しがあるので伝わり、狭い幅で語の途中で切れない。REC-2）
+const stepName = (name: string, row: string) => (name.startsWith(row) && name.length > row.length ? name.slice(row.length) : name)
 
 // 行の名前（ジャンルは種類の名前、それ以外は最初の段の名前）
 const rowLabel = (x: BadgeSeries) => {

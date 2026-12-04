@@ -37,7 +37,7 @@ import type { Profile } from '../setup/infra/profileRepo.ts'
 import { CheckinEffect } from '../checkin/ui/CheckinEffect.tsx'
 import { BuildingSheet } from '../checkin/ui/BuildingSheet.tsx'
 import { ShopSheet } from '../checkin/ui/ShopSheet.tsx'
-import type { CheckinError } from '../checkin/ui/ShopSheet.tsx'
+import type { CheckinError, VerifyNote } from '../checkin/ui/ShopSheet.tsx'
 import type { Visits } from '../checkin/domain/visits.ts'
 import type { Shop } from '../shops/domain/shop.ts'
 import { guideShops, hintPosition, matchesShop } from '../hints/domain/hint.ts'
@@ -74,7 +74,7 @@ import { claimLoginBonus } from '../loginbonus/infra/loginBonusApi.ts'
 import type { Claim } from '../loginbonus/domain/loginBonus.ts'
 import { ReviewEditor } from '../reviews/ui/ReviewEditor.tsx'
 import { loadLatest, loadMine, loadSummary, photoUrls } from '../reviews/infra/reviewsApi.ts'
-import { targetCheckin } from '../reviews/domain/review.ts'
+import { myReviewsByVisit, targetCheckin } from '../reviews/domain/review.ts'
 import { syncOsmShops } from '../zukan/infra/osmSync.ts'
 import type { HintOrigin } from '../zukan/domain/hintText.ts'
 import type { Review } from '../reviews/domain/review.ts'
@@ -255,6 +255,22 @@ export function MapPage() {
   // お店のシートの「みんなの感想」。シートを開いたときだけ読み、店が替われば古い返事は捨てる
   const [sheetReviews, setSheetReviews] = useState<{ shopId: string; summary: { avg: number; count: number } | null; latest: Review[] } | null>(null)
   const selectedId = selected?.id ?? null
+  const selectedMapId = selected?.mapId ?? null
+  // わたしの感想（いちばん新しい訪問のもの）。シートの「わたしの記録」に星と一文を出す（SHOP-1）。保存・削除のあとに読み直す
+  const [myReview, setMyReview] = useState<{ shopId: string; review: Review | null } | null>(null)
+  const [myReviewTick, setMyReviewTick] = useState(0)
+  useEffect(() => {
+    if (!selectedId) return
+    let alive = true
+    ;(async () => {
+      let mine = await loadMine(selectedId)
+      if (mine.visits.length === 0 && selectedMapId) mine = await loadMine(selectedMapId) // 合体したお店は地図の点の方に訪問が付くことがある
+      if (alive) setMyReview({ shopId: selectedId, review: myReviewsByVisit(mine.visits, mine.mine)[0] ?? null })
+    })().catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [selectedId, selectedMapId, myReviewTick])
   useEffect(() => {
     if (!selectedId) return
     let alive = true
@@ -427,6 +443,7 @@ export function MapPage() {
   const [myPageOpen, setMyPageOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const usingCharacterId = profile?.characterId ?? profile?.starterId ?? 101 // 使っているキャラ。地図のアバター・左上・キャラ一覧・マイページはみんなこれ（ZUKAN-6）
   const [gachaOpen, setGachaOpen] = useState(false) // ガチャ（A15。メニューから）
   const [gachaSoon, setGachaSoon] = useState(false) // ガチャを出していないあいだ、押したら「準備中」を短く出す
   useEffect(() => {
@@ -453,7 +470,7 @@ export function MapPage() {
     const r = await drawGacha(type)
     setDrawing(false)
     if (r?.status === 'ok') setPulled(r.draws)
-    else setDrawError(r?.status === 'insufficient' ? 'コインが足りません' : 'まわせませんでした。電波のよい所で、もう一度お試しください')
+    else setDrawError(r?.status === 'insufficient' ? 'コインが足りませんでした。チェックインで +30 もらえます' : 'まわせませんでした（通信の失敗）。コインはいま読み直しています。通信のよい所で、もう一度お試しください')
     // 引けていたかもしれないので、失敗のときもコイン・持ち物・天井を読み直す
     loadCoins().then(setCoins).catch(() => {})
     refreshGacha()
@@ -565,11 +582,43 @@ export function MapPage() {
     mapRef.current?.unfocus()
   }
 
+  // 通信エラーのあと「記録を確かめる」（SHOP-3）: サーバーの記録を読み直し、今日の分があれば済みにする。無ければチェックインを押せるように戻す
+  const [verifying, setVerifying] = useState(false)
+  const [verifyNoteOf, setVerifyNoteOf] = useState<{ id: string; note: VerifyNote } | null>(null) // どのお店の結果か（別のお店を開いたら出さない）
+  const setVerifyNote = (note: VerifyNote | null) => setVerifyNoteOf(note && selectedRef.current ? { id: selectedRef.current.id, note } : null)
+  const verifyCheckin = async () => {
+    if (!selected || verifying) return
+    const shop = selected
+    setVerifying(true)
+    setVerifyNote(null)
+    try {
+      const p = await loadProgress()
+      const v = p.visitsByShop.get(shop.id) ?? (shop.mapId ? p.visitsByShop.get(shop.mapId) : undefined)
+      if (selectedRef.current?.id !== shop.id) return
+      if (v?.lastDay === jstDay(new Date())) {
+        mapRef.current?.checkin(shop, []) // 印だけ付ける（霧の波・コインの演出は出さない）
+        setDoneToday(true)
+        setRecord({ visits: v, ready: true })
+        setCheckinError(null)
+        setVerifyNote('found')
+        refreshStats()
+      } else {
+        setCheckinError(null)
+        setVerifyNote('none')
+      }
+    } catch {
+      if (selectedRef.current?.id === shop.id) setVerifyNote('error')
+    } finally {
+      setVerifying(false)
+    }
+  }
+
   const checkin = async () => {
     if (!selected || !me || busyRef.current) return
     busyRef.current = true // 連打を state の反映より前に止める
     setBusy(true)
     setCheckinError(null)
+    setVerifyNote(null)
     const posted = selected
     const maskedBefore = hints.isMasked(posted) // 伏せたままチェックインしたら、演出で正体を出す
     const result = await postCheckin({ shopId: posted.id, me, farFromHome: farFromHome(home, me), ...(posted.mapId ? { mapId: posted.mapId } : {}) })
@@ -639,7 +688,7 @@ export function MapPage() {
       <MapView
         key={attempt}
         ref={mapRef}
-        characterId={profile?.characterId ?? profile?.starterId ?? 101}
+        characterId={usingCharacterId}
         onStatus={dispatch}
         home={home}
         onShopsError={() => setShopsError(true)}
@@ -697,6 +746,10 @@ export function MapPage() {
           wanted={want.has(selected)}
           wantNote={wantNote}
           reviews={sheetReviews?.shopId === selected.id ? sheetReviews : null}
+          myReview={myReview?.shopId === selected.id ? myReview.review : null}
+          onVerify={() => void verifyCheckin()}
+          verifying={verifying}
+          verifyNote={verifyNoteOf?.id === selected.id ? verifyNoteOf.note : null}
           busy={busy}
           error={checkinError}
           onCheckin={() => void checkin()}
@@ -833,7 +886,7 @@ export function MapPage() {
       {charListOpen && (
         <CharacterList
           owned={owned}
-          currentId={profile?.characterId ?? 101}
+          currentId={usingCharacterId}
           onPick={async (id) => {
             const ok = await setCharacter(id)
             if (ok) setProfile((p) => (p ? { ...p, characterId: id } : p))
@@ -846,7 +899,7 @@ export function MapPage() {
         <MyPage
           userId={userId}
           nickname={profile?.nickname ?? null}
-          characterId={profile?.characterId ?? profile?.starterId ?? 101}
+          characterId={usingCharacterId}
           home={home}
           onNicknameChanged={(nickname) => setProfile((p) => (p ? { ...p, nickname } : p))}
           onOpenBadges={() => {
@@ -903,8 +956,14 @@ export function MapPage() {
           visitDay={reviewing.day}
           existing={reviewing.existing}
           existingPhotoUrl={reviewing.photoUrl}
-          onSaved={() => setReviewing(null)}
-          onDeleted={() => setReviewing(null)}
+          onSaved={() => {
+            setReviewing(null)
+            setMyReviewTick((n) => n + 1)
+          }}
+          onDeleted={() => {
+            setReviewing(null)
+            setMyReviewTick((n) => n + 1)
+          }}
           onClose={() => setReviewing(null)}
           guest={guest}
           onNeedLink={() => setLinkAsk('review')}
@@ -917,7 +976,7 @@ export function MapPage() {
         {filterOpen && <FilterSheet filter={mapFilter} onChange={setMapFilter} onReset={() => setMapFilter(DEFAULT_FILTER)} onClose={() => setFilterOpen(false)} />}
         <MapHud
           nickname={profile?.nickname ?? null}
-          characterId={profile?.characterId ?? 101}
+          characterId={usingCharacterId}
           level={levelFor(exp).level}
           expInto={levelFor(exp).into}
           expSpan={levelFor(exp).span}

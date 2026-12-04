@@ -56,3 +56,16 @@ export function seriesOf(states: BadgeState[]): BadgeSeries[] {
     return { face: got[got.length - 1] ?? steps[0], steps, next: steps.find((s) => s.earnedAt === null) ?? null }
   })
 }
+
+// 「もうすぐ取れる」: 各つながりの次の段のうち、進み具合が分かっていて、残りがいちばん少ないものを n 個（REC-3）。
+// 残りが同じなら、もう進んでいる割合が大きい方を先に。ひみつの実績と、進み具合を出さない実績は入れない
+const ratio = (s: BadgeState) => (s.def.need ? (s.have ?? 0) / s.def.need : 0)
+export function nearlyThere(states: BadgeState[], n = 4): { state: BadgeState; left: number }[] {
+  const out: { state: BadgeState; left: number }[] = []
+  for (const x of seriesOf(states)) {
+    const t = x.next
+    if (!t || t.def.secret || t.have === null || t.def.need === null) continue
+    out.push({ state: t, left: Math.max(1, Math.ceil(t.def.need - t.have)) })
+  }
+  return out.sort((a, b) => a.left - b.left || ratio(b.state) - ratio(a.state)).slice(0, n)
+}

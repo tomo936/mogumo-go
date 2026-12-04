@@ -29,7 +29,11 @@ export function HintText({ children }: { children: ReactNode }) {
 // 数の札。dot = 赤い点（新着）、soft = ボタンの中の数（地を薄く）
 export function CountBadge({ n, tone = 'solid', label }: { n?: number; tone?: 'solid' | 'soft' | 'dot'; label?: string }) {
   if (tone === 'dot') return <span className="kit-count kit-count--dot" role="img" aria-label={label ?? '新着あり'} />
-  return <span className={`kit-count${tone === 'soft' ? ' kit-count--soft' : ''}`}>{n}</span>
+  return (
+    <span className={`kit-count${tone === 'soft' ? ' kit-count--soft' : ''}`} {...(label ? { role: 'img', 'aria-label': label } : {})}>
+      {n}
+    </span>
+  )
 }
 
 // NEW（初めて埋まったカードなど）

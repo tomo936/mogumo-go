@@ -1148,3 +1148,50 @@
   display: flex;
   margin-left: auto;
 }
+
+/* 画面別の穴（2026-12-04）: 待ちの印・補足の 1 行・記録を確かめる・わたしの感想 */
+.shop-sheet__go {
+  gap: 8px;
+}
+.shop-sheet__note {
+  margin: 8px 2px 0;
+  color: var(--kit-ink-soft);
+  font-size: var(--kit-fs-small);
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.shop-sheet__verify {
+  margin-top: 8px;
+}
+.shop-myreview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0 2px 10px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--kit-paper-line);
+  border-radius: 12px;
+  background: var(--kit-paper);
+  color: var(--kit-ink);
+  font-size: var(--kit-fs-small);
+  font-weight: 700;
+}
+.shop-myreview__label {
+  color: var(--kit-ink-soft);
+}
+.shop-myreview__body {
+  flex: 1 1 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.shop-sheet--full .shop-myreview__body {
+  -webkit-line-clamp: 2;
+}
+.shop-record .shop-myreview {
+  margin: 10px 0 0;
+}

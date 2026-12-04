@@ -39,9 +39,9 @@ test('取った日は指が触れている間だけ出る', () => {
 
 test('まだ1段も取れていないジャンルは最初の段と「あと N」', async () => {
   render(<BadgeList states={states} hasHome={false} />)
-  await userEvent.click(screen.getByRole('img', { name: 'はじめての寿司（まだ）' }))
+  await userEvent.click(within(screen.getByRole('region', { name: 'ジャンル' })).getByRole('img', { name: 'はじめての寿司（まだ）' }))
   expect(screen.getByText('寿司のお店に 1回行く')).toBeInTheDocument()
-  expect(screen.getByText('あと 1回')).toBeInTheDocument()
+  expect(screen.getAllByText('あと 1回').length).toBeGreaterThan(0)
 })
 
 test('ひみつは取るまで ？？？ で、条件も出ない', async () => {

@@ -86,7 +86,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
         <BackButton className="gc__back" onClick={onClose} />
         <span className="gc__coins" aria-label={`コイン ${have}`}>
           <CoinIcon size={22} />
-          {coins === null ? '…' : <Num value={have.toLocaleString()} inline />}
+          {coins === null ? <span className="gc__coins-load" aria-label="読み込み中" /> : <Num value={have.toLocaleString()} inline />}
         </span>
       </header>
 
@@ -115,16 +115,24 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
           {error}
         </p>
       )}
+      {/* コインの状態は 3 つを分ける: 読み込み中／足りない（あと◯コイン）／足りる（GACHA-3・5） */}
+      {!error && coins === null && <p className="gc__note">コインを読み込んでいます</p>}
+      {!error && coins !== null && have < DRAW_COST.single && (
+        <p className="gc__note">{`コインがあと ${DRAW_COST.single - have} 足りません。チェックインで +30`}</p>
+      )}
+      {!error && coins !== null && have >= DRAW_COST.single && have < DRAW_COST.ten && (
+        <p className="gc__note">{`10回まで、あと ${DRAW_COST.ten - have} コイン。チェックインで +30`}</p>
+      )}
 
       <div className="gc__buttons">
-        <button type="button" className="gc__btn" disabled={busy || have < DRAW_COST.single} onClick={() => onDraw('single')}>
+        <button type="button" className="gc__btn" disabled={busy || coins === null || have < DRAW_COST.single} onClick={() => onDraw('single')}>
           <b>1回まわす</b>
           <span className="gc__cost">
             <CoinIcon size={18} />
             {DRAW_COST.single}
           </span>
         </button>
-        <button type="button" className="gc__btn gc__btn--ten" disabled={busy || have < DRAW_COST.ten} onClick={() => onDraw('ten')}>
+        <button type="button" className="gc__btn gc__btn--ten" disabled={busy || coins === null || have < DRAW_COST.ten} onClick={() => onDraw('ten')}>
           <span className="gc__tag">星4以上1体確定！</span>
           <b>10回まわす</b>
           <span className="gc__cost">

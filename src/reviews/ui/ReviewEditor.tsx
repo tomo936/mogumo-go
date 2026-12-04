@@ -105,6 +105,7 @@ export function ReviewEditor({ shopName, shopId, checkinId, visitDay, existing, 
             </button>
           ))}
         </div>
+        {stars === 0 && <p className="rv-ed__need">星を選ぶと保存できます</p>}
       </div>
 
       <div className="rv-ed__box kit-panel">

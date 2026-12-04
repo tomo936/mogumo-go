@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { ShopKind } from '../../shops/domain/shop.ts'
-import { evaluate, recentEarned, remaining, seriesOf } from './evaluate.ts'
+import { evaluate, nearlyThere, recentEarned, remaining, seriesOf } from './evaluate.ts'
 import type { BadgeInput, BadgeState, BadgeVisit } from './types.ts'
 
 // 日本時間の日時（'2026-11-06 12:10'）
@@ -165,4 +165,19 @@ test('四季・お昼・週末', () => {
   expect(get(s, 'season_four').earnedAt).toBe(jst('2027-01-05 12:00'))
   expect(get(s, 'rhythm_lunch').have).toBe(4) // 4/1(水)・7/1(水)・10/1(木)・1/5(火) のお昼
   expect(get(s, 'rhythm_weekend').have).toBe(0)
+})
+
+describe('もうすぐ取れる', () => {
+  test('ラーメンを 9 回行くと「ラーメン通」があと 1 で先頭に来る。ひみつは入らない', () => {
+    const visits = Array.from({ length: 9 }, (_, i) => v('ramen', `2026-11-${String(i + 1).padStart(2, '0')} 12:00`))
+    const list = nearlyThere(evaluate(input(visits)), 50)
+    expect(list[0].state.def.id).toBe('genre_ramen_3')
+    expect(list[0].left).toBe(1)
+    expect(nearlyThere(evaluate(input(visits)), 4)).toHaveLength(4)
+    expect(list.every((x) => !x.state.def.secret && x.left >= 1)).toBe(true)
+  })
+  test('並びは残りが少ない順', () => {
+    const list = nearlyThere(evaluate(input([])), 6)
+    expect(list.map((x) => x.left)).toEqual([...list.map((x) => x.left)].sort((a, b) => a - b))
+  })
 })

@@ -241,9 +241,38 @@
   line-height: 1.25;
   text-align: center;
   color: var(--ink-body, #5a3a1e);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: balance;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* REC-2: 小さいメダルの名前は、メダルより少し広い幅で 2 行まで折り返す（語の途中で切らない） */
+.bd__steps .bd-medal__label,
+.bd__grid .bd-medal__label {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+}
+/* REC-3: もうすぐ取れる */
+.bd__soon-row {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 4px 0 2px;
+}
+.bd__soon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 68px;
+}
+.bd__soon-left {
+  color: var(--kit-accent-text);
+  font-size: var(--kit-fs-small);
+  font-weight: 800;
 }

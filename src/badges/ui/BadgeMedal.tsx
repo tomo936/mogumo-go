@@ -51,7 +51,7 @@ const star = (x: number) => `M${x} 131l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2
 // 絵の中のリボンの字は、メダルが小さいと 5〜7px になって読めない。小さいメダルは名前を絵の下に 11px 以上の字で出す（2026-12-03）
 const INSIDE_LABEL_MIN = 140
 
-export function BadgeMedal({ state, size = 72, caption }: { state: BadgeState; size?: number; caption?: boolean }) {
+export function BadgeMedal({ state, size = 72, caption, shortName }: { state: BadgeState; size?: number; caption?: boolean; shortName?: string }) {
   const uid = useId().replace(/:/g, '')
   const { def } = state
   const earned = state.earnedAt !== null
@@ -153,7 +153,7 @@ export function BadgeMedal({ state, size = 72, caption }: { state: BadgeState; s
   return (
     <span className="bd-medal" style={{ width: size }}>
       {svg}
-      <span className="bd-medal__label">{label}</span>
+      <span className="bd-medal__label">{hidden ? label : (shortName ?? label)}</span>
     </span>
   )
 }
