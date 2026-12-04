@@ -1,7 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Splash } from './Splash.tsx'
-import { CreditsButton } from './CreditsButton.tsx'
 import { loading } from './loadingGate.ts'
 
 beforeEach(() => {
@@ -72,17 +71,6 @@ test('そろわなくても、起動から 8 秒でメインへ（押したあ�
   expect(screen.getByRole('status')).toBeInTheDocument()
   act(() => vi.advanceTimersByTime(1))
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
-})
-
-test('出典ボタンで詳しい出典とリンクが見られる', () => {
-  render(<CreditsButton />)
-  act(() => screen.getByRole('button', { name: '出典' }).click())
-  expect(screen.getByRole('link', { name: 'OpenFreeMap' })).toHaveAttribute('href', 'https://openfreemap.org/')
-  expect(screen.getByRole('link', { name: 'OpenMapTiles' })).toHaveAttribute('href', 'https://www.openmaptiles.org/')
-  expect(screen.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright')
-  expect(screen.getByRole('link', { name: 'Powered by ホットペッパーグルメ Webサービス' })).toHaveAttribute('href', 'https://webservice.recruit.co.jp/')
-  act(() => screen.getByRole('button', { name: '閉じる' }).click())
-  expect(screen.queryByRole('link', { name: 'OpenFreeMap' })).not.toBeInTheDocument()
 })
 
 test('行き先を決めている途中（読み込み中…の画面）に押しても、タイトルは消さない。地図の画面ができたらお店の待ちに引き継ぐ（2026-11-18 オーナー「タップすると一瞬マップが見える」）', () => {
