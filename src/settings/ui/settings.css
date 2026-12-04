@@ -137,17 +137,6 @@
 .st__switch.is-on::after {
   transform: translateX(18px);
 }
-/* 状態の文字（色だけで伝えない）。スイッチの左に */
-.st__state {
-  margin-left: auto;
-  padding-right: 10px;
-  color: var(--kit-ink-soft);
-  font-size: var(--kit-fs-small);
-  font-weight: 800;
-}
-.st__state.is-on {
-  color: var(--kit-accent-text);
-}
 .st__text {
   margin: 0;
   padding: 0 14px 12px;

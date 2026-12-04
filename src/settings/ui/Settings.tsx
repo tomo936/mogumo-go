@@ -42,9 +42,6 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
   return (
     <div className="st__row">
       <span>{label}</span>
-      <span className={on ? 'st__state is-on' : 'st__state'} aria-hidden="true">
-        {on ? 'オン' : 'オフ'}
-      </span>
       <button type="button" role="switch" aria-checked={on} aria-label={label} className={on ? 'st__switch is-on' : 'st__switch'} onClick={onChange} />
     </div>
   )

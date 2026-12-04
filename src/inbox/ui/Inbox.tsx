@@ -9,7 +9,6 @@ import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import { sound } from '../../sound/infra/sound.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { EmptyState } from '../../ui/kit/States.tsx'
-import { CountBadge } from '../../ui/kit/Status.tsx'
 
 type Props = {
   notices: readonly Notice[]
@@ -49,10 +48,10 @@ export function Inbox({ notices, presents, read, onSeenNotices, onClaim, onClose
         <BackButton className="ib__back" onClick={leave} />
         <div className="ib__tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'notices'} className={tab === 'notices' ? 'is-on' : ''} onClick={() => setTab('notices')}>
-            お知らせ{unread > 0 && <span className="ib__count"><CountBadge n={unread} label={`未読 ${unread} 件`} /></span>}
+            お知らせ{unread > 0 && <i className="ib__dot" aria-label="未読あり" />}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'presents'} className={tab === 'presents' ? 'is-on' : ''} onClick={() => setTab('presents')}>
-            プレゼント{unclaimed > 0 && <span className="ib__count"><CountBadge n={unclaimed} label={`受け取っていないもの ${unclaimed} 件`} /></span>}
+            プレゼント{unclaimed > 0 && <i className="ib__dot" aria-label="受け取っていないものあり" />}
           </button>
         </div>
       </header>

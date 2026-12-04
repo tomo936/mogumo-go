@@ -189,21 +189,3 @@
   color: #8a735a;
 }
 
-/* 件数の札（MY-2）: 茶色の四角。赤い丸（地図の手紙ボタンの新着）とは色も形も変えてある */
-.ib__count {
-  display: inline-block;
-  margin-left: 6px;
-  vertical-align: 1px;
-}
-.ib__tabs button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.ib__count {
-  display: inline-flex;
-  margin-left: 0;
-  vertical-align: baseline;
-}
