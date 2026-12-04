@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { CheckinEffect } from './CheckinEffect.tsx'
+import { getWhole, queryWhole } from '../../test/text.ts'
 
 vi.mock('./confetti.ts', () => ({ startConfetti: () => () => {} }))
 
@@ -13,11 +14,11 @@ afterEach(() => vi.useRealTimers())
 test('30コインのバナーと、0コインのバナー', () => {
   const { unmount } = render(<CheckinEffect coins={30} onDone={() => {}} />)
   expect(screen.getByText('チェックイン完了')).toBeInTheDocument()
-  expect(screen.getByText('+30 コイン')).toBeInTheDocument()
+  expect(getWhole('+30 コイン')).toBeInTheDocument()
   unmount()
   render(<CheckinEffect coins={0} onDone={() => {}} />)
   expect(screen.getByText('今日のコインは受け取り済み')).toBeInTheDocument()
-  expect(screen.queryByText('+30 コイン')).not.toBeInTheDocument()
+  expect(queryWhole('+30 コイン')).not.toBeInTheDocument()
 })
 
 test('約3秒後に onDone が1回だけ呼ばれる', () => {
@@ -52,7 +53,7 @@ test('動きを減らす設定では紙吹雪の canvas を出さない', () => 
 
 test('40 なら「+40 コイン（気配ボーナス +10）」', () => {
   render(<CheckinEffect coins={40} onDone={() => {}} />)
-  expect(screen.getByText('+40 コイン（気配ボーナス +10）')).toBeInTheDocument()
+  expect(getWhole('+40 コイン（気配ボーナス +10）')).toBeInTheDocument()
 })
 
 test('reveal があれば帯に「『○○亭』だった！」が出る。無ければ出ない', () => {
@@ -65,7 +66,7 @@ test('reveal があれば帯に「『○○亭』だった！」が出る。無�
 
 test('経験値とレベルアップを帯に出す（0 のときは出さない）', () => {
   const { unmount } = render(<CheckinEffect coins={30} exp={10} levelUp={3} onDone={() => {}} />)
-  expect(screen.getByText('+10 EXP')).toBeInTheDocument()
+  expect(getWhole('+10 EXP')).toBeInTheDocument()
   expect(screen.getByText('Lv 3 になった！')).toBeInTheDocument()
   unmount()
   render(<CheckinEffect coins={0} exp={0} onDone={() => {}} />)

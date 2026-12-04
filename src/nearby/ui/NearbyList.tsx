@@ -12,6 +12,7 @@ import { DoneMark } from '../../ui/DoneMark.tsx'
 import { WALK_RADIUS_M, kindsIn, nearbyShops } from '../domain/nearby.ts'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
 import { EmptyState } from '../../ui/kit/States.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
 
 type Props = {
   shops: readonly Shop[] // 今の地図のお店
@@ -76,7 +77,7 @@ export function NearbyList({ shops, me, cleared, checked, hiddenIds, onPick, onC
                     <small>{KIND_LABEL[shop.kind]}</small>
                   </span>
                   {checked.has(shop.id) && <DoneMark size={20} />}
-                  <span className="nb__dist">{distanceText(distanceM)}</span>
+                  <span className="nb__dist"><Num value={distanceText(distanceM).replace(/m$/, '')} unit="m" /></span>
                 </button>
               </li>
             ))}

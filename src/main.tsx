@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './ui/hitArea.css' // 押せる範囲を 44px 以上に（見た目は変えない）
 import { boot } from './boot.tsx'
+import './ui/phase2/index.css' // 第 2 段の見本（項目ごとに外せる）。部品の CSS のあとに読む
 import { debugOn } from './map/ui/debugOverlay.ts'
 import { installTapSound } from './sound/infra/sound.ts'
 

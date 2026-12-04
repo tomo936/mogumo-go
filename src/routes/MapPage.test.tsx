@@ -8,6 +8,7 @@ import type { LocationEvent } from '../map/domain/locationStatus.ts'
 import type { Shop } from '../shops/domain/shop.ts'
 import { EFFECT_MS } from '../checkin/ui/CheckinEffect.tsx'
 import { MapPage } from './MapPage.tsx'
+import { findWhole, getWhole } from '../test/text.ts'
 
 vi.mock('../checkin/ui/confetti.ts', () => ({ startConfetti: () => () => {} }))
 vi.mock('../lib/supabase.ts', () => ({ supabase: {} }))
@@ -140,7 +141,7 @@ test('お店をタップするとシートが出て、チェックインが成�
   expect(checkinCalls).toEqual([{ id: 'hp:J1', cells: [{ x: 1, y: 2 }] }])
   expect(expressCalls).toEqual(['happy']) // 3D の男の子が喜ぶ（1 回）
   expect(screen.getByText('チェックイン完了')).toBeInTheDocument()
-  expect(screen.getByText('+30 コイン')).toBeInTheDocument()
+  expect(getWhole('+30 コイン')).toBeInTheDocument()
 })
 
 test('失敗するとシートに文言が出て、閉じない。通信中は2回押せない', async () => {
@@ -255,8 +256,8 @@ test('一覧で店を選ぶと、一覧が閉じてお店のシートが出る',
   // × はお店もビルも閉じる
   await userEvent.click(screen.getByRole('button', { name: /カフェ花/ }))
   await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
-  expect(screen.queryByRole('region', { name: 'ビルのお店' })).toBeNull()
-  expect(screen.queryByRole('region', { name: 'お店の情報' })).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'ビルのお店' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'お店の情報' })).toBeNull())
 })
 
 
@@ -324,7 +325,7 @@ test('伏せた気配の店のシートは「？？？」で、チェックイ�
   expect(screen.getByText('気配の店 +10')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'チェックイン' }))
   expect(screen.getByText('『麺屋かくれ』だった！')).toBeInTheDocument()
-  expect(screen.getByText('+40 コイン（気配ボーナス +10）')).toBeInTheDocument()
+  expect(getWhole('+40 コイン（気配ボーナス +10）')).toBeInTheDocument()
   // 達成になり、探索ボタンの数字が消える
   expect(screen.queryByText('1')).toBeNull()
 })
@@ -402,7 +403,7 @@ test('チェックインで経験値: 初めてのお店は +10、Lv が上が�
   act(() => last().position(here))
   act(() => last().select(shop))
   await userEvent.click(screen.getByRole('button', { name: 'チェックイン' }))
-  expect(await screen.findByText('+10 EXP')).toBeInTheDocument()
+  expect(await findWhole('+10 EXP')).toBeInTheDocument()
 })
 
 // ---- 週ミッション ----

@@ -23,6 +23,7 @@ import { MedalIcon, ShopIcon, SneakerIcon } from '../../record/ui/recordArt.tsx'
 import { standArtUrl } from '../../gacha/infra/gachaApi.ts'
 import pedestalUrl from '../../assets/gacha/ui/03-stage.webp'
 import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
 
 type Data = { cells: ClearedCell[]; visits: VisitEntry[]; towns: ClearedTown[]; coins: number | null }
 type Props = {
@@ -125,7 +126,7 @@ export function MyPage(p: Props) {
           {saveError && <p className="mp__error" role="alert">{saveError}</p>}
           <div className="mp__lv">{`Lv ${lv.level}`}</div>
           <div className="mp__lvbar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
-          <small>{`次の Lv まで あと ${lv.toNext} EXP`}</small>
+          <small>次の Lv まで あと <Num value={lv.toNext} unit=" EXP" inline /></small>
         </div>
       </div>
 
@@ -148,7 +149,7 @@ export function MyPage(p: Props) {
             <div className="mp__card"><ShopIcon /><span>行ったお店</span><b>{visited}</b></div>
             <div className="mp__card"><SneakerIcon /><span>晴れた広さ（km²）</span><b>{(area ? areaKm2At(area, Infinity) : 0).toFixed(2)}</b></div>
             <div className="mp__card"><MedalIcon /><span>実績</span><b>{earnedCount}</b></div>
-            <div className="mp__card"><CoinIcon size={32} /><span>グルメコイン</span><b>{data.coins ?? '—'}</b></div>
+            <div className="mp__card"><CoinIcon size={32} /><span>グルメコイン</span><b>{data.coins === null ? '—' : <Num value={data.coins} />}</b></div>
           </div>
 
           <div className="mp__head">

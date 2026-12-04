@@ -1,0 +1,16 @@
+/* 項目 1: 色の基盤（Q3）。トークンの値だけを変える。画面ごとの直書き（#fff・rgba(0,0,0,..)）は触らない。
+   - 純白 #ffffff → 空色 #9fd0ea を 4.9% 混ぜた白（#fafdfe）。ページの地・--cloud・押せる物の白いつやに使う
+   - 無彩色のグレー → トークンには無彩色が無い（銀の段 --kit-silver* はもう青灰色）ので、変えるものは無し
+   - 影の色 → 茶 rgb(120,70,30) / rgb(74,47,24) から、青みのある灰紫 rgb(88,80,96) へ（広い影だけ。接触の線の桃茶はそのまま） */
+:root:root {
+  --base-white: #fafdfe;
+  --shadow-rgb: 88, 80, 96;
+
+  --cloud: var(--base-white);
+  --kit-rim: inset 0 0 0 2px rgba(250, 253, 254, 0.85), inset 0 2px 0 rgba(250, 253, 254, 0.9);
+  --kit-drop: 0 6px 10px -2px rgba(var(--shadow-rgb), 0.24);
+  --kit-card-shadow: 0 3px 0 rgba(214, 160, 116, 0.3), 0 6px 12px rgba(var(--shadow-rgb), 0.18);
+  --float: 0 8px 24px rgba(var(--shadow-rgb), 0.2);
+
+  background: var(--base-white);
+}

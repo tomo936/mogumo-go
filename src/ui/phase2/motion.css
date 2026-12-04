@@ -1,0 +1,82 @@
+/* 項目 4: 押下・出入りの共通の動き（資料 5-3 の動きのトークン、A-1・A-2・A-18・A-20）。
+   DESIGN.md の決まりに合わせた所: 日常の操作は 400ms 以内／動かすのは transform と opacity だけ／ease-in は使わない（退場も ease-out）。
+   individual transform（scale・translate）を使うので、transform で置き場所を決めている部品と衝突しない。 */
+:root:root {
+  /* 動きのトークン */
+  --dur-press-in: 40ms;
+  --dur-press-out: 180ms;
+  --dur-short: 150ms;
+  --dur-enter: 240ms;
+  --dur-exit: 180ms;
+  --dur-sheet: 300ms;
+  --dur-emphasis: 450ms;
+  --dur-count: 600ms;
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: var(--kit-ease); /* 資料は ease-in 寄りの (0.3,0,0.8,0.15)。DESIGN.md が ease-in 禁止なので ease-out にした（要判断） */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* kit の押す・戻るを新しい値へ（60ms → 40ms） */
+  --kit-press-in: var(--dur-press-in);
+  --kit-press-out: var(--dur-press-out);
+}
+
+/* 共通の keyframes（各画面は独自の名前を作らない） */
+@keyframes ui-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes ui-out { to { opacity: 0; translate: 0 8px; } }
+@keyframes ui-sheet-in { from { opacity: 0; translate: 0 32px; } }
+@keyframes ui-sheet-out { to { opacity: 0; translate: 0 24px; } }
+@keyframes ui-pop { from { opacity: 0; scale: 0.92; } }
+@keyframes ui-fade { from { opacity: 0; } }
+@keyframes ui-hop { 55% { scale: 1.06; } } /* 選んだ瞬間の 1 回だけのポップ（A-18） */
+
+/* ---- 押下（A-1）: 0.96 に沈む・40ms、戻り 180ms。pointer-down の瞬間に返す ---- */
+:root .shop-sheet__go, :root .shop-sheet__review,
+:root .hud-player, :root .hud-hint, :root .hud-toggle, :root .hud-pins, :root .hud-compass, :root .hud-nearby, :root .hud-inbox,
+:root .map-overlay .hud-filter, :root .hud-fan,
+:root .nb__chip, :root .mf-kind, :root .mf-open, :root .zukan__filter button {
+  transition: scale var(--dur-press-out) var(--kit-ease), transform var(--dur-press-out) var(--kit-ease), box-shadow var(--dur-press-out) var(--kit-ease);
+}
+:root .shop-sheet__go:active:not(:disabled), :root .shop-sheet__review:active:not(:disabled) {
+  scale: 0.97; /* 大きいボタンは 0.97（すでにある 3px の沈みに重ねる） */
+  transition-duration: var(--dur-press-in);
+}
+:root .hud-player:active, :root .hud-hint:active, :root .hud-toggle:active, :root .hud-pins:active, :root .hud-compass:active,
+:root .hud-nearby:active, :root .hud-inbox:active, :root .map-overlay .hud-filter:active, :root .hud-fan:active {
+  scale: 0.94; /* 小さい丸は 0.94 */
+  transition-duration: var(--dur-press-in);
+}
+:root .nb__chip:active, :root .mf-kind:active, :root .mf-open:active, :root .zukan__filter button:active {
+  scale: 0.96;
+  transition-duration: var(--dur-press-in);
+}
+/* チップを選んだ瞬間の 1 回だけのポップ（A-18。260ms）。外すときは次の 1 規則を消す */
+:root .mf-kind[aria-pressed='true'], :root .nb__chip[aria-pressed='true'] { animation: ui-hop 260ms var(--ease-standard); }
+
+/* ---- 出入り（A-2・A-20） ---- */
+/* 全画面: 横スライドをやめ、入りは「下から 12px＋フェード」240ms、出は 180ms。 */
+:root .ib, :root .nb, :root .zukan, :root .zd, :root .rc, :root .mp, :root .st, :root .rv-ed, :root .gc {
+  animation: ui-in var(--dur-enter) var(--ease-enter) both;
+}
+:root .ib--leaving, :root .nb--leaving { animation: ui-out var(--dur-exit) var(--ease-exit) forwards; }
+/* 下のシート: 300ms。お店のシートの退場は is-leaving（src/ui/kit/useLeave.ts） */
+:root .shop-sheet, :root .mf-sheet { animation: ui-sheet-in var(--dur-sheet) var(--ease-enter) both; }
+:root .shop-sheet.is-leaving { animation: ui-sheet-out var(--dur-exit) var(--ease-exit) forwards; }
+/* 幕（scrim）とモーダル: 幕 180ms フェード＋本体 300ms（本体だけ即時・幕だけフェードのちぐはぐをなくす） */
+:root .hud-scrim, :root .mf-scrim { animation: ui-fade var(--dur-exit) var(--kit-ease) both; }
+:root .lp { animation: ui-fade var(--dur-exit) var(--kit-ease) both; }
+:root .lp__wrap { animation: ui-pop var(--dur-sheet) var(--ease-pop) both; }
+
+/* 動きを減らす設定: 移動と拡大をやめ、フェード 150ms だけにする（ゼロにはしない） */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes ui-in { from { opacity: 0; } }
+  @keyframes ui-out { to { opacity: 0; } }
+  @keyframes ui-sheet-in { from { opacity: 0; } }
+  @keyframes ui-sheet-out { to { opacity: 0; } }
+  @keyframes ui-pop { from { opacity: 0; } }
+  @keyframes ui-hop { 55% { scale: 1; } }
+  :root .ib, :root .nb, :root .zukan, :root .zd, :root .rc, :root .mp, :root .st, :root .rv-ed, :root .gc, :root .shop-sheet, :root .mf-sheet, :root .lp__wrap { animation-duration: var(--dur-short); }
+  :root .shop-sheet__go:active:not(:disabled), :root .shop-sheet__review:active:not(:disabled), :root .hud-player:active, :root .hud-hint:active,
+  :root .hud-toggle:active, :root .hud-pins:active, :root .hud-compass:active, :root .hud-nearby:active, :root .hud-inbox:active,
+  :root .map-overlay .hud-filter:active, :root .hud-fan:active, :root .nb__chip:active, :root .mf-kind:active, :root .mf-open:active, :root .zukan__filter button:active { scale: 1; }
+}

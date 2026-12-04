@@ -1,0 +1,10 @@
+/* 項目 3 の A 案: 面の橙はそのまま、その上の文字を濃い茶にする（橙のボタンの明るさを残す）。
+   contrast-report の「実際に使っている所で 4.5:1 未満」5 件。
+   白 on #ffb442（1.77）→ 茶 #5a3a1e on #ffb442〜#fc9830（5.76〜4.70） /  .kit-link #e8742a on 紙（2.86）→ --kit-accent-text（5.38）
+   NEW の旗: 白 on #f0643c（3.19）→ 濃い茶 #2e1a08（5.20） */
+:root .kit-btn--primary, :root .kit-round--on, :root .kit-seg button.is-on {
+  color: var(--kit-ink);
+  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.7);
+}
+:root .kit-link { color: var(--kit-accent-text); }
+:root .kit-new { color: #2e1a08; }

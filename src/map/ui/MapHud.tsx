@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fanPositions } from '../domain/menuFan.ts'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
 
 import { charArtUrl } from '../../gacha/infra/gachaApi.ts'
 
@@ -65,7 +66,7 @@ export function MapHud(p: Props) {
       {p.coins !== null && (
         <div className="hud-coins" role="img" aria-label={`コイン ${p.coins}`}>
           <CoinIcon size={18} />
-          <b>{p.coins}</b>
+          <b><Num value={p.coins} /></b>
         </div>
       )}
 

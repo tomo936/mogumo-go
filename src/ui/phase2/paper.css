@@ -1,0 +1,30 @@
+/* 項目 2: 紙の質感（C3）。2D の画面とシートに、紙の粒子を 1 層だけ multiply で重ねる。地図・ガチャ・気配とミッションには付けない。
+   小さな SVG（feTurbulence の粒、160px のタイル）を data URI で。画像ファイルは増えない（約 600 バイト）。
+   濃さは --paper-grain-opacity（全体の明るさが約 3〜5% 下がるように調整。測り方は報告）。 */
+:root:root {
+  --paper-grain-opacity: 0.3;
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .14 0 0 0 2.4 -.95'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* 画面いっぱいの 2D（スクロールしても粒は動かない = 画面に固定） */
+:root .zukan::after, :root .zd::after, :root .rc::after, :root .mp::after, :root .st::after, :root .ib::after, :root .nb::after, :root .rv-ed::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--paper-grain) 0 0 / 160px 160px;
+  mix-blend-mode: multiply;
+  opacity: var(--paper-grain-opacity);
+}
+/* 下のシート（お店・ビル・絞り込み）。シートの形の中だけ */
+:root .shop-sheet::after, :root .mf-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--paper-grain) 0 0 / 160px 160px;
+  mix-blend-mode: multiply;
+  opacity: var(--paper-grain-opacity);
+}

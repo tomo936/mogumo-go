@@ -5,6 +5,7 @@ import { startConfetti } from './confetti.ts'
 import { checkinCues } from '../../sound/domain/sfx.ts'
 import { sound } from '../../sound/infra/sound.ts'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
 
 export const EFFECT_MS = 3000
 
@@ -60,9 +61,9 @@ export function CheckinEffect({ coins, exp = 0, levelUp = null, reveal = null, o
         <div className="checkin-effect__chips">
           <span className="checkin-effect__coin">
             <span className="checkin-effect__coin-icon" aria-hidden="true" />
-            {coins === 0 ? '今日のコインは受け取り済み' : coins === 40 ? '+40 コイン（気配ボーナス +10）' : '+30 コイン'}
+            {coins === 0 ? '今日のコインは受け取り済み' : <><Num value={`+${coins}`} inline /> コイン{coins === 40 && '（気配ボーナス +10）'}</>}
           </span>
-          {exp > 0 && <span className="checkin-effect__exp">{`+${exp} EXP`}</span>}
+          {exp > 0 && <span className="checkin-effect__exp"><Num value={`+${exp}`} unit=" EXP" inline /></span>}
           {levelUp !== null && <span className="checkin-effect__levelup">{`Lv ${levelUp} になった！`}</span>}
         </div>
       </div>

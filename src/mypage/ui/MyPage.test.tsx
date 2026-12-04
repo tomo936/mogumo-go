@@ -12,6 +12,7 @@ vi.mock('../../setup/infra/profileRepo.ts', () => ({ profileRepo: repo }))
 vi.mock('./ChangeHome.tsx', () => ({ ChangeHome: () => <div>自宅を変える画面</div> }))
 
 import { MyPage } from './MyPage.tsx'
+import { getWhole } from '../../test/text.ts'
 
 const visit = (shopId: string, kind: VisitEntry['kind'], iso: string): VisitEntry => ({
   shopId, name: shopId, kind, photoUrl: null, day: iso.slice(0, 10), at: Date.parse(iso), lat: 35, lng: 139, wasHint: false, mysteryHint: false,
@@ -35,7 +36,7 @@ test('Lv・数字のカード・コインを出す', async () => {
   show()
   expect(await screen.findByText('420')).toBeInTheDocument()
   expect(screen.getByText('Lv 2')).toBeInTheDocument() // 3軒 = 30 EXP で Lv2
-  expect(screen.getByText('次の Lv まで あと 60 EXP')).toBeInTheDocument()
+  expect(getWhole('次の Lv まで あと 60 EXP')).toBeInTheDocument()
   expect(screen.getByText('0.50')).toBeInTheDocument()
 })
 

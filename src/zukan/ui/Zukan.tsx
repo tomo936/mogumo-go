@@ -26,6 +26,7 @@ import { VisitRibbon } from '../../ui/kit/Status.tsx'
 import { KitIcon } from '../../ui/kit/Icons.tsx'
 import { isWanted } from '../../wanttogo/domain/wantToGo.ts'
 import { EmptyState, ErrorState, LoadingList } from '../../ui/kit/States.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
 
 const KIND_NAME = KIND_LABEL
 
@@ -260,7 +261,7 @@ export function Zukan({ onLocate, onClose, mapShops, cleared, origin = null, wan
             </div>
             <div className="zukan__lv" role="img" aria-label={`Lv ${lv.level} 次の Lv まで あと ${lv.toNext} EXP コレクション ${filledAll} / ${total}（${percent}%）`}>
               <b>{`Lv ${lv.level}`}</b>
-              <span>{`次まで ${lv.toNext}EXP`}</span>
+              <span>次まで <Num value={lv.toNext} unit="EXP" inline /></span>
             </div>
           </div>
 

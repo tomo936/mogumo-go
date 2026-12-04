@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest'
 import type { Shop } from '../../shops/domain/shop.ts'
 import { ShopSheet } from './ShopSheet.tsx'
 import { formatOpen } from '../domain/openHours.ts'
+import { getWhole } from '../../test/text.ts'
 
 const hp: Shop = {
   id: 'hp:J001', name: '麺屋もぐも', lat: 35, lng: 139, kind: 'ramen',
@@ -21,7 +22,7 @@ test('名前・営業時間・距離を出し、50m以内なら押せる', async
   const props = setup({ distanceM: 50 })
   expect(screen.getByText('麺屋もぐも')).toBeInTheDocument()
   expect(screen.getAllByText(/11:00〜22:00|営業中|準備中|営業時間外/).length).toBeGreaterThan(0)
-  expect(screen.getByText('ここから 50m')).toBeInTheDocument()
+  expect(getWhole('ここから 50m')).toBeInTheDocument()
   const btn = screen.getByRole('button', { name: 'チェックイン' })
   expect(btn).toBeEnabled()
   await userEvent.click(btn)
@@ -59,12 +60,12 @@ test('地図だけのお店は営業時間を出さない', () => {
 test('閉じるボタン', async () => {
   const props = setup()
   await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
-  expect(props.onClose).toHaveBeenCalled()
+  await waitFor(() => expect(props.onClose).toHaveBeenCalled()) // 退場の動き（180ms）のあとに閉じる
 })
 
 test('距離は切り上げで出す（50.4m は 51m、あと 1m）', () => {
   setup({ distanceM: 50.4 })
-  expect(screen.getByText('ここから 51m')).toBeInTheDocument()
+  expect(getWhole('ここから 51m')).toBeInTheDocument()
 })
 
 test('通信中のボタンは「チェックイン中…」', () => {

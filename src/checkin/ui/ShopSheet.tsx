@@ -21,6 +21,8 @@ import { Icon } from '../../ui/Icon.tsx'
 import type { DailyHint } from '../../hints/domain/hint.ts'
 import { BackButton, CloseButton } from '../../ui/kit/NavButtons.tsx'
 import { RoundButton } from '../../ui/kit/Buttons.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
+import { useLeave } from '../../ui/kit/useLeave.ts'
 import { KitIcon, StarRow } from '../../ui/kit/Icons.tsx'
 
 export type CheckinError = 'too_far' | 'network' | 'not_found' | 'no_profile' | 'already_today'
@@ -77,6 +79,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
   const [openedAt] = useState(() => new Date()) // 営業中かは、シートを開いた時刻で決める
   const [height, setHeight] = useState<number | null>(null) // 引いている間・全画面の高さ（px）。小さい段で止まっているときは null（中身の高さ）
   const [settling, setSettling] = useState<SheetStop | null>(null) // 指を離して収まっていく途中の行き先
+  const { leaving, close: leave } = useLeave(onClose) // ×ボタンで閉じるときは、退場の動きのあとに閉じる
   const sectionRef = useRef<HTMLElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const [smallH, setSmallH] = useState(0) // 小さい段の高さ（引き始めに測る）
@@ -242,7 +245,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
   )
   const button = (
     <button type="button" className="shop-sheet__go" data-sfx="none" disabled={doneToday || !inRange || busy} onClick={onCheckin}>
-      {doneToday ? '今日はチェックイン済み' : busy ? 'チェックイン中…' : inRange ? 'チェックイン' : `あと ${Math.ceil(distanceM - CHECKIN_M)}m 近づくとチェックイン`}
+      {doneToday ? '今日はチェックイン済み' : busy ? 'チェックイン中…' : inRange ? 'チェックイン' : <span>あと <Num value={Math.ceil(distanceM - CHECKIN_M)} unit="m" inline /> 近づくとチェックイン</span>}
     </button>
   )
   const wantRow = wantNote && (
@@ -259,7 +262,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
   return (
     <section
       ref={sectionRef}
-      className={`shop-sheet${expanded ? ' shop-sheet--full' : ''}${settling ? ' shop-sheet--settling' : ''}`}
+      className={`shop-sheet${expanded ? ' shop-sheet--full' : ''}${settling ? ' shop-sheet--settling' : ''}${leaving ? ' is-leaving' : ''}`}
       style={height === null ? undefined : { height }}
       aria-label="お店の情報"
       onPointerDown={onPointerDown}
@@ -273,7 +276,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
         aria-label={expanded ? '小さくする' : 'シートを広げる'}
         onClick={() => settle(expanded ? 'small' : 'full')}
       />
-      <CloseButton className="shop-sheet__close" onClick={onClose} />
+      <CloseButton className="shop-sheet__close" onClick={leave} />
       {/* 行きたい（F-1）: 行ったお店にもまだのお店にも。× のとなりの旗の丸ボタン。押すと入る／外れる */}
       {showWant && (
         <RoundButton label={wanted ? '行きたいから外す' : '行きたいに入れる'} className="shop-sheet__want" aria-pressed={wanted} onClick={onWant}>
@@ -301,7 +304,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
           <p className="shop-facts" style={{ opacity: 1 - progress * 2 }}>
             <span className={inRange ? 'shop-facts__near' : undefined}>
               <Icon name="pin" size={16} />
-              {`ここから ${Math.ceil(distanceM)}m`}
+              ここから <Num value={Math.ceil(distanceM)} unit="m" />
             </span>
             {open && <OpenFact text={open} now={openedAt} />}
             {showRecord && (visits ? (
@@ -327,7 +330,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             {open && <p className="shop-sheet__open">{formatOpen(open)}</p>}
             {!masked && d?.catch && <p className="shop-sheet__catch">{d.catch}</p>}
             {!d && !masked && <p className="shop-sheet__open">くわしい情報はまだありません（地図のデータのお店）</p>}
-            <p className="shop-sheet__distance">{`ここから ${Math.ceil(distanceM)}m`}</p>
+            <p className="shop-sheet__distance">ここから <Num value={Math.ceil(distanceM)} unit="m" /></p>
             {showRecord && (
               <div className="shop-record">
                 <p className="shop-record__title">わたしの記録</p>

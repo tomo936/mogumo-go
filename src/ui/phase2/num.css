@@ -1,0 +1,13 @@
+/* 項目 5: 数字の専用表示（C7）。タブラー（桁そろえ）・丸い字体の太字・本文より 1〜2 段大きく（--kit-fs-num 18px）。
+   部品は src/ui/kit/Num.tsx。このファイルを外すと、数字は今までの見た目に戻る。 */
+:root .kit-num {
+  font-family: var(--kit-font);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--kit-fs-num);
+  line-height: 1;
+  white-space: nowrap;
+}
+:root .kit-num--inline { font-size: 1em; } /* ボタンの文字の中など、もう大きい所では太さと桁そろえだけ */
+:root .kit-num__u { margin-left: 1px; font-size: 0.72em; font-weight: 800; }
+:root .kit-num--inline .kit-num__u { font-size: 0.85em; }

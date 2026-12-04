@@ -11,6 +11,7 @@ import { standArtUrl } from '../infra/gachaApi.ts'
 import { CoinIcon } from '../../ui/CoinIcon.tsx'
 import starUrl from '../../assets/gacha/ui/05-star.webp'
 import { BackButton } from '../../ui/kit/NavButtons.tsx'
+import { Num } from '../../ui/kit/Num.tsx'
 
 type Props = {
   coins: number | null
@@ -85,7 +86,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
         <BackButton className="gc__back" onClick={onClose} />
         <span className="gc__coins" aria-label={`コイン ${have}`}>
           <CoinIcon size={22} />
-          {coins === null ? '…' : have.toLocaleString()}
+          {coins === null ? '…' : <Num value={have.toLocaleString()} inline />}
         </span>
       </header>
 
