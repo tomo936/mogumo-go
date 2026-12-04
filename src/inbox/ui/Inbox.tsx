@@ -109,7 +109,7 @@ function PresentCard({ present: p, onClaim }: { present: Present; onClaim: Props
           {`${p.coins}`}
         </span>
         {!p.claimed && !expired && <small className="ib__left">{`受け取り期限: ${expiryText(p.expiresAt, new Date())}`}</small>}
-        {state === 'failed' && <small className="ib__err">受け取れませんでした。通信のよい所でもう一度。</small>}
+        {state === 'failed' && <small className="ib__err">受け取れませんでした。通信のよい所で、もう一度お試しください。</small>}
       </div>
       {p.claimed ? (
         <span className="ib__done">受け取り済み</span>

@@ -96,10 +96,10 @@ const LOGIN_BONUS_DELAY_MS = 3200 // 地図へ入ってから受け取り画面�
 
 // ゲストに Google をつなぐよう勧める窓の文（A3）
 const LINK_TEXT = {
-  review: { title: 'みんなに見せるのは Google をつないでから', text: 'ゲストの感想は「自分だけ」で残せるポコ。みんなに見せるのは、Google をつないだ人だけポコ。つなぐと、いまの記録もそのまま残るよ！', okLabel: 'Google をつなぐ', cancelLabel: 'やめる' },
-  nudge: { title: '記録を守ろう！', text: 'ゲストの記録のかぎは、この端末にしかないポコ。Google をつなぐと、機種を変えても続きから遊べるよ！', okLabel: 'Google をつなぐ', cancelLabel: 'あとで' },
-  conflict: { title: 'この Google には別の記録があるよ', text: 'そちらでログインし直すと、いまのゲストの記録は消えます。ゲストのまま続けることもできます。', okLabel: 'そちらでログインし直す', cancelLabel: 'ゲストのまま続ける', danger: true },
-  failed: { title: 'Google をつなげませんでした', text: '通信のよい所で、設定の「Google をつないで記録を守る」からもう一度お試しください。', okLabel: 'もう一度', cancelLabel: '閉じる' },
+  review: { title: 'みんなに見せるのは Google をつないでから', text: 'ゲストの感想は「自分だけ」で残せるポコ。みんなに見せるのは、Google をつないだ人だけポコ。つなぐと、いまの記録もそのまま残るポコ！', okLabel: 'Google をつなぐ', cancelLabel: 'やめる' },
+  nudge: { title: '記録を守るポコ！', text: 'ゲストの記録のかぎは、この端末にしかないポコ。Google をつなぐと、機種を変えても続きから遊べるポコ！', okLabel: 'Google をつなぐ', cancelLabel: 'あとで' },
+  conflict: { title: 'この Google には別の記録があるポコ', text: 'そちらでログインし直すと、いまのゲストの記録は消えてしまうポコ。ゲストのまま続けることもできるポコ！', okLabel: 'そちらでログインし直す', cancelLabel: 'ゲストのまま続ける', danger: true },
+  failed: { title: 'Google をつなげなかったポコ', text: '通信のよい所で、設定の「Google をつないで記録を守る」から、もう一度お試しポコ！', okLabel: 'もう一度', cancelLabel: '閉じる' },
 } as const
 
 export function MapPage() {
@@ -453,7 +453,7 @@ export function MapPage() {
     const r = await drawGacha(type)
     setDrawing(false)
     if (r?.status === 'ok') setPulled(r.draws)
-    else setDrawError(r?.status === 'insufficient' ? 'コインが足りません' : 'まわせませんでした。電波のよい所で、もう一度ためしてください')
+    else setDrawError(r?.status === 'insufficient' ? 'コインが足りません' : 'まわせませんでした。電波のよい所で、もう一度お試しください')
     // 引けていたかもしれないので、失敗のときもコイン・持ち物・天井を読み直す
     loadCoins().then(setCoins).catch(() => {})
     refreshGacha()

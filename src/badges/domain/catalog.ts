@@ -16,8 +16,8 @@ const GENRE_STEPS: { need: number; name: (l: string) => string }[] = [
   { need: 30, name: (l) => `${l}名人` },
   { need: 50, name: (l) => `${l}マスター` },
 ]
-const genreLabel = (k: ShopKind) => (k === 'mystery' ? 'なぞ' : KIND_LABEL[k])
-const genreWhere = (k: ShopKind) => (k === 'mystery' ? 'その他（なぞ）のお店' : `${KIND_LABEL[k]}のお店`)
+const genreLabel = (k: ShopKind) => (k === 'mystery' ? '謎' : KIND_LABEL[k])
+const genreWhere = (k: ShopKind) => (k === 'mystery' ? 'その他（謎）のお店' : `${KIND_LABEL[k]}のお店`)
 
 type Opt = { secret?: boolean; needsHome?: boolean; unit?: string; series?: string }
 const def = (
@@ -84,7 +84,7 @@ const others: BadgeDef[] = [
   def('hint_5', 'hint', '気配ハンター', '気配のお店に 5回行く', 2, icon('hint'), 5, countWhere((v) => v.wasHint), { series: 'hint' }),
   def('hint_20', 'hint', '気配の達人', '気配のお店に 20回行く', 3, icon('hint'), 20, countWhere((v) => v.wasHint), { series: 'hint' }),
   def('hint_50', 'hint', '千里眼', '気配のお店に 50回行く', 4, icon('hint'), 50, countWhere((v) => v.wasHint), { series: 'hint' }),
-  single('hint_mystery', 'hint', 'なぞの気配', '謎の気配のお店に行く', 2, 'hint', firstWhere((v) => v.mysteryHint)),
+  single('hint_mystery', 'hint', '謎の気配', '謎の気配のお店に行く', 2, 'hint', firstWhere((v) => v.mysteryHint)),
   // 季節・記念日（ひみつ）
   single('season_soba', 'season', '年越しそば', '大みそか（12/31）にそばのお店に行く', 3, 'gift', firstWhere((v) => v.md === '12-31' && v.kind === 'soba'), { secret: true }),
   single('season_xmas', 'season', 'メリークリスマス', 'クリスマス（12/24〜25）にスイーツかカフェのお店に行く', 3, 'gift', firstWhere((v) => (v.md === '12-24' || v.md === '12-25') && (v.kind === 'cake' || v.kind === 'cafe')), { secret: true }),
@@ -100,7 +100,7 @@ const others: BadgeDef[] = [
   def('quirky_ramen2', 'quirky', 'ラーメンのはしご', '同じ日にラーメンのお店に 2回行く', 2, { kind: 'ramen' }, 2, groupReach((v) => v.day, (v) => v.kind === 'ramen'), { secret: true }),
   single('quirky_zorome', 'quirky', 'ゾロ目', '11:11・22:22・0:00 ちょうどにチェックインする', 3, 'clock',
     firstWhere((v) => (v.hour === 11 && v.minute === 11) || (v.hour === 22 && v.minute === 22) || (v.hour === 0 && v.minute === 0)), { secret: true }),
-  def('quirky_nazo', 'quirky', 'なぞの常連', 'その他（なぞ）のお店に 5回行く', 2, { kind: 'mystery' }, 5, countWhere((v) => v.kind === 'mystery'), { secret: true }),
+  def('quirky_nazo', 'quirky', '謎の常連', 'その他（謎）のお店に 5回行く', 2, { kind: 'mystery' }, 5, countWhere((v) => v.kind === 'mystery'), { secret: true }),
   def('quirky_100', 'quirky', '記念の100回', 'チェックインを 100回する', 3, icon('star'), 100, countWhere(() => true), { secret: true }),
 ]
 

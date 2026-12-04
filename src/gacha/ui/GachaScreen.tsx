@@ -155,7 +155,7 @@ export function GachaScreen({ coins, owned, pullsSinceFive, busy, error, onDraw,
             ))}
             <p className="gc-rates__note">同じ星の数の中では、どのキャラも同じ確率です。10回まわすと星4以上が1体確定。まわした回数が30回になるまでに星5が1体確定します。</p>
             <button type="button" className="gc-rates__close" onClick={() => setRatesOpen(false)}>
-              とじる
+              閉じる
             </button>
           </div>
         </div>

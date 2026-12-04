@@ -70,22 +70,6 @@
   font-weight: 800;
   box-shadow: 0 4px 0 #8a5a32;
 }
-.shop-sheet__go {
-  display: block;
-  width: 100%;
-  margin-top: 14px;
-  padding: 14px;
-  border: 0;
-  border-radius: 999px;
-  background: #4aa8ff;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-}
-.shop-sheet__go:disabled {
-  background: #cfe3f7;
-  color: #6b8299;
-}
 
 /* チェックイン演出 */
 .checkin-effect {
@@ -763,6 +747,8 @@
   color: #c2652a;
 }
 .shop-sheet__go {
+  width: 100%; /* 古い青の定義にあった幅と上の余白だけ残した（2026-12-04 第 1 段） */
+  margin-top: 14px;
   height: 52px;
   border: 2.5px solid #7a4a26;
   border-radius: 14px;

@@ -125,14 +125,9 @@
   padding: 12px;
   border: 0;
   border-radius: 999px;
-  background: #4aa8ff;
   color: #fff;
   font-size: 15px;
   font-weight: 700;
-}
-.explore-sheet__regen:disabled {
-  background: #cfe3f7;
-  color: #6b8299;
 }
 .hint-list {
   margin: 12px 0 0;
@@ -171,29 +166,6 @@
 .hint-row__dist {
   font-size: 12px;
   color: #6b7a8c;
-}
-.hint-badge {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 3px solid #bfe0ff;
-  border-radius: 50%;
-  background: #fff;
-  box-sizing: border-box;
-  color: #4aa8ff;
-  font-size: 20px;
-  font-weight: 900;
-}
-.hint-badge--mystery {
-  border-color: #cdbdf5;
-  background: #f1ebff;
-  color: #8e6ee0;
-}
-.hint-badge--open {
-  border-color: var(--stamp, #b98a2e);
-  color: var(--stamp-deep, #8f6a1f);
 }
 .hint-lines {
   margin: 12px 0 0;

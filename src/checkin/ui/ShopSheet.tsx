@@ -33,7 +33,7 @@ const ERROR_TEXT: Record<CheckinError, string> = {
   already_today: 'このお店は今日もうチェックインしました。また明日来てね',
 }
 
-const WANT_NOTE = { full: '行きたいリストがいっぱいです（500軒まで）。どれかを外してね', error: '行きたいを変えられませんでした。通信を確かめてもう一度' } as const
+const WANT_NOTE = { full: '行きたいリストがいっぱいです（500軒まで）。どれかを外してね', error: '行きたいを変えられませんでした。通信を確かめて、もう一度お試しください' } as const
 
 const TIER_NAME: Record<FrameTier, string> = { normal: 'ふつう', silver: '銀', gold: '金' }
 const MOVE_PX = 6 // これより動いたら「引いている」（それまではボタンのタップとして扱う）
@@ -369,7 +369,7 @@ export function ShopSheet({ shop, distanceM, doneToday = false, hint = null, mas
             {reviews && !masked && (
               <div className="shop-reviews">
                 <p className="shop-record__title">
-                  {reviews.summary ? `みんなの感想 星${reviews.summary.avg.toFixed(1)}（${reviews.summary.count}件）` : 'みんなの感想'}
+                  {reviews.summary && reviews.summary.count > 0 ? `みんなの感想 星${reviews.summary.avg.toFixed(1)}（${reviews.summary.count}件）` : 'みんなの感想'}
                 </p>
                 {reviews.latest.length === 0 ? (
                   <p className="shop-record__next">まだ感想がありません</p>

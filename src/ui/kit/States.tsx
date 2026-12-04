@@ -41,7 +41,7 @@ export function EmptyState({ mood = 'calm', title, children, action, compact, cl
 
 type ErrorProps = {
   title: string // 何が起きたか（例: 感想を読み込めませんでした）
-  children?: ReactNode // 直し方（例: 電波のよい所でもう一度ためしてください）
+  children?: ReactNode // 直し方（例: 電波のよい所でもう一度お試しください）
   onRetry?: () => void
   retryLabel?: string
   compact?: boolean

@@ -41,7 +41,7 @@ export function LoginBonus({ claim, onClose }: { claim: Claim; onClose: () => vo
             )
           })}
         </div>
-        <button type="button" className="lb__close" onClick={onClose}>とじる</button>
+        <button type="button" className="lb__close" onClick={onClose}>閉じる</button>
       </div>
     </div>
   )

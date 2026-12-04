@@ -25,7 +25,7 @@ export function LocationOverlay({ status, onRetry, onReload }: Props) {
         <LocationOffScreen
           mood="worried"
           title="現在地が見つかりません"
-          lead="電波のよい所や、空の見える所でためしてください。"
+          lead="電波のよい所や、空の見える所でお試しください。"
           action={{ label: 'もう一度さがす', onClick: onRetry }}
         />
       )

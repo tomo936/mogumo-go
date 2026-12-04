@@ -239,7 +239,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
             setTries((n) => n + 1)
           }}
         >
-          電波のよい所で、もう一度ためしてください。
+          電波のよい所で、もう一度お試しください。
         </ErrorState>
       )}
 
@@ -301,7 +301,7 @@ export function Record({ home, onClose, initialTab = 'record', onTownSync, onLoc
                 <h3 className="rc__h"><ShopIcon />この日に行ったお店</h3>
                 {today.length > 1 && (
                   <button type="button" className="rc__more" aria-expanded={moreShops} onClick={() => setMoreShops((v) => !v)}>
-                    {moreShops ? 'とじる' : 'もっと見る'}
+                    {moreShops ? '閉じる' : 'もっと見る'}
                     <ChevronR />
                   </button>
                 )}

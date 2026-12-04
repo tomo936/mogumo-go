@@ -26,9 +26,9 @@ describe('ジャンル', () => {
     expect(third.def).toMatchObject({ name: 'ラーメン通', stars: 3, need: 10 })
     expect(remaining(third)).toBe('あと 7回')
   })
-  test('その他（mystery）は「なぞ」', () => {
+  test('その他（mystery）は「謎」', () => {
     const s = evaluate(input([]))
-    expect(get(s, 'genre_mystery_5').def.name).toBe('なぞマスター')
+    expect(get(s, 'genre_mystery_5').def.name).toBe('謎マスター')
   })
 })
 

@@ -20,9 +20,9 @@ test('7 個目: 全部押してあり、いちばん多いコイン', () => {
   expect(screen.getByRole('status')).toHaveTextContent('1 周')
 })
 
-test('とじる（ボタンでも背景でも）', async () => {
+test('閉じる（ボタンでも背景でも）', async () => {
   const onClose = vi.fn()
   render(<LoginBonus claim={{ stampNo: 1, coins: 10, claimedNow: true }} onClose={onClose} />)
-  await userEvent.click(screen.getByRole('button', { name: 'とじる' }))
+  await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
   expect(onClose).toHaveBeenCalledTimes(1)
 })

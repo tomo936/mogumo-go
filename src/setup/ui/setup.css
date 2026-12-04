@@ -26,26 +26,6 @@
   color: #c2410c;
 }
 
-.setup-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.setup-field input {
-  font: inherit;
-  font-size: 18px;
-  padding: 12px 14px;
-  border: 2px solid var(--paper-line, #e3cfaa);
-  border-radius: 14px;
-}
-
-.setup-field input:focus {
-  outline: none;
-  border-color: #4aa8ff;
-}
-
 .setup-actions {
   display: flex;
   gap: 12px;
@@ -53,6 +33,7 @@
 }
 
 .setup-actions button {
+  background: #4aa8ff; /* 汎用 button の青い背景をやめたので、自宅の変更（ChangeHome）の今の見た目をここに写した。第 2 段で型の部品にする */
   flex: 1;
   padding-inline: 12px;
   white-space: nowrap;
@@ -70,32 +51,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-.setup-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border: 3px solid transparent;
-  border-radius: 20px;
-  background: var(--paper-card, #fffdf7);
-  color: var(--ink-body, #5a3a1e);
-}
-
-.setup-card[aria-pressed='true'] {
-  border-color: #4aa8ff;
-  background: #eef6ff;
-}
-
-.setup-card img {
-  width: 100%;
-  border-radius: 14px;
-}
-
-.setup-card img.is-mirrored {
-  transform: scaleX(-1);
 }
 
 .setup-home .setup-map {

@@ -32,12 +32,15 @@ body {
   margin-top: 40svh;
 }
 
+/* ボタンの土台（2026-12-04 第 1 段）。前にあった青 #4aa8ff の背景だけをやめた。
+   文字色（白）と角丸（999px）は、背景を自分で決める部品（記録のタブ・実績・図鑑・ガチャ・シートの取っ手など 約 25 種）が
+   currentColor や丸みをこの既定から受け取っているので、見た目を変えないために残してある（見本帳の全ボタンの計算後の値を前後で比べて確認）。
+   部品ごとに自分の色と角丸を持たせてから、第 2 段以降でここを `font` `padding` `border` だけにする。 */
 button {
   font: inherit;
   padding: 12px 24px;
   border: none;
   border-radius: 999px;
-  background: #4aa8ff;
   color: #ffffff;
 }
 

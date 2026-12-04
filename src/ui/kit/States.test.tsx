@@ -28,11 +28,11 @@ test('失敗: 何が起きたか・直し方・もう一度。role=alert', async
   const onRetry = vi.fn()
   render(
     <ErrorState title="感想を読み込めませんでした" onRetry={onRetry}>
-      電波のよい所で、もう一度ためしてください。
+      電波のよい所で、もう一度お試しください。
     </ErrorState>,
   )
   expect(screen.getByRole('alert')).toHaveTextContent('感想を読み込めませんでした')
-  expect(screen.getByText('電波のよい所で、もう一度ためしてください。')).toBeInTheDocument()
+  expect(screen.getByText('電波のよい所で、もう一度お試しください。')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'もう一度' }))
   expect(onRetry).toHaveBeenCalledTimes(1)
 })

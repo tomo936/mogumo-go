@@ -19,7 +19,7 @@ function Waiting() {
   return (
     <main className="page">
       <ErrorState title="読み込めませんでした" onRetry={retry}>
-        電波のよい所で、もう一度ためしてください。
+        電波のよい所で、もう一度お試しください。
       </ErrorState>
     </main>
   )

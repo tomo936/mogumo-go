@@ -8,13 +8,13 @@ const d = (pos: number, characterId: number, rarity: 3 | 4 | 5, isNew = true, fr
   pos, characterId, rarity, guarantee: 'none', isNew, friendship,
 })
 
-test('1 体: 押すと演出を飛ばして名前と NEW!、とじるで終わる', async () => {
+test('1 体: 押すと演出を飛ばして名前と NEW!、閉じるで終わる', async () => {
   const onDone = vi.fn()
   render(<PullScreen draws={[d(1, 14, 3)]} onDone={onDone} />)
   await userEvent.click(screen.getByRole('dialog'))
   expect(await screen.findByText('クッキーくま')).toBeInTheDocument()
   expect(screen.getByText('NEW!')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'とじる' }))
+  await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
   expect(onDone).toHaveBeenCalled()
 })
 
@@ -30,7 +30,7 @@ test('10 体: スキップで 10 体が並ぶ', async () => {
   render(<PullScreen draws={draws} onDone={() => {}} />)
   await userEvent.click(screen.getByRole('button', { name: 'スキップ' }))
   expect(screen.getAllByRole('listitem')).toHaveLength(10)
-  expect(screen.getByRole('button', { name: 'とじる' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '閉じる' })).toBeInTheDocument()
 })
 
 test('10 体: 押すたびに次の 1 体', async () => {

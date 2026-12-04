@@ -93,7 +93,7 @@ export function PullScreen({ draws, onDone }: Props) {
             onDone()
           }}
         >
-          とじる
+          閉じる
         </button>
       )}
       {phase.k === 'one' && !last && <p className="pl__hint">タップで次へ</p>}

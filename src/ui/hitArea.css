@@ -59,3 +59,15 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-sheet__locate, .rv-ed__save, .zd__locate, .rcal__open, .zd-box__write, .rv-write, .rv-mine__edit, .rc__world { transition: none; }
 }
+
+/* 2026-12-04 第 1 段: 見本帳の全ボタンを測って 44px 未満だった 3 つ。見た目の大きさは変えず、押せる範囲だけ 44px に。
+   スキップ 2 つは position:absolute 済み（relative を足すと置き場所が変わる）。lb__close は 43px なので 1px ずつ */
+.lb__close { position: relative; }
+.pl__skip::after, .guide__skip::after, .lb__close::after {
+  content: '';
+  position: absolute;
+  inset: var(--hit);
+}
+.pl__skip { --hit: -6px 0; } /* 36px（枠 2px を含む。::after は枠の内側から測る）→ 44px */
+.guide__skip { --hit: -7px 0; } /* 31px → 45px */
+.lb__close { --hit: -1px 0; } /* 43px → 45px */

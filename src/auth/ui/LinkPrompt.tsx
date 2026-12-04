@@ -23,7 +23,7 @@ export function LinkPrompt({ title, text, okLabel, cancelLabel, danger, busy, on
           <b>{title}</b>
           <p>{text}</p>
           <button type="button" className={danger ? 'lp__ok is-danger' : 'lp__ok'} disabled={busy} onClick={onOk}>
-            {busy ? '少し待ってね…' : okLabel}
+            {busy ? '少し待つポコ…' : okLabel}
           </button>
           <button type="button" className="lp__cancel" disabled={busy} onClick={onCancel}>
             {cancelLabel}

@@ -7,8 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "lint:css": "stylelint \"src/**/*.css\" --allow-empty-input",
     "preview": "vite preview",
     "test": "vitest run",
+    "check:contrast": "node scripts/ui/contrast.mjs",
     "check:devtools": "npm run build && node scripts/devtools/check-dist.mjs out && VITE_DEVTOOLS=1 npm run build && node scripts/devtools/check-dist.mjs in"
   },
   "dependencies": {
@@ -32,6 +34,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "jsdom": "^31.0.0",
     "oxlint": "^1.89.0",
+    "stylelint": "^16.26.1",
     "supabase": "^3.2.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.5",

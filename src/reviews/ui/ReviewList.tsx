@@ -112,8 +112,8 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
     <div className="zd-box kit-panel">
       <h3 className="zd-box__title">
         みんなの感想
-        {sum && <small>{`${sum.count}件`}</small>}
-        {sum && (
+        {sum && sum.count > 0 && <small>{`${sum.count}件`}</small>}
+        {sum && sum.count > 0 && (
           <span className="zd-box__avg">
             <KitIcon name="star" size={16} />
             {sum.avg.toFixed(1)}
@@ -130,7 +130,7 @@ export function ReviewList({ shopId, load = loadOthers, summary = loadSummary, r
             setTries((n) => n + 1)
           }}
         >
-          電波のよい所で、もう一度ためしてください。
+          電波のよい所で、もう一度お試しください。
         </ErrorState>
       )}
       {state === 'ready' && items.length === 0 && (

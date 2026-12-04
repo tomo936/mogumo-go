@@ -100,7 +100,7 @@ export function BadgeList({ states, hasHome }: { states: BadgeState[]; hasHome: 
 // 行の名前（ジャンルは種類の名前、それ以外は最初の段の名前）
 const rowLabel = (x: BadgeSeries) => {
   const art = x.steps[0].def.art
-  if ('kind' in art) return art.kind === 'mystery' ? 'なぞ' : KIND_LABEL[art.kind]
+  if ('kind' in art) return art.kind === 'mystery' ? '謎' : KIND_LABEL[art.kind]
   return x.steps[0].def.how.replace(/\s*\d[\d.]*\s*(回|軒|日|km²|km)/, ' ◯$1')
 }
 
@@ -134,7 +134,7 @@ function BadgeDetail({ series, state, hasHome, onClose }: { series: BadgeSeries;
             ))}
           </div>
         )}
-        <button type="button" className="bd-sheet__close" onClick={onClose}>とじる</button>
+        <button type="button" className="bd-sheet__close" onClick={onClose}>閉じる</button>
       </div>
     </div>
   )

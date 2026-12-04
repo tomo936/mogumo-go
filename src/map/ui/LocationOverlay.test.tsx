@@ -34,7 +34,7 @@ test('断られたときは番号つきの手順と再読み込み（青い既�
 test('見つからないときは直し方の一文ともう一度さがす', async () => {
   const { onRetry } = show('notFound')
   expect(screen.getByText('現在地が見つかりません')).toBeInTheDocument()
-  expect(screen.getByText('電波のよい所や、空の見える所でためしてください。')).toBeInTheDocument()
+  expect(screen.getByText('電波のよい所や、空の見える所でお試しください。')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'もう一度さがす' }))
   expect(onRetry).toHaveBeenCalledTimes(1)
 })
