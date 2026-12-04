@@ -32,7 +32,7 @@ import type { PlacedFacility } from '../../shops/infra/facilityPick.ts'
 import type { PinnedBuilding } from '../../shops/infra/buildingPins.ts'
 import { createShopPins } from '../../shops/infra/shopPins.ts'
 import type { Occluder } from '../../shops/infra/shopPins.ts'
-import { depthAt, projectAt, seeThrough } from '../../lib/threeLayer.ts'
+import { depthAt, projectAt, seeThrough, windowDepthAt } from '../../lib/threeLayer.ts'
 import type { HintPin } from '../../shops/infra/shopPins.ts'
 import { clusterFeatures } from '../../shops/domain/cluster.ts'
 import { DEFAULT_FILTER, filterActive, matchesFilter } from '../../mapfilter/domain/filter.ts'
@@ -73,6 +73,7 @@ type WorldMap = MapLibreMap
 // 大型施設・お店はアバターより下（先）、霧はアバターより上（後）に入れる。アバターは建物とも雲とも奥行きをふつうに比べ、
 // 屋根や手前の雲より下の部分は隠れる（2026-12-03 オーナー「少しだけ中にあるような感じ」）
 const AVATAR_LAYER = 'me-avatar-3d'
+const FOG_SHOP_SINK_M = 6 // 霧の中の近い店を雲に沈める高さ（m）
 const SEE_RADIUS = 0.7 // 建物が透ける丸の半径（キャラの画面の身長に対する割合）
 const PLAYER_LAYERS = [AVATAR_LAYER, 'me-shadow']
 
@@ -129,7 +130,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
   const cleared = clearedFromHome(deps.home)
   const fogLayer = createFogLayer()
   const shopLayer = createShopLayer('shops-3d') // 晴れた所の店（雲と奥行きを比べる）
-  const fogShopLayer = createShopLayer('shops-3d-fog') // 霧の中の近い店（今までどおり雲の上に描く）
+  const fogShopLayer = createShopLayer('shops-3d-fog', FOG_SHOP_SINK_M) // 霧の中の近い店（雲の後に描き、下を雲に沈める。まわりの雲はうすくなる）
   const facilityLayer = createFacilityLayer()
   const shopPins = createShopPins(map) // 1軒の店のピン（symbol レイヤー）
   const buildingPins = createBuildingPins(map, (ids) => deps.onPinTap(ids))
@@ -156,6 +157,7 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       seeThrough.uSeeC.value.set(((feet.x + head.x) / 2) * dpr, (c.clientHeight - (feet.y + head.y) / 2) * dpr)
       seeThrough.uSeeR.value = len * SEE_RADIUS * dpr
       seeThrough.uSeeW.value = w
+      seeThrough.uSeeZ.value = windowDepthAt(me, -3) ?? 1 // 足元の 3m 下＝キャラより少し奥
     } else seeThrough.uSeeR.value = 0
   }
   map.on('render', onRenderOcc)
@@ -793,10 +795,11 @@ export function attachWorld(map: WorldMap, deps: Deps): World {
       if (!fogCenter) {
         const below = PLAYER_LAYERS.find((id) => map.getLayer(id))
         const above = PLAYER_LAYERS.find((id) => id !== AVATAR_LAYER && map.getLayer(id))
-        // 下から 大型施設 → お店 → 自分のキャラ → 霧 → 霧の中の近い店。霧はお店・キャラの奥行きと比べて描くので、それより後
+        // 下から 大型施設 → お店 → 霧の中の近い店 → （奥のピン）→ 自分のキャラ → 霧。霧はお店・キャラの奥行きと比べて描くので、それより後
         map.addLayer(facilityLayer, below)
         map.addLayer(shopLayer, below)
         map.addLayer(fogLayer, above)
+        // 霧の中の近い店は雲の後。ただし下の FOG_SHOP_SINK_M をうすくして、雲の中に沈んで見せる（2026-12-04 オーナー「建物も雲の中に」）
         map.addLayer(fogShopLayer, above)
         // ピン（1 軒・まとめ・気配）は 1 つの層で、いちばん上（雲・自分のキャラより上。2026-11-16 オーナー）
         // 奥のピンの層はキャラの直前（キャラがその上に描かれ、キャラの形で切れる。キャラの前の雲にも隠れる）

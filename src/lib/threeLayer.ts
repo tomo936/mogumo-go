@@ -69,34 +69,126 @@ export function depthAt(p: { lat: number; lng: number }, heightM: number): numbe
   return w > 0 ? w : null
 }
 
+// p の地面から heightM 上の点の、奥行きバッファの値（描くときの範囲 depthRange 込み）。まだ描いていなければ null
+let lastRange: [number, number] = [0, 1]
+export function windowDepthAt(p: { lat: number; lng: number }, heightM: number): number | null {
+  if (!lastMatrix) return null
+  const mc = MercatorCoordinate.fromLngLat([p.lng, p.lat], heightM)
+  const v = v4.set(mc.x, mc.y, mc.z, 1).applyMatrix4(lastM)
+  if (v.w <= 0) return null
+  return lastRange[0] + (lastRange[1] - lastRange[0]) * ((v.z / v.w) * 0.5 + 0.5)
+}
+
 // 建物の透け（2026-12-03 オーナー「キャラが建物に隠れるとき、キャラのまわりの少しの範囲だけ建物が透ける」）。
-// 画面の丸（中心・半径は描く画面の px、左下が原点）の中で、奥行き w がキャラより手前の建物の面だけを、細かい市松の抜きで透かす。
-// キャラより奥の面は透けない。ふちはやわらかく（抜く割合を外へ向けて減らす）。radius 0 なら何もしない
+// 画面の丸（中心・半径は描く画面の px、左下が原点）の中で、奥行き w がキャラより手前の建物の面だけを、ふちをぼかした半透明にする
+// （カメラとキャラのあいだの面だけを切る。BG3 風の occlusion cutout と同じ考え）。キャラより奥の面は透けない。
+// 2026-12-04 オーナー「ザラつきがおかしい」で市松の抜き（ディザ）をやめ、本当の半透明にした。
+// 透けている所は奥行きをキャラの足元の少し奥（uSeeZ）にして、あとから描くキャラが隠れないようにする。radius 0 なら何もしない
 export const seeThrough = {
   uSeeC: { value: new THREE.Vector2() },
   uSeeR: { value: 0 },
   uSeeW: { value: 0 },
+  uSeeZ: { value: 1 },
 }
-const SEE_MAX = 0.8 // 丸の真ん中で抜く割合（少しだけ建物の色を残す）
-export function addSeeThrough(m: THREE.Material) {
+const SEE_MAX = 0.85 // 丸の真ん中の透け具合（少しだけ建物の色を残す）
+const SEE_INNER = 0.45 // ここ（半径に対する割合）から外へ向けて、だんだん透けなくなる
+// sinkM: 雲の中に沈める高さ（m）。霧の中の近い店（雲の後に描く）は、地面からこの高さまでを下ほどうすくし、
+// 下の雲が透けて「雲の中に沈んでいる」見え方にする（2026-12-04 オーナー「建物も雲の中に」）。0 なら沈めない
+export function addSeeThrough(m: THREE.Material, sinkM = 0) {
+  m.transparent = true // 半透明で重ねる（透けない所は不透明 1 のまま、奥行きも書く）
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, seeThrough)
-    sh.fragmentShader = sh.fragmentShader.replace(
-      'void main() {',
-      `uniform vec2 uSeeC;
+    if (sinkM > 0) {
+      sh.vertexShader = sh.vertexShader
+        .replace('void main() {', 'varying float vSinkH;\nvoid main() {')
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+  vec4 sinkP = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+  sinkP = instanceMatrix * sinkP;
+  #endif
+  vSinkH = (modelMatrix * sinkP).y;`,
+        )
+      sh.fragmentShader = sh.fragmentShader
+        .replace('void main() {', 'varying float vSinkH;\nvoid main() {')
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n  gl_FragColor.a *= smoothstep(${(sinkM * 0.2).toFixed(2)}, ${sinkM.toFixed(2)}, vSinkH);`)
+    }
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        'void main() {',
+        `uniform vec2 uSeeC;
 uniform float uSeeR;
 uniform float uSeeW;
+uniform float uSeeZ;
 void main() {
+  float seeK = 0.0;
   if (uSeeR > 0.0 && 1.0 / gl_FragCoord.w < uSeeW) {
-    float k = ${SEE_MAX.toFixed(2)} * (1.0 - smoothstep(0.55, 1.0, length(gl_FragCoord.xy - uSeeC) / uSeeR));
-    // 4x4 の Bayer の並び（抜く点が偏らない）
-    const float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
-    ivec2 q = ivec2(mod(floor(gl_FragCoord.xy), 4.0));
-    if (k > (B[q.x + q.y * 4] + 0.5) / 16.0) discard;
-  }`,
-    )
+    seeK = ${SEE_MAX.toFixed(2)} * (1.0 - smoothstep(${SEE_INNER.toFixed(2)}, 1.0, length(gl_FragCoord.xy - uSeeC) / uSeeR));
   }
-  m.customProgramCacheKey = () => 'see-through'
+  gl_FragDepth = seeK > 0.02 ? max(gl_FragCoord.z, uSeeZ) : gl_FragCoord.z;`,
+      )
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a *= 1.0 - seeK;')
+  }
+  m.customProgramCacheKey = () => `see-through-2-${sinkM}`
+}
+
+// 半透明（透け）は重いので、キャラの丸にかかる手前の物だけに付ける（2026-12-04 測定: 全部の建物を半透明にすると約 +15%）。
+// 元の材質ごとに、透けの付いた写しを 1 つ作って使い回す
+let variants = new WeakMap<THREE.Material, THREE.Material>()
+const bases = new WeakMap<THREE.Material, THREE.Material>()
+// 初めて使うときにシェーダーを作るとコマが引っかかるので、元の材質ごとに最初の 1 コマだけ写しで描いて先に作らせる
+// （丸の外では写しも見た目は同じ）
+let warmed = new WeakSet<THREE.Material>()
+// 昼夜の切り替えのあと: 写しは元の材質の夜の値（光り方）を持っていないので、作り直す
+export function resetSeeVariants() {
+  variants = new WeakMap()
+  warmed = new WeakSet()
+}
+function seeVariant(m: THREE.Material): THREE.Material {
+  let v = variants.get(m)
+  if (!v) {
+    v = m.clone()
+    addSeeThrough(v)
+    variants.set(m, v)
+    bases.set(v, m)
+  }
+  return v
+}
+let bufW = 0
+let bufH = 0
+const sv = new THREE.Vector4()
+const wOf = (camera: THREE.Camera, x: number, y: number, z: number) => sv.set(x, y, z, 1).applyMatrix4(camera.projectionMatrix).w
+// 球（シーンの m）が、キャラの丸に画面で重なり、しかもキャラより手前にかかっているか
+export function seeHits(camera: THREE.Camera, s: THREE.Sphere): boolean {
+  const R = seeThrough.uSeeR.value
+  if (R <= 0 || !bufW) return false
+  const c = s.center
+  const p = sv.set(c.x, c.y, c.z, 1).applyMatrix4(camera.projectionMatrix)
+  if (p.w <= 0) return false
+  const w = p.w
+  const x = ((p.x / w + 1) / 2) * bufW
+  const y = ((p.y / w + 1) / 2) * bufH
+  // 1m あたりの w の変わり方（3 方向の和で多めに見る）と、画面での半径（px）
+  const dw = Math.abs(wOf(camera, c.x + 1, c.y, c.z) - w) + Math.abs(wOf(camera, c.x, c.y + 1, c.z) - w) + Math.abs(wOf(camera, c.x, c.y, c.z + 1) - w)
+  if (w - s.radius * dw >= seeThrough.uSeeW.value) return false // 球のいちばん手前でもキャラより奥
+  let rPx = 0
+  for (const [dx, dy, dz] of [[s.radius, 0, 0], [0, s.radius, 0], [0, 0, s.radius]]) {
+    const q = sv.set(c.x + dx, c.y + dy, c.z + dz, 1).applyMatrix4(camera.projectionMatrix)
+    if (q.w > 0) rPx = Math.max(rPx, Math.hypot(((q.x / q.w + 1) / 2) * bufW - x, ((q.y / q.w + 1) / 2) * bufH - y))
+  }
+  return Math.hypot(x - seeThrough.uSeeC.value.x, y - seeThrough.uSeeC.value.y) < R + rPx
+}
+// mesh の材質を、透けを付けた写しと元のどちらかに切り替える
+export function setSeeThrough(mesh: THREE.Mesh, on: boolean) {
+  const swap = (m: THREE.Material) => {
+    const base = bases.get(m) ?? m
+    const use = on || !warmed.has(base)
+    warmed.add(base)
+    return use ? seeVariant(base) : base
+  }
+  const next = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material)
+  if (Array.isArray(next) ? next.some((m, i) => m !== (mesh.material as THREE.Material[])[i]) : next !== mesh.material) mesh.material = next
 }
 
 // projectAt が使える状態か（一度でも 3D を描いたか）。?debug の表示用
@@ -169,6 +261,10 @@ export function threeLayer(opts: Options): HitLayer {
     render(_gl, args) {
       lastMatrix = args.defaultProjectionData.mainMatrix as unknown as number[]
       lastM.fromArray(lastMatrix)
+      const r = _gl.getParameter(_gl.DEPTH_RANGE) as Float32Array | null
+      if (r) lastRange = [r[0], r[1]]
+      bufW = _gl.drawingBufferWidth
+      bufH = _gl.drawingBufferHeight
       if (map) {
         // 札を書き換える前（3D を描くとき）に読む
         const c = map.getCanvas()

@@ -5,7 +5,7 @@
 // 透かす（2026-12-03 オーナー「雲の上を歩くのおかしい、せめて雲の中」: 下半身が雲に埋まり、上半身は見える）
 import { MercatorCoordinate } from 'maplibre-gl'
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
-import { FOG_RESORT_DEG, ME_HOLE_BOTTOM, ME_HOLE_HALF_W, ME_HOLE_SOFT, ME_HOLE_TOP, POP_S, THIN_RADIUS_M } from '../config.ts'
+import { CLOUD_THICK_M, FOG_RESORT_DEG, ME_HOLE_BOTTOM, ME_HOLE_FEATHER, ME_HOLE_HALF_W, ME_HOLE_TOP, POP_S, THIN_RADIUS_M } from '../config.ts'
 import type { LatLng } from '../../map/domain/geo.ts'
 import { drawOrder } from '../domain/clumps.ts'
 import type { Clump } from '../domain/clumps.ts'
@@ -28,6 +28,7 @@ uniform vec2 u_viewport;
 uniform float u_time;
 uniform vec3 u_thin[4]; // お店の x, y（m）, 薄さ（0 なら未使用）
 uniform vec4 u_me; // 自分の x, y（m）, 身長（地図の z の単位）, 1 なら使う
+uniform float u_thick; // 雲の厚み（地図の z の単位）
 out vec2 v_uv;
 out float v_seed;
 out float v_alpha;
@@ -69,7 +70,8 @@ void main() {
     float gy = (u_matrix * vec4(u_me.xy + vec2(0.0, 1.0), 0.0, 1.0)).w - mf.w;
     float d = (mf.w - c.w) / max(length(vec2(gx, gy)), 1e-9);
     if (mf.w > 0.0 && mh.w > 0.0) {
-      v_front = smoothstep(0.0, 4.0, d);
+      // 自分の場所の雲（少し後ろ〜手前）も手前として透かす（雲の厚みで、すぐそばの雲が上半身まで隠していた）
+      v_front = smoothstep(-2.0, 1.0, d);
       v_meFoot = (mf.xy / mf.w * 0.5 + 0.5) * u_viewport;
       v_meHead = (mh.xy / mh.w * 0.5 + 0.5) * u_viewport;
     }
@@ -97,6 +99,9 @@ void main() {
   // 奥行き（z）は塊の根元のまま。四角全体が根元と同じ奥行きになる
   gl_Position = c + vec4(off / (u_viewport * 0.5) * c.w, 0.0, 0.0);
   // 地面を描く距離（遠い面）より奥の雲も切らずに、いちばん奥に描く（奥の雲が消えて見切れないように）
+  // 雲の厚み: 奥行きは塊の真ん中の CLOUD_THICK_M 上の点（雲の中の建物・キャラの下の部分が雲に沈む）
+  vec4 ct = u_matrix * vec4(a_clump.xy, u_thick, 1.0);
+  if (ct.w > 0.0) gl_Position.z = ct.z / ct.w * gl_Position.w;
   gl_Position.z = min(gl_Position.z, gl_Position.w * 0.99999);
   v_uv = uv;
   v_seed = a_clump.w;
@@ -107,7 +112,7 @@ precision highp float;
 const float HOLE_BOTTOM = ${ME_HOLE_BOTTOM.toFixed(3)};
 const float HOLE_TOP = ${ME_HOLE_TOP.toFixed(3)};
 const float HOLE_HALF_W = ${ME_HOLE_HALF_W.toFixed(3)};
-const float HOLE_SOFT = ${ME_HOLE_SOFT.toFixed(3)};
+const float HOLE_FEATHER = ${ME_HOLE_FEATHER.toFixed(3)};
 in vec2 v_uv;
 in float v_seed;
 in float v_alpha;
@@ -155,9 +160,10 @@ void main() {
     vec2 q = gl_FragCoord.xy - v_meFoot;
     float t = dot(q, ax) / L2; // 0 = 足元, 1 = 頭
     float s = abs(q.x * ax.y - q.y * ax.x) / L2; // 線からの横の離れ（身長に対する割合）
-    float hole = smoothstep(HOLE_BOTTOM - HOLE_SOFT, HOLE_BOTTOM + HOLE_SOFT, t)
-      * (1.0 - smoothstep(HOLE_TOP - HOLE_SOFT, HOLE_TOP + HOLE_SOFT, t))
-      * (1.0 - smoothstep(HOLE_HALF_W - HOLE_SOFT, HOLE_HALF_W + HOLE_SOFT, s));
+    // 楕円（真ん中は腰と頭の上のあいだ）。ふちは大きくぼかす
+    float ry = (HOLE_TOP - HOLE_BOTTOM) * 0.5;
+    float d = length(vec2(s / HOLE_HALF_W, (t - (HOLE_TOP + HOLE_BOTTOM) * 0.5) / ry));
+    float hole = 1.0 - smoothstep(1.0 - HOLE_FEATHER, 1.0, d);
     a *= 1.0 - hole * v_front;
     if (a <= 0.0) discard;
   }
@@ -218,6 +224,7 @@ export function createFogLayer(): FogLayer {
   const thin = new Float32Array(MAX_THIN * 3)
   let me: { x: number; y: number; heightM: number } | null = null
   let uMe: WebGLUniformLocation | null = null
+  let uThick: WebGLUniformLocation | null = null
   let animEnd = 0 // 動きがすべて終わる時刻（秒）
   let count = 0
   let sortedFor = NaN // 並べたときの地図の向き。NaN は「並べ直しが要る」
@@ -256,6 +263,7 @@ export function createFogLayer(): FogLayer {
     gl.uniform1f(uTime, now)
     gl.uniform3fv(uThin, thin)
     // 身長は m → 地図の z の単位（local の z は倍率 1 のメルカトル）
+    gl.uniform1f(uThick, CLOUD_THICK_M * s)
     if (me) gl.uniform4f(uMe, me.x, me.y, me.heightM * s, 1)
     else gl.uniform4f(uMe, 0, 0, 0, 0)
     if (animEnd > now) map.triggerRepaint() // 動いている間だけ描き続ける
@@ -306,6 +314,7 @@ export function createFogLayer(): FogLayer {
       uTime = gl.getUniformLocation(prog, 'u_time')
       uThin = gl.getUniformLocation(prog, 'u_thin')
       uMe = gl.getUniformLocation(prog, 'u_me')
+      uThick = gl.getUniformLocation(prog, 'u_thick')
       vao = gl.createVertexArray()
       gl.bindVertexArray(vao)
       quad = gl.createBuffer()

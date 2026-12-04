@@ -18,7 +18,11 @@ export const THIN_RADIUS_M = 35 // 薄くなる範囲の半径（お店から）
 export const THIN_FULL_M = 30 // 薄さが最大になる距離。薄さの式（wave.ts の thinAmount）が使う
 export const THIN_START_M = 50 // 霧の中のお店で、この距離から薄くなり始める
 // 自分のキャラの前の雲を透かす帯（2026-12-03。値は身長に対する割合。足元 0・頭 1）。腰から下は雲に埋まって見える
-export const ME_HOLE_BOTTOM = 0.24 // ここから上を透かす（腰。2 頭身なので身長の 2 割ほど）
-export const ME_HOLE_TOP = 1.12 // 頭の少し上まで
-export const ME_HOLE_HALF_W = 0.42 // 足元→頭の線から左右に（腕・髪が収まる幅）
-export const ME_HOLE_SOFT = 0.07 // ふちのぼかし
+// 透かす所は楕円（四角だとふちが見えた。2026-12-04 オーナー「雲中もおかしい」）。下のふちは腰
+export const ME_HOLE_BOTTOM = -0.08 // 楕円の下（ぼかしの外側）。ぼかしの内側が身長の 0.15 ほどで、腰から上（上 6 割強）は必ず見える
+export const ME_HOLE_TOP = 1.35 // 楕円の上（頭の上）
+export const ME_HOLE_HALF_W = 0.55 // 楕円の横の半径（腕・髪が収まる幅）
+export const ME_HOLE_FEATHER = 0.28 // ふちのぼかし（楕円の半径に対する割合。大きいほどふわっと消える）
+// 雲の厚み（m）。雲の奥行きを塊の真ん中のこの高さの点にする。雲の中や雲のすぐ後ろの建物・キャラは、下のこの高さぶんが雲に沈む
+// （2026-12-04 オーナー「建物がまだ雲の中じゃなくて上にある、中にして欲しい」）
+export const CLOUD_THICK_M = 3

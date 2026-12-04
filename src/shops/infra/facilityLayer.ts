@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
 import { localFrame } from '../../map/domain/geo.ts'
 import type { LatLng, P } from '../../map/domain/geo.ts'
-import { addSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
+import { seeHits, setSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
 import { FACILITY_FLOOR_M } from '../config.ts'
 import { outerEdges } from '../domain/facility.ts'
 import { pickFacility } from './facilityPick.ts'
@@ -81,9 +81,7 @@ function stripeTexture(): THREE.Texture {
 }
 
 const mat = (color: string) => {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 })
-  addSeeThrough(m) // キャラのまわりだけ透ける（lib/threeLayer.ts）
-  return m
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 })
 }
 
 function contains(p: P, ring: P[]): boolean {
@@ -216,8 +214,18 @@ export function createFacilityLayer(): CustomLayerInterface & {
     map?.triggerRepaint()
   }
 
+  const sphere = new THREE.Sphere()
   const layer = threeLayer({
     id: 'facilities-3d',
+    // キャラの丸にかかる手前の立体だけ、透けの材質にする（lib/threeLayer.ts）
+    beforeRender(camera) {
+      scene?.traverse((o) => {
+        const mesh = o as THREE.Mesh
+        if (!mesh.isMesh) return
+        if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
+        setSeeThrough(mesh, seeHits(camera, sphere.copy(mesh.geometry.boundingSphere!).applyMatrix4(mesh.matrixWorld)))
+      })
+    },
     onAdd(sc, mp) {
       scene = sc
       map = mp

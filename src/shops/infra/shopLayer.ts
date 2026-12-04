@@ -5,7 +5,7 @@ import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
 import { localFrame } from '../../map/domain/geo.ts'
 import type { LatLng } from '../../map/domain/geo.ts'
 import type { ShopKind } from '../domain/shop.ts'
-import { addSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
+import { addSeeThrough, resetSeeVariants, seeHits, setSeeThrough, threeLayer } from '../../lib/threeLayer.ts'
 import { pickShop } from './pickShop.ts'
 import { MODEL_SCALE } from '../config.ts'
 import { isNight, onPhase } from '../../daynight/infra/phase.ts'
@@ -31,7 +31,7 @@ type Part = { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[];
 type Model = { parts: Part[]; unit: number; bound: THREE.Sphere } // unit: 模型の幅（東西・南北の大きい方）。bound: 模型が収まる球
 
 // id: 地図の層の名前（晴れた所の店と、霧の中の近い店で2つ作る）
-export function createShopLayer(id: string): CustomLayerInterface & {
+export function createShopLayer(id: string, sinkM = 0): CustomLayerInterface & {
   setShops(shops: PlacedShop[]): void
   pick(point: { x: number; y: number }, strict?: boolean): string[] | null
   rayPick(point: { x: number; y: number }): { distance: number; ids: string[]; at: LatLng } | null // 実際の模型に当たった手前の店（distance は m。層をまたいで比べる）
@@ -84,7 +84,7 @@ export function createShopLayer(id: string): CustomLayerInterface & {
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
           for (const m of mats) {
             ;(m as THREE.MeshStandardMaterial).envMapIntensity = 0 // 試作どおりマット
-            addSeeThrough(m) // キャラのまわりだけ透ける（lib/threeLayer.ts）
+            if (sinkM > 0) addSeeThrough(m, sinkM) // 霧の中の近い店は下を雲に沈める（いつも半透明。数軒だけ）
           }
           lightUp(mats, isNight()) // 夜は窓・提灯を強く光らせる（A14）
           parts.push({ geo: mesh.geometry, mat: mesh.material, local: mesh.matrixWorld.clone() })
@@ -180,6 +180,7 @@ export function createShopLayer(id: string): CustomLayerInterface & {
       stopPhase = onPhase((n) => {
         lights?.apply(n)
         lightUp(allMats(), n)
+        resetSeeVariants() // 透けの写しは夜の光り方を持っていないので作り直す（lib/threeLayer.ts）
         build() // 足元の光を出す／消す
       })
       build()
@@ -204,7 +205,13 @@ export function createShopLayer(id: string): CustomLayerInterface & {
     beforeRender(camera) {
       viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       frustum.setFromProjectionMatrix(viewProj)
-      for (const g of groups) cull(g, frustum)
+      for (const g of groups) {
+        cull(g, frustum)
+        // キャラの丸にかかる手前の店がある種類だけ、透けの材質にする（lib/threeLayer.ts）
+        if (sinkM > 0) continue
+        const hit = g.spheres.some((s) => seeHits(camera, s))
+        for (const mesh of g.meshes) setSeeThrough(mesh, hit)
+      }
     },
   })
 
